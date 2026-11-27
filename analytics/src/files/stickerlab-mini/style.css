@@ -1,0 +1,10 @@
+body { font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; margin: 0; color: #222; background: #fffaf2; }
+header { background: #ff9f43; color: #fff; padding: 12px 20px; }
+header a { color: #fff; margin-right: 16px; text-decoration: none; font-weight: 600; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+button { font-size: 18px; padding: 10px 22px; border: 0; border-radius: 10px; background: #2e86de; color: #fff; cursor: pointer; }
+button.ghost { background: #ccc; color: #333; }
+input, select { font-size: 18px; padding: 8px; border-radius: 8px; border: 1px solid #bbb; }
+.card { background: #fff; border-radius: 14px; padding: 18px; margin: 16px 0; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.sticker { font-size: 64px; text-align: center; padding: 20px; border: 3px dashed #ff9f43; border-radius: 20px; min-height: 120px; }
+.tall { height: 500px; }

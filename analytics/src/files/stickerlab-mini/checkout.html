@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>結帳｜貼圖工坊 mini</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://us-assets.i.posthog.com/static/array.js"></script>
+  <script src="ph.js"></script>
+</head>
+<body>
+  <header><a href="index.html">貼圖工坊 mini</a><a href="editor.html">做貼圖</a><a href="pricing.html">價格</a></header>
+  <main>
+    <h1>結帳（練習用，不會扣錢）</h1>
+    <div class="card">
+      <p>方案：<b id="plan"></b></p>
+      <p>⚠️ 這個頁面沒有、也永遠不要放信用卡欄位。按下按鈕只是送出一個事件。</p>
+      <button id="pay">確認付款</button>
+      <p id="done"></p>
+    </div>
+  </main>
+  <script>
+    const plan = new URLSearchParams(location.search).get('plan') || 'monthly';
+    const amount = plan === 'yearly' ? 1490 : 149;
+    document.getElementById('plan').textContent = plan === 'yearly' ? '年繳 1490 元' : '月繳 149 元';
+    track('checkout_started', { plan: plan });
+    document.getElementById('pay').addEventListener('click', function () {
+      track('payment_completed', { plan: plan, amount: amount });
+      document.getElementById('done').textContent = '🎉 付款成功（假的）！謝謝你。';
+      this.disabled = true;
+    });
+  </script>
+</body>
+</html>

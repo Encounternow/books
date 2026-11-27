@@ -2,3 +2,4 @@ _site/
 */book/
 */全書.md
 .DS_Store
+__pycache__/

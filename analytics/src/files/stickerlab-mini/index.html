@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>貼圖工坊 mini</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://us-assets.i.posthog.com/static/array.js"></script>
+  <script src="ph.js"></script>
+</head>
+<body>
+  <header><a href="index.html">貼圖工坊 mini</a><a href="editor.html">做貼圖</a><a href="pricing.html">價格</a></header>
+  <main>
+    <h1>三秒做出你的專屬貼圖</h1>
+    <p>輸入一句話、選一個風格，馬上變成貼圖。（這是練習用的假網站，不會真的用 AI。）</p>
+
+    <div class="card">
+      <p>先取個暱稱就能開始（<b>不要用真實姓名</b>）：</p>
+      <input id="nickname" placeholder="例如：小熊 42">
+      <button id="cta">開始使用</button>
+    </div>
+
+    <h2>大家做的貼圖</h2>
+    <div class="card tall">🐻 早安　🐱 收到　🐶 讚啦　🐸 晚安<br>（往下捲，第 10 章看捲動深度用）</div>
+    <div class="card tall">更多範例……</div>
+    <p>到底了！<a href="pricing.html">看看價格</a></p>
+  </main>
+  <script>
+    // 第 11 章：A/B 測試按鈕文字
+    variantOf('cta-text', function (v) {
+      if (v === 'test') document.getElementById('cta').textContent = '免費做我的第一張貼圖';
+    });
+
+    document.getElementById('cta').addEventListener('click', function () {
+      const nick = document.getElementById('nickname').value.trim();
+      if (!nick) { alert('先取個暱稱喔'); return; }
+      // 給這個人一個隨機編號，不用真名當 ID
+      const id = localStorage.getItem('my_id') || 'kid-' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('my_id', id);
+      if (PH_READY) posthog.identify(id);
+      track('signed_up');
+      location.href = 'editor.html';
+    });
+  </script>
+</body>
+</html>

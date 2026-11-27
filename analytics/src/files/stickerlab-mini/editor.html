@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>做貼圖｜貼圖工坊 mini</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://us-assets.i.posthog.com/static/array.js"></script>
+  <script src="ph.js"></script>
+</head>
+<body>
+  <header><a href="index.html">貼圖工坊 mini</a><a href="editor.html">做貼圖</a><a href="pricing.html">價格</a></header>
+  <main>
+    <h1>做一張貼圖</h1>
+    <div class="card">
+      <input id="text" placeholder="想說的話，例如：收到！">
+      <select id="style">
+        <option>可愛</option><option>像素</option><option>水彩</option><option>Q版</option><option>復古</option>
+      </select>
+      <button id="make">產生貼圖</button>
+    </div>
+    <div class="sticker" id="result">（貼圖會出現在這裡）</div>
+    <p>
+      <button id="download" class="ghost">下載貼圖</button>
+      <!-- 第 10 章用：這顆按鈕故意「沒有作用」，讓你在操作錄影裡找到 rage click -->
+    </p>
+    <p><a href="pricing.html">想做更多？看看付費方案 →</a></p>
+  </main>
+  <script>
+    const faces = { '可愛': '🐻', '像素': '👾', '水彩': '🌸', 'Q版': '🐣', '復古': '📼' };
+    document.getElementById('make').addEventListener('click', function () {
+      const text = document.getElementById('text').value.trim() || '嗨！';
+      const style = document.getElementById('style').value;
+      document.getElementById('result').textContent = faces[style] + ' ' + text;
+      // 只記「風格」，不記使用者打的字（隱私！）
+      track('sticker_generated', { style: style });
+    });
+  </script>
+</body>
+</html>
