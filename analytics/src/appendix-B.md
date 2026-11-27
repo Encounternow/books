@@ -6,7 +6,7 @@
 |---|---|
 | [stickerlab_events.csv](data/stickerlab_events.csv) | 練習資料集，約 1 MB，11,461 筆事件 |
 | [import_to_posthog.py](data/import_to_posthog.py) | 把練習資料匯入自己的 PostHog 專案（第 3 章） |
-| [貼圖工坊 mini 網站檔案](files/stickerlab-mini/index.html) | 第 3 章的練習網站：index.html、editor.html、pricing.html、checkout.html、ph.js、style.css |
+| [貼圖工坊 mini 網站檔案](files/stickerlab-mini/index.html) | 第 3 章的練習網站：index.html、editor.html、pricing.html、checkout.html、ph.js、ga.js（第 16 章）、style.css |
 
 ## 資料集是怎麼來的
 
@@ -63,10 +63,17 @@
 | 平均週留存（首次做貼圖為分群） | 第 1 週 37.3%、第 2 週 34.3%、第 3 週 28.4% | 8 |
 | 看完價格頁的下一步（1,200 次） | 離開 508、/ 264、signed_up 170、/gallery 137、/checkout 121 | 9 |
 | rage click | 92 次、21 人、全部手機結帳頁、第 5～6 週 | 10 |
+| Stickiness（活躍人週的天數） | 1 天 729、2 天 114、3 天 25（合計 868） | 9 |
+| ARPPU | 29,502 ÷ 54 ≈ 546 元 | 13 |
+| 第 5 週新的 YouTube 訪客 | 339 人，其中 5 人付費 | 13 |
+| 第一次接觸營收 | instagram 9,983、google 9,387、direct 6,407、youtube 2,384、line 1,341 | 14 |
+| 最後一次接觸營收 | （回訪）19,370、instagram 3,576、google 2,086、youtube 1,937、direct 1,788、line 745 | 14 |
+| 第一次來訪就付款 | 54 人中 21 人 | 14 |
+| 註冊率依裝置 | 手機 22.6%、電腦 25.6%；同來源組成重算：手機約 28.2%、電腦約 22.3% | 15 |
 
 ## 藏在資料裡的故事（劇透）
 
-建議做完第 13 章健檢報告之後再打開。
+建議做完第 18 章健檢報告之後再打開。
 
 <details><summary>點開看所有藏在資料裡的事件</summary>
 

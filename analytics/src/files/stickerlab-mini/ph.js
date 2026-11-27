@@ -19,6 +19,7 @@ if (PH_READY) {
 // 送出自訂事件：track('sticker_generated', { style: '可愛' })
 function track(event, props) {
   if (PH_READY) posthog.capture(event, props || {});
+  if (typeof gaTrack === 'function') gaTrack(event, props);  // 第 16 章：同時送一份給 GA
   console.log('事件', event, props || {});
 }
 

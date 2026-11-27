@@ -1,4 +1,4 @@
-# 附錄 A　PostHog 操作速查
+# 附錄 A　PostHog 與 GA4 操作速查
 
 PostHog 的介面常常改版，按鈕名稱和位置可能和這裡寫的不同。找不到的時候，用左上角的搜尋（或按 `/`、`Cmd/Ctrl＋K` 開啟指令列）輸入英文關鍵字，或查官網 Docs 的最新說明。
 
@@ -28,6 +28,10 @@ PostHog 的介面常常改版，按鈕名稱和位置可能和這裡寫的不同
 | 看使用者會不會回來 | New insight → Retention | first time／recurring、回訪事件、Period | 8 |
 | 看使用者怎麼走 | New insight → User paths | Starts at／Ends at、Page views／Custom events | 9 |
 | 看新的、回流、復活、沉睡 | New insight → Lifecycle | 事件、interval | 9 |
+| 看一段時間內來幾天 | New insight → Stickiness | 事件、interval、日期範圍 | 9 |
+| 切換漏斗的歸因方式 | Funnels → Breakdown → Attribution type | First／Last touchpoint | 14 |
+| 過濾內部與測試使用者 | Settings → Project | Filter out internal and test users | 15 |
+| 同意才追蹤 | `ph.js` 的 init 設定 | `opt_out_capturing_by_default`、`opt_in_capturing()` | 17 |
 | 看操作錄影 | Session replay | 篩選事件（例如 $rageclick） | 10 |
 | 看熱點圖 | Heatmaps，或從 Toolbar 開啟 | 顯示網址；Authorized URLs | 10 |
 | 跑 A/B 測試 | Experiments → New experiment | Feature flag key、變體、指標 | 11 |
@@ -91,8 +95,48 @@ PostHog 的介面常常改版，按鈕名稱和位置可能和這裡寫的不同
 5. 等一兩分鐘再看，PostHog 處理需要時間。
 6. Insight 的日期範圍和篩選（特別是 `dataset`）有沒有設對？
 
+## GA4 速查（第 16 章）
+
+| 我想 | 在 GA4 去哪裡 | 對應 PostHog |
+|---|---|---|
+| 確認事件有沒有收到 | 報表 → 即時；管理 → DebugView | Activity |
+| 看整體流量 | 報表首頁、獲取、參與 | Web analytics |
+| 看新客人從哪來（第一次接觸） | 獲取 → 使用者獲取 | 人的屬性 `$initial_utm_source` |
+| 看每次來訪從哪來 | 獲取 → 流量獲取 | Web analytics 的來源表 |
+| 自由組合維度與指標 | 探索 → 任意形式 | Trends＋Breakdown |
+| 漏斗 | 探索 → 漏斗探索 | Funnels |
+| 路徑 | 探索 → 路徑探索 | User paths |
+| 留存 | 探索 → 同類群組探索 | Retention |
+| 比較幾群人的交集 | 探索 → 區隔重疊 | Cohorts |
+| 看單一使用者 | 探索 → 使用者多層檢視 | People |
+| 把事件標成重要 | 管理 → 事件／重要事件 → 標記為重要事件 | （漏斗、Trends 直接選事件即可） |
+| 讓自訂參數能用 | 管理 → 自訂定義 → 建立自訂維度 | （不需要，屬性直接能用） |
+| 歸因模型 | 廣告 → 歸因 | 漏斗 Attribution type |
+| 同意模式 | `gtag('consent', 'default', …)` | `opt_out_capturing_by_default` |
+
+### GA4 資源建立後的檢查清單
+
+| 設定 | 建議值 | 為什麼 |
+|---|---|---|
+| 報表時區、貨幣 | 台灣、新台幣 | 「每天」與金額才正確 |
+| 資料保留（管理 → 資料收集和修改 → 資料保留） | 14 個月 | 預設只有 2 個月，探索與漏斗會查不到 |
+| 加強型評估 | 開啟，視需要關閉個別項目 | 自動記錄捲動、外部點擊、下載、表單 |
+| 重要事件 | `purchase`、`sign_up` 等 | 報表與歸因以它們為目標 |
+| 自訂維度 | 每個自訂參數都註冊（例如 `style`） | 不註冊報表看不到，而且不回溯 |
+| 評估 ID | 複製到 `ga.js` | 網站送資料用（G- 開頭，可公開） |
+
+### 練習網站送給 GA 的事件
+
+| 練習網站的事件 | GA 收到的名稱 | 參數 |
+|---|---|---|
+| `signed_up` | `sign_up` | — |
+| `sticker_generated` | `sticker_generated` | `style` |
+| `checkout_started` | `begin_checkout` | `plan` |
+| `payment_completed` | `purchase` | `value`、`currency`、`transaction_id`、`plan` |
+
 ## 繼續學習
 
 - PostHog 官網 **Tutorials**：一篇解決一個實際問題。
 - PostHog 官網 **Docs**：每個功能的完整說明，介面改版時以這裡為準。
 - PostHog AI：問它「這張圖是怎麼做的」，讓它一步一步解釋。
+- Google Analytics 說明中心：GA4 介面與名稱以這裡為準；「示範帳戶」可以用 Google 官方商店的真實資料練習。
