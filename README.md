@@ -39,6 +39,7 @@ brew install mdbook          # 只要裝一次
 
 1. `mdbook init physics`（資料夾名稱就是網址路徑）。
 2. 在 `physics/book.toml` 的 `[output.html]` 加上 `site-url = "/physics/"`。
+   同一段再加上 `additional-css = ["theme/custom.css"]` 與 `additional-js = ["theme/font-size.js"]`，並從任何一本書複製 `theme/custom.css`、`theme/font-size.js` 過來（字級設定與讀者調字級的按鈕）。
 3. 在根目錄 `index.html` 的書架加一個連結。
 4. 推上 `main`。
 

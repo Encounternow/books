@@ -9,21 +9,50 @@
   :root{--bg:#fafaf7;--fg:#1f2328;--muted:#6b7280;--card:#fff;--line:#e5e7eb;--accent:#2563eb}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--fg:#e6e6e6;--muted:#9aa0a6;--card:#171a21;--line:#2a2f3a;--accent:#7aa2ff}}
   :root[data-theme="dark"]{--bg:#0f1115;--fg:#e6e6e6;--muted:#9aa0a6;--card:#171a21;--line:#2a2f3a;--accent:#7aa2ff}
+  :root{--fs:1}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:17.5px/1.75 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
-  main{max-width:800px;margin:0 auto;padding:48px 16px}
-  h1{font-size:31px;margin:0 0 4px}
+  .fs{position:fixed;top:12px;right:12px;display:flex;gap:4px;z-index:10}
+  .fs button{font:600 15px/1 -apple-system,"PingFang TC",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+  .fs button:disabled{opacity:.35;cursor:default}
+  body{margin:0;background:var(--bg);color:var(--fg);font:calc(19.25px*var(--fs))/1.75 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+  main{max-width:calc(860px*var(--fs));margin:0 auto;padding:48px 16px}
+  h1{font-size:calc(34px*var(--fs));margin:0 0 4px}
   p.sub{color:var(--muted);margin:0 0 32px}
   .book{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px;text-decoration:none;color:inherit}
   .book:hover{border-color:var(--accent)}
-  .book h2{font-size:22px;margin:0 0 6px}
+  .book h2{font-size:calc(24px*var(--fs));margin:0 0 6px}
   .book p{margin:0;color:var(--muted)}
-  .tag{display:inline-block;font-size:13px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:middle}
-  footer{color:var(--muted);font-size:14.5px;margin-top:40px}
-  @media (max-width:480px){body{font-size:18.5px}.book h2{font-size:23px}}
+  .tag{display:inline-block;font-size:calc(14px*var(--fs));color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:middle}
+  footer{color:var(--muted);font-size:calc(16px*var(--fs));margin-top:40px}
+  @media (max-width:480px){body{font-size:calc(20.5px*var(--fs))}.book h2{font-size:calc(25px*var(--fs))}}
 </style>
 </head>
 <body>
+<div class="fs" aria-label="字級">
+  <button type="button" data-d="-1" title="縮小字級" aria-label="縮小字級">A−</button>
+  <button type="button" data-d="0" title="恢復預設字級" aria-label="恢復預設字級">100%</button>
+  <button type="button" data-d="1" title="放大字級" aria-label="放大字級">A＋</button>
+</div>
+<script>
+// 和每本書的 theme/font-size.js 共用同一個設定
+(function(){
+  var KEY='book-font-scale', STEPS=[0.8,0.9,1,1.12,1.25,1.4,1.6], s=1;
+  try{var v=parseFloat(localStorage.getItem(KEY)); if(STEPS.indexOf(v)>=0) s=v;}catch(e){}
+  var btns=document.querySelectorAll('.fs button');
+  function apply(){
+    document.documentElement.style.setProperty('--fs',s);
+    btns[1].textContent=Math.round(s*100)+'%';
+    btns[0].disabled=s===STEPS[0]; btns[2].disabled=s===STEPS[STEPS.length-1];
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var d=+b.getAttribute('data-d'), i=STEPS.indexOf(s);
+    s=d===0?1:STEPS[Math.max(0,Math.min(STEPS.length-1,i+d))];
+    try{localStorage.setItem(KEY,String(s));}catch(e){}
+    apply();
+  });});
+  apply();
+})();
+</script>
 <main>
   <h1>Vic 的書架</h1>
   <p class="sub">給國小高年級、國中生，以及零經驗大人的自學實作教材。</p>
