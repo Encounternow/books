@@ -101,15 +101,20 @@ LoRA 有兩個數字一定會看到：
 ### 訓練流程五步
 
 ```
-1. 載入       AutoTokenizer / AutoModelForCausalLM.from_pretrained(模型名)
+1. 載入
+   AutoTokenizer / AutoModelForCausalLM.from_pretrained(模型名)
      ▼
-2. 貼補丁     LoraConfig(r, alpha, target_modules) → get_peft_model(model, cfg)
+2. 貼補丁
+   LoraConfig(r, alpha, target_modules) → get_peft_model(model, cfg)
      ▼
-3. 整理資料   Dataset.from_list → tokenizer → input_ids / labels
+3. 整理資料
+   Dataset.from_list → tokenizer → input_ids / labels
      ▼
-4. 訓練       TrainingArguments(max_steps, lr, batch) → Trainer(...).train()
+4. 訓練
+   TrainingArguments(max_steps, lr, batch) → Trainer(...).train()
      ▼
-5. 存檔       model.save_pretrained("lora-out")   ← 只存補丁
+5. 存檔
+   model.save_pretrained("lora-out")   ← 只存補丁
 ```
 
 `labels` 和 `input_ids` 一樣，表示「學著預測下一個 token」，和第 12 章從零訓練的目標完全相同；padding 的位置設成 −100 表示「這幾格不算分」。

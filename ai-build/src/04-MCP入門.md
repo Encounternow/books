@@ -75,23 +75,25 @@ MCP 的全名是 Model Context Protocol，直譯是「模型上下文協定」�
 把「你在 Claude Code 裡問『這個月飲食花多少』」這件事拆成時間軸：
 
 ```
-使用者          Host/Client               Server(home-db)
-  │                 │                          │
-  │  ①問問題        │                          │
-  ├────────────────►│                          │
-  │                 │ ②initialize（握手）       │
-  │                 ├─────────────────────────►│
-  │                 │ ③tools/list（有哪些工具？） │
-  │                 ├─────────────────────────►│
-  │                 │◄─────────────────────────┤ 回：list_tables、run_query…
-  │                 │ ④把問題＋工具清單送給模型    │
-  │                 │ ⑤模型決定呼叫 run_query(...)│
-  │                 │ ⑥tools/call               │
-  │                 ├─────────────────────────►│
-  │                 │◄─────────────────────────┤ 回：[{"category":"飲食","total":325}]
-  │                 │ ⑦把結果送回模型，模型寫答案   │
-  │◄────────────────┤                          │
-  │ ⑧「這個月飲食共 325 元」                     │
+使用者 → Host/Client
+  ①問問題
+Host/Client → Server(home-db)
+  ②initialize（握手）
+Host/Client → Server
+  ③tools/list（有哪些工具？）
+Server → Host/Client
+  回：list_tables、run_query…
+Host/Client 內部
+  ④把問題＋工具清單送給模型
+  ⑤模型決定呼叫 run_query(...)
+Host/Client → Server
+  ⑥tools/call
+Server → Host/Client
+  回：[{"category":"飲食","total":325}]
+Host/Client 內部
+  ⑦把結果送回模型，模型寫答案
+Host/Client → 使用者
+  ⑧「這個月飲食共 325 元」
 ```
 
 ②和③通常在 host 啟動時就做好了。真正每次問問題會發生的是④到⑦，也就是第 2 章的「tool_use → 執行 → tool_result」迴圈，只是「執行」那一步變成「請 server 執行」。
