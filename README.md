@@ -18,6 +18,7 @@
 | `math2/` | 數學這樣想（進階）：從函數、三角到微積分 | https://book.vichuang.tw/math2/ |
 | `english/` | 英文自學地圖：國中生的英文學習法與練習本 | https://book.vichuang.tw/english/ |
 | `analytics/` | 看懂使用者行為：數位行銷與產品數據分析實作課 | https://book.vichuang.tw/analytics/ |
+| `crypto/` | 守住祕密：密碼學與資訊安全實作課 | https://book.vichuang.tw/crypto/ |
 
 ## 本機預覽
 

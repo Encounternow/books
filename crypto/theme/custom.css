@@ -1,0 +1,33 @@
+/* 全裝置字級放大約 21%：1rem 從 10px 變 12.1px（正文約 19.4px，手機規則跟著等比放大）；內容區跟著加寬，圖表一行放得下。
+   改這裡的數字時，theme/font-size.js 的 BASE 與 WIDTH 也要一起改 */
+:root { font-size: 75.625%; --content-max-width: 900px; }
+
+/* 讀者自己調字級的按鈕（theme/font-size.js） */
+.font-size-button { font-weight: 700; font-family: inherit; padding: 0 6px; }
+.font-size-down { font-size: 1.5rem; }
+.font-size-up { font-size: 2rem; }
+.font-size-reset { font-size: 1.3rem; font-weight: 400; min-width: 4.2rem; }
+@media (max-width: 480px) { .font-size-reset { display: none; } }
+.font-size-button:disabled { opacity: 0.35; cursor: default; }
+
+/* 手機閱讀：字體放大、行距拉開、圖片滿版 */
+@media (max-width: 768px) {
+  body { font-size: 1.95rem; line-height: 1.75; }
+  .content main { padding: 0 12px; }
+  .content h1 { font-size: 2.6rem; }
+  .content h2 { font-size: 2.2rem; }
+  .content h3 { font-size: 1.9rem; }
+  .content pre { font-size: 1.35rem; line-height: 1.45; }
+  .content table { font-size: 1.6rem; }
+}
+@media (max-width: 480px) {
+  body { font-size: 2.05rem; }
+}
+.content img { max-width: 100%; height: auto; display: block; margin: 1.2em auto; border: 1px solid #e3e3e3; border-radius: 8px; background: #fff; }
+.content details { margin: 0.8em 0; padding: 0.4em 0.9em; border-left: 3px solid #9ca3af; background: rgba(128,128,128,0.06); border-radius: 4px; }
+.content summary { cursor: pointer; font-weight: 600; }
+
+/* 寬表格與程式碼區塊在手機上可以左右捲動，不要撐開整頁 */
+.content table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.content pre { overflow-x: auto; }
+.content main { overflow-x: hidden; }

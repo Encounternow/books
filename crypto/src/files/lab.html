@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密碼實驗室｜守住祕密：密碼學與資訊安全實作課</title>
+<style>
+  :root{--bg:#fafafa;--fg:#1f2328;--muted:#5b6370;--card:#fff;--line:#d6dae0;--accent:#2457d6;--warn:#b3541e;--bar:#7aa2ff}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e6e6e6;--muted:#9aa0a6;--card:#171a21;--line:#2f3542;--accent:#8fb0ff;--warn:#f0a36b;--bar:#4f74d9}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+  h1{font-size:28px;margin:8px 0 2px}
+  h2{font-size:22px;margin:0 0 8px}
+  p.note{color:var(--muted);margin:4px 0 14px;font-size:16px}
+  p.warn{color:var(--warn);font-size:16px;margin:6px 0}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  nav button{font:inherit;font-size:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
+  nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  section.on{display:block}
+  label{display:block;margin:10px 0 4px;font-size:16px;color:var(--muted)}
+  textarea,input[type=text],input[type=number],select{width:100%;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+  textarea{min-height:84px;resize:vertical}
+  input[type=range]{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:140px}
+  button.act{font:inherit;font-size:16px;margin:10px 6px 0 0;padding:7px 14px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);cursor:pointer}
+  pre,.out{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;white-space:pre-wrap;word-break:break-all;overflow-x:auto}
+  table{border-collapse:collapse;margin-top:10px;font-size:15px;width:100%}
+  td,th{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:middle}
+  .bar{display:inline-block;height:12px;background:var(--bar);border-radius:2px;vertical-align:middle}
+  .map{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:8px}
+  .map div{text-align:center;font:14px ui-monospace,Menlo,monospace}
+  .map input{width:100%;text-align:center;padding:4px 0;text-transform:lowercase}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html">← 回到《守住祕密》</a></p>
+  <h1>密碼實驗室</h1>
+  <p class="note">本頁所有計算都在你的瀏覽器裡完成，不會把輸入的內容傳到任何地方。即使如此，請不要在任何網頁（包括這一頁）輸入你真正在用的密碼。</p>
+
+  <nav id="tabs"></nav>
+
+  <section id="caesar" data-name="凱薩">
+    <h2>凱薩密碼</h2>
+    <p class="note">每個英文字母往後移固定的格數，移過 Z 就繞回 A。對應第 2 章。</p>
+    <label for="c-in">輸入（英文字母會自動轉成大寫，其他符號照抄）</label>
+    <textarea id="c-in">MEET ME AT THE LIBRARY</textarea>
+    <label for="c-k">位移：<b id="c-kv">3</b></label>
+    <input type="range" id="c-k" min="0" max="25" value="3">
+    <label>加密（往後移）</label><div class="out" id="c-enc"></div>
+    <label>解密（往前移）</label><div class="out" id="c-dec"></div>
+    <button class="act" id="c-all">列出 25 種位移</button>
+    <pre id="c-list" hidden></pre>
+  </section>
+
+  <section id="freq" data-name="頻率分析">
+    <h2>頻率分析</h2>
+    <p class="note">數每個字母出現幾次；在下面的格子填入你猜的明文字母，上方會即時替換。對應第 3 章。</p>
+    <label for="f-in">密文</label>
+    <textarea id="f-in">XQI NIWCIX VIIXSZE LB XQI NWSIZWI WHAY DSHH YI QIHU MBXIC NWQLLH LZ BCSUMT SZ XQI LHU HSYCMCT CLLV.</textarea>
+    <label>試解（已猜的字母顯示成小寫，沒猜的維持大寫）</label><div class="out" id="f-out"></div>
+    <label>對照表：上排是密文字母，下排填你猜的明文字母</label>
+    <div class="map" id="f-map"></div>
+    <button class="act" id="f-clear">清空對照表</button>
+    <table id="f-table"></table>
+  </section>
+
+  <section id="vig" data-name="維吉尼亞">
+    <h2>維吉尼亞密碼</h2>
+    <p class="note">用一個單字當金鑰，輪流決定每個字母的位移。對應第 4 章。</p>
+    <label for="v-in">輸入</label>
+    <textarea id="v-in">MEET AT NOON</textarea>
+    <label for="v-key">金鑰（只用英文字母）</label>
+    <input type="text" id="v-key" value="CAT">
+    <label>加密</label><div class="out" id="v-enc"></div>
+    <label>解密</label><div class="out" id="v-dec"></div>
+    <button class="act" id="v-rep">找重複片段（三個字母）</button>
+    <pre id="v-list" hidden></pre>
+  </section>
+
+  <section id="bits" data-name="位元與 XOR">
+    <h2>位元與 XOR</h2>
+    <p class="note">任何文字在電腦裡都是位元組。對應第 5 章。</p>
+    <label for="b-in">文字（中文、表情符號都可以）</label>
+    <input type="text" id="b-in" value="Hi安">
+    <table id="b-table"></table>
+    <label for="b-key">XOR 的金鑰（文字；比訊息短的話會重複使用）</label>
+    <input type="text" id="b-key" value="K">
+    <label>XOR 的結果（十六進位）</label><div class="out" id="b-xor"></div>
+    <label>把結果再和同一把金鑰 XOR 一次</label><div class="out" id="b-back"></div>
+  </section>
+
+  <section id="hash" data-name="雜湊">
+    <h2>SHA-256 雜湊</h2>
+    <p class="note">輸入只差一點點，雜湊值就完全不同。對應第 7 章。</p>
+    <label for="h-a">第一段文字</label>
+    <input type="text" id="h-a" value="hello">
+    <div class="out" id="h-ao"></div>
+    <label for="h-b">第二段文字</label>
+    <input type="text" id="h-b" value="hellp">
+    <div class="out" id="h-bo"></div>
+    <label>兩個雜湊值相差的位元數</label><div class="out" id="h-diff"></div>
+  </section>
+
+  <section id="mod" data-name="模運算">
+    <h2>模運算計算機</h2>
+    <p class="note">數字位數沒有限制。對應第 9、11、12、13 章。</p>
+    <div class="row">
+      <div><label for="m-a">a</label><input type="text" id="m-a" value="5"></div>
+      <div><label for="m-b">b</label><input type="text" id="m-b" value="13"></div>
+      <div><label for="m-n">n</label><input type="text" id="m-n" value="23"></div>
+    </div>
+    <button class="act" id="m-pow">a 的 b 次方 mod n</button>
+    <button class="act" id="m-gcd">a 和 n 的最大公因數</button>
+    <button class="act" id="m-inv">a 在 mod n 的反元素</button>
+    <pre id="m-out">按上面的按鈕開始計算。</pre>
+  </section>
+
+  <section id="pw" data-name="密碼強度">
+    <h2>密碼強度估算</h2>
+    <p class="note">這裡不需要輸入密碼，只要選它的「形式」。估算的前提是每一格都是隨機產生的；自己想的密碼實際上弱得多。對應第 8 章。</p>
+    <div class="row">
+      <div><label for="p-set">每一格有幾種選擇</label>
+        <select id="p-set">
+          <option value="10">數字（10 種）</option>
+          <option value="26" selected>小寫字母（26 種）</option>
+          <option value="62">大小寫加數字（62 種）</option>
+          <option value="94">鍵盤上任意字元（94 種）</option>
+          <option value="7776">隨機單字（7,776 選 1）</option>
+        </select></div>
+      <div><label for="p-len">長度（幾格或幾個單字）：<b id="p-lv">8</b></label>
+        <input type="range" id="p-len" min="1" max="30" value="8"></div>
+    </div>
+    <table id="p-table"></table>
+    <p class="warn">「快雜湊」假設網站用了不該用的快速雜湊，攻擊者每秒試 100 億次；「慢雜湊」假設每秒只能試 1 萬次。時間是平均（試到一半）的情況。</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- 分頁 ---------- */
+const sections = [...document.querySelectorAll("section")];
+function show(id){
+  sections.forEach(s => s.classList.toggle("on", s.id === id));
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  try{ history.replaceState(null, "", "#" + id); }catch(e){}
+}
+sections.forEach(s => {
+  const b = document.createElement("button");
+  b.textContent = s.dataset.name; b.dataset.id = s.id; b.type = "button";
+  b.onclick = () => show(s.id); $("tabs").appendChild(b);
+});
+
+/* ---------- 凱薩 ---------- */
+function caesar(text, k){
+  return text.toUpperCase().replace(/[A-Z]/g, c => A[((A.indexOf(c) + k) % 26 + 26) % 26]);
+}
+function drawCaesar(){
+  const k = +$("c-k").value, t = $("c-in").value;
+  $("c-kv").textContent = k;
+  $("c-enc").textContent = caesar(t, k);
+  $("c-dec").textContent = caesar(t, -k);
+  if(!$("c-list").hidden) listCaesar();
+}
+function listCaesar(){
+  const t = $("c-in").value; let out = "往回移  結果\n";
+  for(let k = 1; k <= 25; k++) out += String(k).padStart(4) + "    " + caesar(t, -k) + "\n";
+  $("c-list").textContent = out; $("c-list").hidden = false;
+}
+$("c-in").oninput = $("c-k").oninput = drawCaesar;
+$("c-all").onclick = listCaesar;
+
+/* ---------- 頻率分析 ---------- */
+const guess = {};
+function buildMap(){
+  $("f-map").innerHTML = "";
+  for(const c of A){
+    const d = document.createElement("div");
+    d.innerHTML = c + '<br><input type="text" maxlength="1" aria-label="' + c + ' 對應的明文字母" data-c="' + c + '">';
+    $("f-map").appendChild(d);
+  }
+  $("f-map").oninput = e => {
+    const el = e.target, v = el.value.toUpperCase().replace(/[^A-Z]/g, "");
+    el.value = v.toLowerCase();
+    if(v) guess[el.dataset.c] = v.toLowerCase(); else delete guess[el.dataset.c];
+    drawFreq();
+  };
+}
+function countLetters(text){
+  const n = {}; let total = 0;
+  for(const c of text.toUpperCase()) if(A.includes(c)){ n[c] = (n[c] || 0) + 1; total++; }
+  return {n, total};
+}
+function drawFreq(){
+  const t = $("f-in").value.toUpperCase();
+  $("f-out").textContent = t.replace(/[A-Z]/g, c => guess[c] || c);
+  const {n, total} = countLetters(t);
+  const rows = [...A].map(c => [c, n[c] || 0]).sort((x, y) => y[1] - x[1]);
+  const max = rows[0][1] || 1;
+  let html = "<tr><th>字母</th><th>次數</th><th>占比</th><th>長條（共 " + total + " 個字母）</th></tr>";
+  for(const [c, k] of rows) if(k) html += "<tr><td>" + c + "</td><td>" + k + "</td><td>" +
+    (k / total * 100).toFixed(1) + "%</td><td><span class='bar' style='width:" + Math.round(k / max * 260) + "px'></span></td></tr>";
+  $("f-table").innerHTML = html;
+}
+$("f-in").oninput = drawFreq;
+$("f-clear").onclick = () => { for(const k in guess) delete guess[k]; buildMap(); drawFreq(); };
+
+/* ---------- 維吉尼亞 ---------- */
+function vigenere(text, key, sign){
+  key = key.toUpperCase().replace(/[^A-Z]/g, ""); if(!key) return "（請輸入金鑰）";
+  let j = 0;
+  return text.toUpperCase().replace(/[A-Z]/g, c => {
+    const k = A.indexOf(key[j++ % key.length]);
+    return A[((A.indexOf(c) + sign * k) % 26 + 26) % 26];
+  });
+}
+function repeats(text){
+  const flat = text.toUpperCase().replace(/[^A-Z]/g, ""), pos = {};
+  for(let i = 0; i + 3 <= flat.length; i++) (pos[flat.substr(i, 3)] = pos[flat.substr(i, 3)] || []).push(i);
+  const list = Object.entries(pos).filter(e => e[1].length > 1).sort((x, y) => x[1][0] - y[1][0]);
+  if(!list.length) return "沒有找到重複出現的三字母片段。\n（共 " + flat.length + " 個字母，位置從 0 開始數）";
+  let out = "片段  位置            間隔\n";
+  for(const [s, p] of list){
+    const gaps = p.slice(1).map((v, i) => v - p[i]);
+    out += s + "   " + p.join(", ").padEnd(14) + "  " + gaps.join(", ") + "\n";
+  }
+  return out + "（共 " + flat.length + " 個字母，位置從 0 開始數；金鑰長度常是這些間隔的公因數）";
+}
+function drawVig(){
+  $("v-enc").textContent = vigenere($("v-in").value, $("v-key").value, 1);
+  $("v-dec").textContent = vigenere($("v-in").value, $("v-key").value, -1);
+  if(!$("v-list").hidden) $("v-list").textContent = repeats($("v-in").value);
+}
+$("v-in").oninput = $("v-key").oninput = drawVig;
+$("v-rep").onclick = () => { $("v-list").hidden = false; $("v-list").textContent = repeats($("v-in").value); };
+
+/* ---------- 位元與 XOR ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, "0")).join(" ");
+const bin = bytes => [...bytes].map(b => b.toString(2).padStart(8, "0")).join(" ");
+function b64(bytes){ let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); }
+function xorBytes(data, key){ return data.map((b, i) => b ^ key[i % key.length]); }
+function drawBits(){
+  const data = enc.encode($("b-in").value);
+  $("b-table").innerHTML =
+    "<tr><th>位元組數</th><td>" + data.length + "</td></tr>" +
+    "<tr><th>十進位</th><td>" + [...data].join(" ") + "</td></tr>" +
+    "<tr><th>二進位</th><td>" + bin(data) + "</td></tr>" +
+    "<tr><th>十六進位</th><td>" + hex(data) + "</td></tr>" +
+    "<tr><th>Base64</th><td>" + esc(b64(data)) + "</td></tr>";
+  const key = enc.encode($("b-key").value);
+  if(!key.length){ $("b-xor").textContent = "（請輸入金鑰）"; $("b-back").textContent = ""; return; }
+  const x = xorBytes(data, key);
+  $("b-xor").textContent = hex(x);
+  $("b-back").textContent = dec.decode(xorBytes(x, key));
+}
+$("b-in").oninput = $("b-key").oninput = drawBits;
+
+/* ---------- SHA-256（純 JavaScript 實作） ---------- */
+const K256 = (() => {
+  const k = [], isPrime = n => { for(let i = 2; i * i <= n; i++) if(n % i === 0) return false; return true; };
+  for(let n = 2; k.length < 64; n++) if(isPrime(n)) k.push(Math.floor((Math.cbrt(n) % 1) * 4294967296));
+  return k;
+})();
+function sha256(bytes){
+  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80;
+  const bits = len * 8, view = new DataView(m.buffer);
+  view.setUint32(total - 8, Math.floor(bits / 4294967296)); view.setUint32(total - 4, bits >>> 0);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n)), w = new Uint32Array(64);
+  for(let off = 0; off < total; off += 64){
+    for(let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4);
+    for(let i = 16; i < 64; i++){
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, hh] = h;
+    for(let i = 0; i < 64; i++){
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + K256[i] + w[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, hh].forEach((v, i) => h[i] = (h[i] + v) >>> 0);
+  }
+  return h.map(v => v.toString(16).padStart(8, "0")).join("");
+}
+function bitDiff(x, y){
+  let n = 0;
+  for(let i = 0; i < x.length; i++){ let v = parseInt(x[i], 16) ^ parseInt(y[i], 16); while(v){ n += v & 1; v >>= 1; } }
+  return n;
+}
+function drawHash(){
+  const a = sha256(enc.encode($("h-a").value)), b = sha256(enc.encode($("h-b").value));
+  $("h-ao").textContent = a; $("h-bo").textContent = b;
+  $("h-diff").textContent = bitDiff(a, b) + " ／ 256";
+}
+$("h-a").oninput = $("h-b").oninput = drawHash;
+
+/* ---------- 模運算 ---------- */
+function big(id){
+  const s = $(id).value.replace(/[\s,，_]/g, "");
+  if(!/^-?\d+$/.test(s)) throw new Error("「" + id.slice(2) + "」要填整數");
+  return BigInt(s);
+}
+const mod = (a, n) => ((a % n) + n) % n;
+function powSteps(a, b, n){
+  if(n <= 0n) throw new Error("n 要大於 0"); if(b < 0n) throw new Error("b 不能是負數");
+  let result = 1n % n, sq = mod(a, n), e = b, power = 1n; const lines = [];
+  const short = v => { const s = v.toString(); return s.length > 40 ? s.slice(0, 18) + "…" + s.slice(-18) + "（" + s.length + " 位數）" : s; };
+  while(e > 0n){
+    const use = e % 2n === 1n;
+    if(use) result = result * sq % n;
+    if(lines.length < 24) lines.push("a 的 " + power + " 次方 mod n = " + short(sq) + (use ? "   ← 用到" : ""));
+    sq = sq * sq % n; e /= 2n; power *= 2n;
+  }
+  let out = "反覆平方（指數的二進位是 " + b.toString(2).slice(0, 64) + (b.toString(2).length > 64 ? "…" : "") + "）：\n" + lines.join("\n");
+  if(b.toString(2).length > 24) out += "\n…（步驟太多，只列前 24 步）";
+  return out + "\n\n把標了「用到」的值乘起來，每乘一次就 mod n：\n結果 = " + result.toString();
+}
+function gcdSteps(a, b){
+  a = a < 0n ? -a : a; b = b < 0n ? -b : b; const lines = [];
+  while(b > 0n){ if(lines.length < 30) lines.push(a + " = " + (a / b) + " × " + b + " + " + (a % b)); [a, b] = [b, a % b]; }
+  return {g: a, text: lines.join("\n")};
+}
+function inverse(a, n){
+  if(n <= 1n) throw new Error("n 要大於 1");
+  let [r0, r1, s0, s1] = [n, mod(a, n), 0n, 1n];
+  while(r1 > 0n){ const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  if(r0 !== 1n) return null;
+  return mod(s0, n);
+}
+function run(fn){ try{ $("m-out").textContent = fn(); }catch(e){ $("m-out").textContent = "無法計算：" + e.message; } }
+$("m-pow").onclick = () => run(() => powSteps(big("m-a"), big("m-b"), big("m-n")));
+$("m-gcd").onclick = () => run(() => { const r = gcdSteps(big("m-a"), big("m-n")); return "輾轉相除：\n" + r.text + "\n\n最大公因數 = " + r.g + (r.g === 1n ? "（互質）" : ""); });
+$("m-inv").onclick = () => run(() => {
+  const a = big("m-a"), n = big("m-n"), v = inverse(a, n);
+  if(v === null) return "a 和 n 不互質（最大公因數是 " + gcdSteps(a, n).g + "），所以沒有反元素。";
+  return "反元素 = " + v + "\n驗算：" + a + " × " + v + " mod " + n + " = " + mod(a * v, n);
+});
+
+/* ---------- 密碼強度 ---------- */
+function human(sec){
+  const Y = 31557600;
+  if(sec < 1) return "不到 1 秒";
+  if(sec < 60) return Math.round(sec) + " 秒";
+  if(sec < 3600) return Math.round(sec / 60) + " 分鐘";
+  if(sec < 86400) return (sec / 3600).toFixed(1) + " 小時";
+  if(sec < Y) return Math.round(sec / 86400) + " 天";
+  const y = sec / Y;
+  if(y < 1e4) return Math.round(y).toLocaleString() + " 年";
+  if(y < 1e8) return Math.round(y / 1e4).toLocaleString() + " 萬年";
+  if(y < 1e12) return Math.round(y / 1e8).toLocaleString() + " 億年";
+  return "約 10 的 " + Math.floor(Math.log10(y)) + " 次方年";
+}
+function drawPw(){
+  const set = +$("p-set").value, len = +$("p-len").value;
+  $("p-lv").textContent = len;
+  const count = BigInt(set) ** BigInt(len), digits = count.toString().length;
+  const approx = digits <= 15 ? Number(count).toLocaleString() : count.toString()[0] + "." + count.toString().slice(1, 3) + " × 10 的 " + (digits - 1) + " 次方";
+  const bitsN = len * Math.log2(set), num = Number(count);
+  $("p-table").innerHTML =
+    "<tr><th>可能的數量</th><td>" + approx + "</td></tr>" +
+    "<tr><th>相當於幾個位元</th><td>約 " + bitsN.toFixed(1) + "</td></tr>" +
+    "<tr><th>快雜湊，平均猜中時間</th><td>" + human(num / 2 / 1e10) + "</td></tr>" +
+    "<tr><th>慢雜湊，平均猜中時間</th><td>" + human(num / 2 / 1e4) + "</td></tr>";
+}
+$("p-set").oninput = $("p-len").oninput = drawPw;
+
+/* ---------- 啟動 ---------- */
+buildMap(); drawCaesar(); drawFreq(); drawVig(); drawBits(); drawHash(); drawPw();
+const start = location.hash.slice(1);
+show(sections.some(s => s.id === start) ? start : "caesar");
+
+/* 自我檢查：網址加上 #selftest 會在頁面最下方列出結果（給作者驗證用） */
+if(start === "selftest"){
+  const t = [
+    ["caesar", caesar("MEET ME AT THE LIBRARY", 3) === "PHHW PH DW WKH OLEUDUB"],
+    ["caesar-back", caesar("AOL RLF", -7) === "THE KEY"],
+    ["vig", vigenere("MEET AT NOON", "CAT", 1) === "OEXV AM POHP" && vigenere("OEXV AM POHP", "CAT", -1) === "MEET AT NOON"],
+    ["repeat", repeats("EVG WZCP BTGGC ZJGB EVG RTZN KYR VRP KQVQ FWXD WPDZ HJO OOTU HCQN MM VRP ZCUP").includes("EVG   0, 16")],
+    ["sha-hello", sha256(enc.encode("hello")) === "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"],
+    ["sha-empty", sha256(new Uint8Array(0)) === "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"],
+    ["sha-long", sha256(enc.encode("a".repeat(200))) === "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"],
+    ["diff", bitDiff(sha256(enc.encode("hello")), sha256(enc.encode("hellp"))) === 131],
+    ["pow", powSteps(5n, 13n, 23n).endsWith("結果 = 21") && powSteps(1989n, 1433n, 4189n).endsWith("結果 = 72")],
+    ["gcd", gcdSteps(1071n, 462n).g === 21n],
+    ["inv", inverse(7n, 40n) === 23n && inverse(17n, 4060n) === 1433n && inverse(4n, 20n) === null],
+    ["xor", hex(xorBytes(enc.encode("A"), enc.encode("*"))) === "6b"],
+    ["b64", b64(enc.encode("Hi")) === "SGk="],
+    ["utf8", hex(enc.encode("安")) === "e5 ae 89"]
+  ];
+  const p = document.createElement("pre"); p.id = "selftest";
+  p.textContent = t.map(x => (x[1] ? "PASS " : "FAIL ") + x[0]).join("\n");
+  document.querySelector("main").appendChild(p);
+}
+</script>
+</body>
+</html>
