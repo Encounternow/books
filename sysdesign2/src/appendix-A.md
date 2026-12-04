@@ -34,7 +34,7 @@
 | 全文搜尋、相關性排序 | 搜尋 | 資料庫內建的全文搜尋；Elasticsearch、OpenSearch |
 | 帶時間戳記的數值，查趨勢與彙總 | 時間序列 | TimescaleDB、InfluxDB；指標用 Prometheus |
 | 沿著關係走很多步 | 圖 | 關聯式的遞迴查詢；Neo4j |
-| 找意思相近的 | 向量 | pgvector；專門的向量資料庫 |
+| 找意思相近的 | 向量 | pgvector；專門的向量資料庫（見第 11 章之二） |
 | 掃過海量資料做統計 | 分析型 | DuckDB（單機）；ClickHouse；雲端倉儲 |
 | 要 SQL 與交易，又超過單一主資料庫 | 分散式 SQL | Vitess、Citus；CockroachDB、TiDB、Spanner |
 | 叢集的設定、選主節點、鎖 | 協調 | etcd、ZooKeeper |

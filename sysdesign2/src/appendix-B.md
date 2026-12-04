@@ -34,7 +34,7 @@
 | 搜尋 | Elasticsearch、OpenSearch | OpenSearch Service | Vertex AI Search〔獨有〕 | Azure AI Search〔獨有〕 | — |
 | 時間序列 | InfluxDB、TimescaleDB | Timestream〔獨有〕 | Bigtable、BigQuery | Azure Data Explorer〔獨有〕 | Analytics Engine〔獨有〕 |
 | 圖 | Neo4j | Neptune | Spanner 的圖功能 | Cosmos DB 的圖介面 | — |
-| 向量 | pgvector、Milvus、Qdrant | OpenSearch、Aurora 的 pgvector | AlloyDB、Vertex AI 的向量搜尋 | Azure AI Search、Cosmos DB | Vectorize〔獨有〕 |
+| 向量 | pgvector、Milvus、Qdrant | OpenSearch、Aurora 的 pgvector、S3 Vectors | AlloyDB、Vertex AI 的向量搜尋 | Azure AI Search、Cosmos DB | Vectorize〔獨有〕 |
 | 資料倉儲 | ClickHouse | Redshift〔獨有〕 | BigQuery〔獨有〕 | Synapse、Fabric〔獨有〕 | — |
 | 資料湖查詢 | Spark、Trino、DuckDB | EMR、Athena、Glue | Dataproc、BigQuery | Synapse、受管的 Spark 服務 | R2 上的資料目錄與查詢功能 |
 | 分散式 SQL | CockroachDB、TiDB、YugabyteDB、Vitess、Citus | Aurora DSQL〔獨有〕 | Spanner〔獨有〕 | 以 Citus 為基礎的受管 PostgreSQL | — |

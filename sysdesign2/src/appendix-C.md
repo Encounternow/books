@@ -41,6 +41,16 @@
 | 2017 | Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases | 把關聯式資料庫的儲存層重新設計成雲端原生 | 第一冊 15 |
 | 2022 | Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service | DynamoDB 十年來的演進與教訓 | 本冊 10 |
 
+## 向量搜尋與 AI 檢索
+
+| 年 | 標題 | 一句話 | 相關章節 |
+|---|---|---|---|
+| 2011 | Product Quantization for Nearest Neighbor Search | 把向量分段壓縮的乘積量化 | 本冊 11 之二 |
+| 2016 | Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs | HNSW 索引的論文 | 本冊 11 之二 |
+| 2017 | Billion-scale Similarity Search with GPUs | 向量搜尋函式庫 FAISS 背後的論文 | 本冊 11 之二 |
+| 2019 | DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node | 把大部分的索引放在硬碟上 | 本冊 11 之二 |
+| 2020 | Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | RAG 這個名稱的來源 | 本冊 11 之二 |
+
 ## 大型系統的實例
 
 | 年 | 標題 | 一句話 | 相關章節 |

@@ -47,6 +47,7 @@
 | 集中式日誌 | Centralized Logging | 把各機器的日誌收集到中央系統以便搜尋。 | 16 |
 | 變更資料擷取 | Change Data Capture (CDC) | 讀取資料庫日誌，把資料變更轉成事件。 | 5 |
 | 混沌工程 | Chaos Engineering | 刻意在系統中注入故障以驗證其韌性的做法。 | 20 |
+| 切段 | Chunking | 把文件切成適合檢索的小段落。 | 11 |
 | Citus | Citus | 把 PostgreSQL 變成分散式資料庫的擴充套件。 | 13 |
 | ClickHouse | ClickHouse | 開源、彙總查詢極快的欄式分析資料庫。 | 12 |
 | 叢集鍵 | Clustering Key | 決定分割區內資料排序的欄位。 | 10 |
@@ -80,6 +81,7 @@
 | 宣告式 | Declarative | 只描述期望的最終狀態，而非執行步驟。 | 15 |
 | 部署物件 | Deployment | 描述一組 Pod 的副本數與版本的 Kubernetes 物件。 | 15 |
 | 設計型樣 | Design Pattern (System Design) | 反覆出現的問題類型與其對應的解法組合。 | 23 |
+| 維度 | Dimension | 一個向量裡有幾個數字。 | 11 |
 | 維度表 | Dimension Table | 描述事件的人、事、時、地、物的表。 | 12 |
 | 專線 | Direct Connect / Interconnect | 自有機房與雲端之間的專用實體線路。 | 17 |
 | 直接交換機 | Direct Exchange | 路由鍵與綁定鍵完全相同才轉送。 | 2 |
@@ -99,6 +101,8 @@
 | Elasticsearch | Elasticsearch | 建立在 Lucene 上的分散式搜尋引擎。 | 11 |
 | ELK | ELK Stack | Elasticsearch、Logstash、Kibana 組成的日誌方案。 | 16 |
 | 內嵌 | Embedding | 把相關資料直接放在同一份文件內。 | 9 |
+| 嵌入模型 | Embedding Model | 把文字、圖片等內容轉成向量的機器學習模型。 | 11 |
+| 嵌入向量 | Embedding Vector | 代表一段內容意思的一串固定長度的數字。 | 11 |
 | 端對端加密 | End-to-End Encryption (E2EE) | 只有通訊雙方的裝置能解密訊息的加密方式。 | 19 |
 | Envoy | Envoy | 為微服務設計、可動態設定的代理。 | 14 |
 | Erlang | Erlang / BEAM | 擅長大量輕量並行程序的語言與虛擬機器。 | 19 |
@@ -135,16 +139,19 @@
 | 提示移交 | Hinted Handoff | 目標節點故障時由其他節點暫存寫入，待其恢復後轉交。 | 10 |
 | 直方圖 | Histogram | 把觀測值分入區間並累計次數的指標型別。 | 16 |
 | HLS 與 DASH | HLS / MPEG-DASH | 兩種常見的自適應串流格式。 | 20 |
+| 階層式可導航小世界 | HNSW (Hierarchical Navigable Small World) | 以多層的鄰近圖快速逼近最近鄰的索引。 | 11 |
 | 保留 | Hold | 在付款完成前暫時鎖定庫存，並設有期限。 | 21 |
 | 首頁時間軸 | Home Timeline | 使用者所追蹤對象的貼文彙整成的動態牆。 | 18 |
 | 熱點主鍵 | Hot Key | 因主鍵的分布而使寫入集中在少數位置的問題。 | 13 |
 | 混合交易分析處理 | HTAP | 同一套系統同時支援交易與分析的工作負載。 | 13 |
+| 混合搜尋 | Hybrid Search | 同時使用關鍵字搜尋與向量搜尋，再合併結果。 | 11 |
 | 基數估計 | HyperLogLog | 以極少記憶體估計不重複元素數量的結構。 | 8 |
 | 信箱 | Inbox (Timeline Cache) | 為每個使用者預先算好的動態牆貼文清單。 | 18 |
 | 入口物件 | Ingress | 把外部 HTTP 流量導向叢集內服務的規則。 | 15 |
 | 同步副本 | In-Sync Replica (ISR) | 資料跟得上領導者的副本。 | 3 |
 | 倒排索引 | Inverted Index | 從詞對應到包含它的文件清單的索引。 | 11 |
 | 隔離等級 | Isolation Level | 交易之間互相可見程度的設定。 | 7 |
+| 倒排檔案索引 | IVF (Inverted File Index) | 先把向量分群，查詢時只比對最近幾群的索引。 | 11 |
 | 連接器框架 | Kafka Connect | 把外部系統的資料接進或接出 Kafka 的框架。 | 3 |
 | 主題 | Kafka Topic | Kafka 中一類訊息的名稱。 | 3 |
 | Kibana | Kibana | Elasticsearch 的查詢與視覺化介面。 | 16 |
@@ -178,6 +185,7 @@
 | 訊息代理 | Message Broker | 在生產者與消費者之間收發、保存訊息的軟體。 | 1 |
 | 訊息鍵 | Message Key | 決定訊息進入哪個分割區的值。 | 3 |
 | 訊息序號 | Message Sequence Number | 對話內遞增、用來排序與補發的編號。 | 19 |
+| 中繼資料過濾 | Metadata Filtering | 在向量搜尋時同時套用一般欄位的條件。 | 11 |
 | 微服務 | Microservices | 由多個可獨立部署的小型服務組成的架構。 | 15 |
 | Azure | Microsoft Azure | 微軟的公有雲平台。 | 17 |
 | MongoDB | MongoDB | 使用最廣的文件資料庫。 | 9 |
@@ -216,6 +224,7 @@
 | 主動預置 | Proactive Caching | 在需求出現前先把內容推送到邊緣節點。 | 20 |
 | 處理時間 | Processing Time | 事件被系統處理的時間。 | 5 |
 | 商品目錄 | Product Catalog | 儲存商品資訊供瀏覽與搜尋的系統。 | 22 |
+| 乘積量化 | Product Quantization | 把向量分段、每段以一個代號表示的壓縮方法。 | 11 |
 | 投影 | Projection | 由事件計算並維護的讀取用資料。 | 5 |
 | Prometheus | Prometheus | 以主動抓取方式收集指標的監控系統。 | 16 |
 | PromQL | PromQL | Prometheus 的查詢語言。 | 16 |
@@ -223,6 +232,7 @@
 | 發布確認 | Publisher Confirms | 代理向生產者回報訊息已安全收下。 | 2 |
 | 推播服務 | Push Notification Service | 手機平台提供、把通知送到裝置的服務。 | 19 |
 | 服務品質 | QoS (Quality of Service) | MQTT 中訊息傳遞保證的等級。 | 4 |
+| 量化 | Quantization | 用較少的位元近似表示向量以節省空間。 | 11 |
 | 佇列型 | Queue-based Messaging | 訊息交給一個消費者、確認後刪除的模型。 | 1 |
 | 仲裁佇列 | Quorum Queue | 以 Raft 複寫到多個節點的佇列型別。 | 2 |
 | RabbitMQ | RabbitMQ | 以 Erlang 寫成、使用最廣的開源佇列型訊息代理。 | 2 |
@@ -236,6 +246,8 @@
 | 讀取修復 | Read Repair | 讀取時發現副本不一致並順便修正。 | 10 |
 | 實名制 | Real-name Ticketing | 票券與購買人身分綁定、入場時核對的制度。 | 21 |
 | 再平衡 | Rebalance | 群組成員變動時重新分配分割區。 | 3 |
+| 召回率 | Recall | 真正最相近的結果中，被索引找回來的比例。 | 11 |
+| 倒數排名融合 | Reciprocal Rank Fusion | 只依名次把多份排名合併成一份的方法。 | 11 |
 | 對帳 | Reconciliation | 比對不同系統的紀錄以找出並修正差異。 | 22 |
 | 調和迴圈 | Reconciliation Loop | 不斷比較期望與實際狀態並消除差距的迴圈。 | 15 |
 | Redis | Redis | 以記憶體為主、提供多種資料結構的鍵值資料庫。 | 8 |
@@ -248,10 +260,12 @@
 | 複本集 | Replica Set | MongoDB 中一個主節點與多個副本組成的群組。 | 9 |
 | 複寫因子 | Replication Factor | 每筆資料存放的副本數。 | 10 |
 | 請求合併 | Request Coalescing | 把同時發生的相同查詢合併成一次執行。 | 19 |
+| 重新排序 | Reranking | 用更準確的模型把初步找回的候選重新排名。 | 11 |
 | 訂位系統 | Reservation System | 管理有限庫存的預訂與銷售的系統。 | 21 |
 | 分段上傳 | Resumable Upload | 把大檔案分段上傳，中斷後可接續。 | 20 |
 | 保留訊息 | Retained Message | 代理為主題保存的最後一則訊息。 | 4 |
 | 保留期限 | Retention | 日誌型系統保存訊息的時間或容量上限。 | 1 |
+| 檢索增強生成 | Retrieval-Augmented Generation (RAG) | 先檢索相關資料，再讓語言模型根據這些資料回答。 | 11 |
 | 營收管理 | Revenue Management | 依需求動態調整價格與配額以提高收入的做法。 | 21 |
 | 爬蟲協議 | robots.txt | 網站宣告哪些路徑允許或禁止爬蟲抓取的檔案。 | 23 |
 | 路由鍵 | Routing Key | 生產者附在訊息上、供交換機判斷去向的字串。 | 2 |
@@ -264,6 +278,7 @@
 | 安全群組 | Security Group | 控制資源進出流量的虛擬防火牆規則。 | 17 |
 | 片段 | Segment | 影片被切成的幾秒鐘小段。 | 20 |
 | 區間庫存 | Segment Inventory | 以「座位乘以行程區間」為單位管理的庫存。 | 21 |
+| 語意搜尋 | Semantic Search | 依意思而非字面來尋找相關內容的搜尋。 | 11 |
 | 循序寫入 | Sequential Write | 依序往後寫，是磁碟最有效率的寫法。 | 6 |
 | 可序列化 | Serializable | 結果等同交易依序逐一執行的最嚴格隔離等級。 | 7 |
 | 服務發現 | Service Discovery | 讓服務以名稱找到彼此目前位址的機制。 | 15 |
