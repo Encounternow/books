@@ -20,6 +20,7 @@
 | `analytics/` | 看懂使用者行為：數位行銷與產品數據分析實作課 | https://book.vichuang.tw/analytics/ |
 | `crypto/` | 守住祕密：密碼學與資訊安全實作課 | https://book.vichuang.tw/crypto/ |
 | `sysdesign/` | 撐得住的系統：系統架構設計實作課 | https://book.vichuang.tw/sysdesign/ |
+| `sysdesign2/` | 撐得住的系統（進階）：訊息系統、資料庫與大型系統設計 | https://book.vichuang.tw/sysdesign2/ |
 
 ## 本機預覽
 
