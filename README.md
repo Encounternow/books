@@ -19,6 +19,7 @@
 | `english/` | 英文自學地圖：國中生的英文學習法與練習本 | https://book.vichuang.tw/english/ |
 | `analytics/` | 看懂使用者行為：數位行銷與產品數據分析實作課 | https://book.vichuang.tw/analytics/ |
 | `crypto/` | 守住祕密：密碼學與資訊安全實作課 | https://book.vichuang.tw/crypto/ |
+| `sysdesign/` | 撐得住的系統：系統架構設計實作課 | https://book.vichuang.tw/sysdesign/ |
 
 ## 本機預覽
 

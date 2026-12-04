@@ -1,0 +1,20 @@
+[book]
+title = "撐得住的系統：系統架構設計實作課"
+authors = ["Vic Huang"]
+language = "zh-TW"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+additional-css = ["theme/custom.css"]
+additional-js = ["theme/font-size.js"]
+default-theme = "light"
+preferred-dark-theme = "navy"
+no-section-label = true
+site-url = "/sysdesign/"
+
+[output.html.fold]
+enable = true
+level = 1

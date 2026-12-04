@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>架構實驗室｜撐得住的系統：系統架構設計實作課</title>
+<style>
+  :root{--bg:#fafafa;--fg:#1f2328;--muted:#5b6370;--card:#fff;--line:#d6dae0;--accent:#2457d6;--warn:#b3541e;--bar:#7aa2ff;--bad:#d9534f;--good:#2e8b57}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e6e6e6;--muted:#9aa0a6;--card:#171a21;--line:#2f3542;--accent:#8fb0ff;--warn:#f0a36b;--bar:#4f74d9;--bad:#ff8a84;--good:#7fd6a4}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+  h1{font-size:28px;margin:8px 0 2px}
+  h2{font-size:22px;margin:0 0 8px}
+  p.note{color:var(--muted);margin:4px 0 14px;font-size:16px}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  nav button{font:inherit;font-size:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
+  nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  section.on{display:block}
+  label{display:block;margin:10px 0 4px;font-size:16px;color:var(--muted)}
+  input[type=number],input[type=text],select{width:100%;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+  input[type=range]{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:150px}
+  button.act{font:inherit;font-size:16px;margin:10px 6px 0 0;padding:7px 14px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);cursor:pointer}
+  button.x{font:inherit;font-size:14px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
+  table{border-collapse:collapse;margin-top:12px;font-size:16px;width:100%}
+  td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  td.n,th.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+  td input{padding:4px 6px}
+  .big{font-size:22px;font-weight:600}
+  .bad{color:var(--bad)} .good{color:var(--good)}
+  .bar{display:inline-block;height:12px;background:var(--bar);border-radius:2px;vertical-align:middle}
+  svg{width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+  pre{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;white-space:pre-wrap}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html">← 回到《撐得住的系統》</a></p>
+  <h1>架構實驗室</h1>
+  <p class="note">改數字，看結果。所有計算都在你的瀏覽器裡完成，不會把任何資料傳出去。這些是簡化的模型，用來建立直覺，不是精確的預測。</p>
+
+  <nav id="tabs"></nav>
+
+  <section id="cap" data-name="容量估算">
+    <h2>容量估算</h2>
+    <p class="note">把「有多少人用」換算成每秒請求數、儲存量與頻寬。對應第 3 章。預設值是全台灣規模的午餐通。</p>
+    <div class="row">
+      <div><label for="cap-users">使用者人數</label><input type="number" id="cap-users" value="1800000" min="1"></div>
+      <div><label for="cap-writes">每人每天寫入幾次</label><input type="number" id="cap-writes" value="1" min="0" step="0.1"></div>
+      <div><label for="cap-ratio">每次寫入對應幾次讀取</label><input type="number" id="cap-ratio" value="10" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="cap-share">尖峰時段佔全天的比例（0 到 1）</label><input type="number" id="cap-share" value="0.8" min="0" max="1" step="0.05"></div>
+      <div><label for="cap-hours">尖峰時段有幾小時</label><input type="number" id="cap-hours" value="1" min="0.01" step="0.25"></div>
+      <div><label for="cap-days">一年使用幾天</label><input type="number" id="cap-days" value="200" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="cap-rec">每筆寫入的資料大小（位元組）</label><input type="number" id="cap-rec" value="500" min="1"></div>
+      <div><label for="cap-page">每次讀取的回應大小（KB）</label><input type="number" id="cap-page" value="100" min="0"></div>
+      <div><label for="cap-per">一台伺服器每秒可處理幾個請求</label><input type="number" id="cap-per" value="500" min="1"></div>
+    </div>
+    <table id="cap-out"></table>
+  </section>
+
+  <section id="avail" data-name="可用性">
+    <h2>可用性計算機</h2>
+    <p class="note">一個請求要依序經過下面每一個零件（串聯）；每個零件可以有好幾份互相備援（並聯）。對應第 11 章。並聯的計算假設各份的故障互相獨立，真實世界常常不是如此。</p>
+    <table id="av-table"></table>
+    <button class="act" id="av-add">加一個零件</button>
+    <button class="act" id="av-reset">恢復預設</button>
+    <table id="av-out"></table>
+    <p class="note" id="av-hint"></p>
+  </section>
+
+  <section id="queue" data-name="佇列">
+    <h2>尖峰與佇列</h2>
+    <p class="note">平常的流量中間有一段尖峰。比較「沒有佇列（處理不完就失敗）」和「有佇列（排隊等）」。對應第 9 章。</p>
+    <div class="row">
+      <div><label for="q-base">平常每秒進來幾個</label><input type="number" id="q-base" value="20" min="0"></div>
+      <div><label for="q-peak">尖峰每秒進來幾個</label><input type="number" id="q-peak" value="300" min="0"></div>
+      <div><label for="q-cap">後端每秒可處理幾個</label><input type="number" id="q-cap" value="60" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="q-before">尖峰前幾秒</label><input type="number" id="q-before" value="20" min="0"></div>
+      <div><label for="q-dur">尖峰持續幾秒</label><input type="number" id="q-dur" value="10" min="0"></div>
+      <div><label for="q-after">尖峰後觀察幾秒</label><input type="number" id="q-after" value="60" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="q-limit">佇列最多排幾個（0 代表不限）</label><input type="number" id="q-limit" value="0" min="0"></div>
+      <div><label for="q-timeout">等超過幾秒就放棄（0 代表願意一直等）</label><input type="number" id="q-timeout" value="0" min="0"></div>
+    </div>
+    <table id="q-out"></table>
+    <svg id="q-chart" viewBox="0 0 640 220" role="img" aria-label="佇列長度隨時間的變化"></svg>
+    <p class="note">圖：藍線是佇列長度，灰色區塊是尖峰時段。</p>
+  </section>
+
+  <section id="cache" data-name="快取">
+    <h2>快取命中率</h2>
+    <p class="note">讀取集中在少數熱門的資料上：第 1 名被讀的機會是第 2 名的兩倍、第 3 名的三倍……快取滿了就丟掉最久沒用的（LRU）。對應第 7 章。</p>
+    <div class="row">
+      <div><label for="c-items">總共有幾種資料</label><input type="number" id="c-items" value="1000" min="10" max="20000"></div>
+      <div><label for="c-reads">模擬幾次讀取</label><input type="number" id="c-reads" value="50000" min="1000" max="300000" step="1000"></div>
+    </div>
+    <div class="row">
+      <div><label for="c-fast">快取回應時間（毫秒）</label><input type="number" id="c-fast" value="1" min="0" step="0.5"></div>
+      <div><label for="c-slow">資料庫回應時間（毫秒）</label><input type="number" id="c-slow" value="50" min="0"></div>
+    </div>
+    <label for="c-size">快取可以放幾筆：<b id="c-sizev">100</b></label>
+    <input type="range" id="c-size" min="0" max="1000" value="100">
+    <table id="c-out"></table>
+    <svg id="c-chart" viewBox="0 0 640 220" role="img" aria-label="快取大小與命中率"></svg>
+    <p class="note">圖：橫軸是快取大小（佔全部資料的比例），縱軸是命中率。紅點是你目前選的大小。</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[ch]));
+const fmt = (x, d = 0) => x.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+const sections = [...document.querySelectorAll("section")];
+
+function show(id){
+  sections.forEach(s => s.classList.toggle("on", s.id === id));
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  history.replaceState(null, "", "#" + id);
+}
+sections.forEach(s => {
+  const b = document.createElement("button");
+  b.textContent = s.dataset.name; b.dataset.id = s.id;
+  b.onclick = () => show(s.id); $("tabs").appendChild(b);
+});
+
+/* ---------- 容量估算 ---------- */
+function capacity(p){
+  const writes = p.users * p.writes, reads = writes * p.ratio;
+  const peakSec = p.hours * 3600;
+  const avgW = writes / 86400, avgR = reads / 86400;
+  const peakW = writes * p.share / peakSec, peakR = reads * p.share / peakSec;
+  const storeGB = writes * p.rec * p.days / 1e9;
+  const mbps = peakR * p.page * 1000 * 8 / 1e6;
+  const servers = Math.ceil((peakW + peakR) / (p.per * 0.7)) + 1;
+  return {writes, reads, avgW, avgR, peakW, peakR, factor: avgW ? peakW / avgW : 0, storeGB, mbps, servers};
+}
+function sizeText(gb){
+  if(gb >= 1e6) return fmt(gb / 1e6, 1) + " PB";
+  if(gb >= 1000) return fmt(gb / 1000, 1) + " TB";
+  if(gb >= 1) return fmt(gb, 0) + " GB";
+  return fmt(gb * 1000, 0) + " MB";
+}
+function drawCap(){
+  const r = capacity({users: num("cap-users"), writes: num("cap-writes"), ratio: num("cap-ratio"),
+    share: num("cap-share"), hours: Math.max(0.01, num("cap-hours")), days: num("cap-days"),
+    rec: num("cap-rec"), page: num("cap-page"), per: Math.max(1, num("cap-per"))});
+  const rows = [
+    ["每天寫入", fmt(r.writes) + " 次"],
+    ["每天讀取", fmt(r.reads) + " 次"],
+    ["平均每秒", "寫 " + fmt(r.avgW, r.avgW < 10 ? 2 : 0) + " 次，讀 " + fmt(r.avgR, r.avgR < 10 ? 2 : 0) + " 次"],
+    ["尖峰每秒", "寫 " + fmt(r.peakW, r.peakW < 10 ? 2 : 0) + " 次，讀 " + fmt(r.peakR, r.peakR < 10 ? 2 : 0) + " 次"],
+    ["尖峰係數（尖峰 ÷ 平均）", fmt(r.factor, 1) + " 倍"],
+    ["一年新增的資料", sizeText(r.storeGB)],
+    ["尖峰頻寬", r.mbps >= 1000 ? fmt(r.mbps / 1000, 1) + " Gbps" : fmt(r.mbps, 1) + " Mbps"],
+    ["需要幾台伺服器（每台用到七成，再加一台備援）", fmt(r.servers) + " 台"],
+  ];
+  $("cap-out").innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td class="n">${b}</td></tr>`).join("");
+}
+["cap-users","cap-writes","cap-ratio","cap-share","cap-hours","cap-days","cap-rec","cap-page","cap-per"]
+  .forEach(id => $(id).oninput = drawCap);
+
+/* ---------- 可用性 ---------- */
+const AV_DEFAULT = [["DNS", 99.99, 1], ["CDN", 99.9, 1], ["負載平衡器", 99.9, 1], ["伺服器", 99, 2], ["快取", 99.9, 1], ["資料庫", 99.9, 1]];
+let av = AV_DEFAULT.map(r => r.slice());
+function availability(parts){
+  const each = parts.map(([, pct, n]) => 1 - Math.pow(1 - Math.min(100, Math.max(0, pct)) / 100, Math.max(1, n)));
+  return {each, total: each.reduce((a, b) => a * b, 1)};
+}
+function downtime(a){
+  const minutes = (1 - a) * 365 * 24 * 60;
+  if(minutes >= 48 * 60) return fmt(minutes / 1440, 1) + " 天";
+  if(minutes >= 120) return fmt(minutes / 60, 1) + " 小時";
+  if(minutes >= 2) return fmt(minutes, 0) + " 分鐘";
+  return fmt(minutes * 60, 0) + " 秒";
+}
+function drawAv(){
+  const {each, total} = availability(av);
+  $("av-table").innerHTML = "<tr><th>零件</th><th>單一份的可用性（%）</th><th>幾份並聯</th><th class='n'>並聯後</th><th></th></tr>" +
+    av.map((r, i) => `<tr><td><input type="text" data-i="${i}" data-k="0" value="${esc(r[0])}"></td>
+      <td><input type="number" data-i="${i}" data-k="1" value="${r[1]}" min="0" max="100" step="0.01"></td>
+      <td><input type="number" data-i="${i}" data-k="2" value="${r[2]}" min="1" max="9" step="1"></td>
+      <td class="n">${fmt(each[i] * 100, 4)}%</td><td><button class="x" data-del="${i}">移除</button></td></tr>`).join("");
+  $("av-out").innerHTML =
+    `<tr><th>整體可用性</th><td class="n big">${fmt(total * 100, 3)}%</td></tr>
+     <tr><th>一年大約停機</th><td class="n big">${downtime(total)}</td></tr>`;
+  let best = -1, gain = 0;
+  av.forEach((r, i) => {
+    const t = availability(av.map((x, j) => j === i ? [x[0], x[1], x[2] + 1] : x)).total;
+    if(t - total > gain){ gain = t - total; best = i; }
+  });
+  $("av-hint").textContent = best < 0 || gain < 1e-9 ? "" :
+    `最值得先加一份備援的是「${av[best][0]}」：整體會變成 ${fmt((total + gain) * 100, 3)}%。`;
+  $("av-table").querySelectorAll("input").forEach(el => el.onchange = () => {
+    const i = +el.dataset.i, k = +el.dataset.k;
+    av[i][k] = k === 0 ? el.value : parseFloat(el.value) || 0; drawAv();
+  });
+  $("av-table").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => { av.splice(+b.dataset.del, 1); drawAv(); });
+}
+$("av-add").onclick = () => { av.push(["新零件", 99.9, 1]); drawAv(); };
+$("av-reset").onclick = () => { av = AV_DEFAULT.map(r => r.slice()); drawAv(); };
+
+/* ---------- 佇列 ---------- */
+function queueSim(p){
+  const arrivals = [];
+  for(let i = 0; i < p.before; i++) arrivals.push(p.base);
+  for(let i = 0; i < p.dur; i++) arrivals.push(p.peak);
+  for(let i = 0; i < p.after; i++) arrivals.push(p.base);
+  const total = arrivals.reduce((a, b) => a + b, 0);
+  const noQueueFail = arrivals.reduce((a, x) => a + Math.max(0, x - p.cap), 0);
+  let q = [], longest = 0, maxWait = 0, rejected = 0, gaveUp = 0, done = 0, cleared = -1;
+  const series = [];
+  arrivals.forEach((coming, sec) => {
+    let len = q.reduce((a, g) => a + g.n, 0);
+    let accept = coming;
+    if(p.limit > 0){ accept = Math.max(0, Math.min(coming, p.limit + p.cap - len)); rejected += coming - accept; }
+    if(accept > 0) q.push({t: sec, n: accept});
+    if(p.timeout > 0){
+      while(q.length && sec - q[0].t > p.timeout){ gaveUp += q[0].n; q.shift(); }
+    }
+    let room = p.cap;
+    while(room > 0 && q.length){
+      const g = q[0], take = Math.min(room, g.n);
+      g.n -= take; room -= take; done += take; maxWait = Math.max(maxWait, sec - g.t);
+      if(g.n === 0) q.shift();
+    }
+    len = q.reduce((a, g) => a + g.n, 0);
+    longest = Math.max(longest, len); series.push(len);
+    if(len > 0) maxWait = Math.max(maxWait, len / p.cap);
+    if(sec >= p.before + p.dur && len === 0 && cleared < 0) cleared = sec;
+  });
+  const left = q.reduce((a, g) => a + g.n, 0);
+  return {total, noQueueFail, longest, maxWait, rejected, gaveUp, done, left, cleared, series, arrivals};
+}
+function line(svg, pts, color, w = 2){
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  svg.insertAdjacentHTML("beforeend", `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"/>`);
+}
+function axes(svg, xmaxText, ymaxText){
+  svg.insertAdjacentHTML("beforeend",
+    `<line x1="50" y1="190" x2="620" y2="190" stroke="currentColor" opacity=".4"/>
+     <line x1="50" y1="15" x2="50" y2="190" stroke="currentColor" opacity=".4"/>
+     <text x="46" y="24" text-anchor="end" font-size="12" fill="currentColor">${ymaxText}</text>
+     <text x="46" y="194" text-anchor="end" font-size="12" fill="currentColor">0</text>
+     <text x="620" y="208" text-anchor="end" font-size="12" fill="currentColor">${xmaxText}</text>`);
+}
+function drawQueue(){
+  const p = {base: num("q-base"), peak: num("q-peak"), cap: Math.max(1, num("q-cap")), before: Math.round(num("q-before")),
+    dur: Math.round(num("q-dur")), after: Math.round(num("q-after")), limit: Math.round(num("q-limit")), timeout: num("q-timeout")};
+  if(p.before + p.dur + p.after > 20000){ $("q-out").innerHTML = "<tr><td>秒數太多了，請把總長度調到 20,000 秒以內。</td></tr>"; return; }
+  const r = queueSim(p);
+  const lost = r.rejected + r.gaveUp + r.left;
+  const rows = [
+    ["總共進來", fmt(r.total) + " 個"],
+    ["沒有佇列：失敗", `<span class="${r.noQueueFail ? "bad" : "good"}">${fmt(r.noQueueFail)} 個</span>`],
+    ["有佇列：完成", fmt(r.done) + " 個"],
+    ["有佇列：佇列滿了被拒絕", fmt(r.rejected) + " 個"],
+    ["有佇列：等太久放棄", fmt(r.gaveUp) + " 個"],
+    ["有佇列：觀察結束時還在排隊", `<span class="${r.left ? "bad" : "good"}">${fmt(r.left)} 個</span>`],
+    ["佇列最長", fmt(r.longest) + " 個"],
+    ["最久等待", fmt(r.maxWait, 0) + " 秒"],
+    ["第幾秒清空", r.cleared < 0 ? "<span class='bad'>觀察時間內沒有清空</span>" : "第 " + r.cleared + " 秒"],
+  ];
+  $("q-out").innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td class="n">${b}</td></tr>`).join("");
+  const svg = $("q-chart"); svg.innerHTML = "";
+  const n = r.series.length || 1, ymax = Math.max(1, r.longest);
+  const X = i => 50 + 570 * i / Math.max(1, n - 1), Y = v => 190 - 170 * v / ymax;
+  svg.insertAdjacentHTML("beforeend", `<rect x="${X(p.before)}" y="15" width="${Math.max(0, X(p.before + p.dur) - X(p.before))}" height="175" fill="currentColor" opacity=".08"/>`);
+  axes(svg, n + " 秒", fmt(ymax));
+  line(svg, r.series.map((v, i) => [X(i), Y(v)]), "var(--accent)");
+  return lost;
+}
+["q-base","q-peak","q-cap","q-before","q-dur","q-after","q-limit","q-timeout"].forEach(id => $(id).oninput = drawQueue);
+
+/* ---------- 快取 ---------- */
+function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+let cacheReqs = null, cacheKey = "";
+function requests(items, reads){
+  const key = items + ":" + reads;
+  if(key === cacheKey) return cacheReqs;
+  const cum = new Float64Array(items); let s = 0;
+  for(let i = 0; i < items; i++){ s += 1 / (i + 1); cum[i] = s; }
+  const rand = rng(7), out = new Int32Array(reads);
+  for(let k = 0; k < reads; k++){
+    const x = rand() * s; let lo = 0, hi = items - 1;
+    while(lo < hi){ const mid = (lo + hi) >> 1; if(cum[mid] < x) lo = mid + 1; else hi = mid; }
+    out[k] = lo;
+  }
+  cacheKey = key; cacheReqs = out; return out;
+}
+function hitRate(reqs, size){
+  if(size <= 0) return 0;
+  const m = new Map(); let hits = 0;
+  for(let k = 0; k < reqs.length; k++){
+    const key = reqs[k];
+    if(m.has(key)){ hits++; m.delete(key); m.set(key, 1); }
+    else { m.set(key, 1); if(m.size > size) m.delete(m.keys().next().value); }
+  }
+  return hits / reqs.length;
+}
+let curve = null, curveKey = "";
+function drawCache(){
+  const items = Math.min(20000, Math.max(10, Math.round(num("c-items"))));
+  const reads = Math.min(300000, Math.max(1000, Math.round(num("c-reads"))));
+  const slider = $("c-size"); slider.max = items;
+  const size = Math.min(items, Math.round(+slider.value));
+  $("c-sizev").textContent = fmt(size) + "（全部資料的 " + fmt(size / items * 100, 0) + "%）";
+  const reqs = requests(items, reads);
+  if(curveKey !== cacheKey){
+    const fr = [0, .01, .02, .05, .1, .2, .3, .5, .7, 1];
+    curve = fr.map(f => [f, hitRate(reqs, Math.round(items * f))]); curveKey = cacheKey;
+  }
+  const h = hitRate(reqs, size), fast = num("c-fast"), slow = num("c-slow");
+  const rows = [
+    ["命中率", `<span class="big">${fmt(h * 100, 1)}%</span>`],
+    ["打到資料庫的讀取", fmt(Math.round(reads * (1 - h))) + " 次（原本 " + fmt(reads) + " 次）"],
+    ["平均回應時間", fmt(h * fast + (1 - h) * slow, 1) + " 毫秒（沒有快取時 " + fmt(slow, 1) + " 毫秒）"],
+  ];
+  $("c-out").innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td class="n">${b}</td></tr>`).join("");
+  const svg = $("c-chart"); svg.innerHTML = "";
+  const X = f => 50 + 570 * f, Y = v => 190 - 170 * v;
+  axes(svg, "100%", "100%");
+  line(svg, curve.map(([f, v]) => [X(f), Y(v)]), "var(--accent)");
+  svg.insertAdjacentHTML("beforeend", `<circle cx="${X(size / items)}" cy="${Y(h)}" r="5" fill="var(--bad)"/>`);
+}
+["c-items","c-reads","c-fast","c-slow","c-size"].forEach(id => $(id).oninput = drawCache);
+
+drawCap(); drawAv(); drawQueue(); drawCache();
+
+const start = location.hash.slice(1);
+show(sections.some(s => s.id === start) ? start : "cap");
+
+/* 自我檢查：網址加上 #selftest 會在頁面最下方列出結果（給作者驗證用） */
+if(start === "selftest"){
+  const res = [], ok = (name, cond, got) => res.push((cond ? "OK   " : "FAIL ") + name + " → " + got);
+  const c = capacity({users: 1800000, writes: 1, ratio: 10, share: 0.8, hours: 1, days: 200, rec: 500, page: 100, per: 500});
+  ok("尖峰寫入 400", Math.round(c.peakW) === 400, c.peakW);
+  ok("尖峰讀取 4000", Math.round(c.peakR) === 4000, c.peakR);
+  ok("尖峰係數約 19", Math.round(c.factor) === 19, c.factor);
+  ok("訂單 180 GB", Math.round(c.storeGB) === 180, c.storeGB);
+  ok("頻寬 3200 Mbps", Math.round(c.mbps) === 3200, c.mbps);
+  const a1 = availability([["a", 99.9, 1], ["b", 99.9, 1], ["c", 99.9, 1]]).total;
+  ok("三個 99.9% 串聯 ≈ 99.700%", Math.abs(a1 - 0.997003) < 1e-6, a1);
+  const a2 = availability([["a", 99, 2]]).total;
+  ok("兩個 99% 並聯 = 99.99%", Math.abs(a2 - 0.9999) < 1e-9, a2);
+  const q = queueSim({base: 20, peak: 300, cap: 60, before: 20, dur: 10, after: 60, limit: 0, timeout: 0});
+  ok("佇列：總數 4600", q.total === 4600, q.total);
+  ok("佇列：無佇列失敗 2400", q.noQueueFail === 2400, q.noQueueFail);
+  ok("佇列：最長 2400", q.longest === 2400, q.longest);
+  ok("佇列：最久等 40 秒", Math.round(q.maxWait) === 40, q.maxWait);
+  ok("佇列：第 89 秒清空", q.cleared === 89, q.cleared);
+  ok("佇列：全部完成", q.done === 4600 && q.left === 0, q.done + "/" + q.left);
+  const q2 = queueSim({base: 20, peak: 300, cap: 60, before: 20, dur: 10, after: 60, limit: 500, timeout: 0});
+  ok("佇列：有上限時會拒絕", q2.rejected > 0 && q2.done + q2.rejected + q2.left === 4600, q2.rejected);
+  const reqs = requests(1000, 50000);
+  const h0 = hitRate(reqs, 0), h100 = hitRate(reqs, 100), h500 = hitRate(reqs, 500), h1000 = hitRate(reqs, 1000);
+  ok("快取：大小 0 命中率 0", h0 === 0, h0);
+  ok("快取：越大命中率越高", h100 < h500 && h500 < h1000, [h100, h500, h1000].map(x => x.toFixed(3)).join(" < "));
+  ok("快取：100 筆約 50% 到 65%", h100 > 0.5 && h100 < 0.65, h100);
+  ok("快取：全部放進去約 98%", h1000 > 0.97, h1000);
+  const p = document.createElement("pre"); p.id = "selftest";
+  p.textContent = res.join("\n") + "\n" + (res.every(r => r.startsWith("OK")) ? "全部通過" : "有項目失敗");
+  document.querySelector("main").appendChild(p);
+}
+</script>
+</body>
+</html>
