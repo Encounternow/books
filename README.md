@@ -22,6 +22,7 @@
 | `sysdesign/` | 撐得住的系統：系統架構設計實作課 | https://book.vichuang.tw/sysdesign/ |
 | `sysdesign2/` | 撐得住的系統（進階）：訊息系統、資料庫與大型系統設計 | https://book.vichuang.tw/sysdesign2/ |
 | `codedesign/` | 改得動的程式：程式設計、架構與 AI 協作實作課 | https://book.vichuang.tw/codedesign/ |
+| `photo/` | 看見光：攝影實作課 | https://book.vichuang.tw/photo/ |
 
 ## 本機預覽
 
