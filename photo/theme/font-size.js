@@ -1,5 +1,6 @@
 // 讓讀者自己調字級：在上方工具列加「A−」「A＋」兩顆按鈕。
 // 設定存在瀏覽器裡（localStorage），同一個網站的每一本書都會套用同一個大小。
+// 另外加上「回到書架」的連結：工具列最左邊一顆、每一頁的最下面一行（見檔案最後的 addHomeLinks）。
 (function () {
   var KEY = 'book-font-scale';
   var BASE = 75.625;            // 要和 theme/custom.css 裡 :root 的 font-size 一樣（%）
@@ -68,6 +69,36 @@
     bar.insertBefore(smaller, reset);
     update();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+
+  // 回到書架（網站首頁，列出所有的書）。書都放在首頁的下一層，所以是「這本書的根目錄的上一層」。
+  function addHomeLinks() {
+    var root = (typeof path_to_root === 'string') ? path_to_root : '';
+    var href = root + '../index.html';
+    var left = document.querySelector('.left-buttons');
+    if (left && !left.querySelector('.home-button')) {
+      var a = document.createElement('a');
+      a.className = 'home-button';
+      a.href = href;
+      a.title = '回到書架：所有的書';
+      a.setAttribute('aria-label', '回到書架：所有的書');
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+        '<path fill="currentColor" d="M12 2.5 2 11.2h2.6V21h5.6v-6.2h3.6V21h5.6v-9.8H22z"/></svg>' +
+        '<span class="home-button-text">書架</span>';
+      left.insertBefore(a, left.firstChild);
+    }
+    var main = document.querySelector('.content main');
+    if (main && !main.querySelector('.back-to-shelf')) {
+      var p = document.createElement('p');
+      p.className = 'back-to-shelf';
+      var link = document.createElement('a');
+      link.href = href;
+      link.textContent = '← 回到書架，挑另一本書';
+      p.appendChild(link);
+      main.appendChild(p);
+    }
+  }
+
+  function start() { init(); addHomeLinks(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

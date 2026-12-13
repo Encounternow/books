@@ -10,6 +10,14 @@
 @media (max-width: 480px) { .font-size-reset { display: none; } }
 .font-size-button:disabled { opacity: 0.35; cursor: default; }
 
+/* 回到書架（theme/font-size.js 的 addHomeLinks）：工具列最左邊一顆，和每一頁最下面一行 */
+.home-button { display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0 10px 0 12px; color: var(--icons); text-decoration: none; font-size: 1.5rem; font-weight: 600; white-space: nowrap; vertical-align: top; }
+.home-button:hover { color: var(--icons-hover); text-decoration: none; }
+.home-button svg { flex: none; }
+@media (max-width: 480px) { .home-button { padding: 0 4px 0 10px; } .home-button-text { display: none; } }
+.back-to-shelf { margin: 3em 0 1em; padding-top: 1em; border-top: 1px solid var(--table-border-color); text-align: center; }
+@media print { .home-button, .back-to-shelf { display: none; } }
+
 /* 手機閱讀：字體放大、行距拉開、圖片滿版 */
 @media (max-width: 768px) {
   body { font-size: 1.95rem; line-height: 1.75; }
