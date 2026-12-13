@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片實驗室｜會動的故事：影片拍攝與剪輯實作課</title>
+<style>
+  :root{--bg:#fafafa;--fg:#1f2328;--muted:#5b6370;--card:#fff;--line:#d6dae0;--accent:#2457d6;--bad:#c0392b;--good:#2e8b57;--zone:#7aa2ff}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e6e6e6;--muted:#9aa0a6;--card:#171a21;--line:#2f3542;--accent:#8fb0ff;--bad:#ff8a84;--good:#7fd6a4;--zone:#4f74d9}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+  h1{font-size:28px;margin:8px 0 2px}
+  h2{font-size:22px;margin:0 0 8px}
+  p.note{color:var(--muted);margin:4px 0 14px;font-size:16px}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  nav button{font:inherit;font-size:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
+  nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  section.on{display:block}
+  label{display:block;margin:10px 0 2px;font-size:16px;color:var(--muted)}
+  label b{color:var(--fg);font-weight:600}
+  input[type=number],select{width:100%;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+  input[type=range]{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:150px}
+  table{border-collapse:collapse;margin-top:12px;font-size:16px;width:100%}
+  td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .bad{color:var(--bad)} .good{color:var(--good)}
+  canvas,svg{width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:block}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html">← 回到《會動的故事》</a></p>
+  <h1>影片實驗室</h1>
+  <p class="note">拖動設定，看結果怎麼變。所有計算都在你的瀏覽器裡完成。畫面是用簡單的圖形模擬的，用來建立直覺；真正的影片請拿起相機拍。</p>
+  <nav id="tabs"></nav>
+
+  <section id="motion" data-name="快門與動態">
+    <h2>影格率與快門</h2>
+    <p class="note">對應第 2 章。上面那顆球照你選的影格率和快門播放；下面那顆是你的螢幕能做到的最順的樣子，用來對照。</p>
+    <div class="row">
+      <div><label for="m-fps">影格率</label><select id="m-fps">
+        <option>12</option><option selected>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></div>
+      <div><label for="m-angle">快門角度：<b id="m-angle-t"></b></label><input type="range" id="m-angle" min="0" max="5" value="3"></div>
+    </div>
+    <div class="row">
+      <div><label for="m-speed">球的速度：<b id="m-speed-t"></b></label><input type="range" id="m-speed" min="0.5" max="6" step="0.5" value="2"></div>
+      <div><label for="m-mains">電源頻率</label><select id="m-mains"><option value="60" selected>60 Hz（台灣、美國、日本西部）</option><option value="50">50 Hz（歐洲、中國、日本東部）</option></select></div>
+    </div>
+    <canvas id="m-view" width="600" height="260"></canvas>
+    <table id="m-out"></table>
+  </section>
+
+  <section id="speed" data-name="慢動作與縮時">
+    <h2>慢動作</h2>
+    <p class="note">對應第 2、13 章。用高影格率拍，再用正常的影格率播，動作就變慢。</p>
+    <div class="row">
+      <div><label for="s-shoot">拍攝的影格率</label><select id="s-shoot"><option>30</option><option>50</option><option>60</option><option selected>120</option><option>240</option></select></div>
+      <div><label for="s-play">時間軸的影格率</label><select id="s-play"><option>24</option><option>25</option><option selected>30</option><option>60</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="s-act">動作實際有幾秒</label><input type="number" id="s-act" value="0.5" min="0.1" max="600" step="0.1"></div>
+      <div></div>
+    </div>
+    <table id="s-out"></table>
+    <h2 style="margin-top:22px">縮時</h2>
+    <p class="note">每隔一段時間拍一張，再接成影片。</p>
+    <div class="row">
+      <div><label for="t-int">每幾秒拍一張</label><input type="number" id="t-int" value="3" min="0.5" max="3600" step="0.5"></div>
+      <div><label for="t-min">總共拍幾分鐘</label><input type="number" id="t-min" value="20" min="1" max="10000"></div>
+    </div>
+    <div class="row">
+      <div><label for="t-fps">成品的影格率</label><select id="t-fps"><option>24</option><option>25</option><option selected>30</option></select></div>
+      <div></div>
+    </div>
+    <table id="t-out"></table>
+  </section>
+
+  <section id="size" data-name="容量">
+    <h2>檔案有多大</h2>
+    <p class="note">對應第 3、18 章。檔案大小只看位元率和時間。解析度一樣，位元率不同，大小就不同。</p>
+    <div class="row">
+      <div><label for="z-preset">常見的設定</label><select id="z-preset">
+        <option value="8">上傳用 1080p（約 8 Mbps）</option><option value="16">手機 1080p（約 16 Mbps）</option><option value="45">上傳用 4K（約 45 Mbps）</option>
+        <option value="100" selected>相機 4K（約 100 Mbps）</option><option value="200">相機 4K 高畫質（約 200 Mbps）</option><option value="500">剪輯用的中間格式（約 500 Mbps）</option></select></div>
+      <div><label for="z-mbps">位元率（Mbps）</label><input type="number" id="z-mbps" value="100" min="1" max="3000"></div>
+    </div>
+    <div class="row">
+      <div><label for="z-min">錄幾分鐘</label><input type="number" id="z-min" value="30" min="1" max="10000"></div>
+      <div><label for="z-card">記憶卡（GB）</label><input type="number" id="z-card" value="128" min="8" max="4000"></div>
+    </div>
+    <div class="row">
+      <div><label for="z-up">上傳速度（Mbps）</label><input type="number" id="z-up" value="20" min="1" max="2000"></div>
+      <div></div>
+    </div>
+    <table id="z-out"></table>
+  </section>
+
+  <section id="axis" data-name="軸線">
+    <h2>一百八十度線</h2>
+    <p class="note">對應第 9 章。上圖是從天花板往下看：兩個人之間的虛線就是軸線，1 號攝影機固定在下方。移動 2 號攝影機，看下圖的畫面裡兩個人的左右有沒有對調。</p>
+    <label for="a-ang">2 號攝影機的位置：<b id="a-ang-t"></b></label><input type="range" id="a-ang" min="0" max="355" step="5" value="235">
+    <svg id="a-top" viewBox="0 0 600 300"></svg>
+    <div class="row">
+      <div><label>1 號攝影機拍到的</label><svg id="a-v1" viewBox="0 0 320 180"></svg></div>
+      <div><label>2 號攝影機拍到的</label><svg id="a-v2" viewBox="0 0 320 180"></svg></div>
+    </div>
+    <table id="a-out"></table>
+  </section>
+
+  <section id="ratio" data-name="畫面比例">
+    <h2>橫的拍，直的用</h2>
+    <p class="note">對應第 7、18 章。灰色是拍到的畫面，藍色是裁出來的範圍。</p>
+    <div class="row">
+      <div><label for="r-src">拍攝的解析度</label><select id="r-src"><option value="3840x2160" selected>4K 橫式 3840×2160</option><option value="1920x1080">1080p 橫式 1920×1080</option><option value="2160x3840">4K 直式 2160×3840</option></select></div>
+      <div><label for="r-to">要輸出的比例</label><select id="r-to"><option value="16:9">16:9 橫式</option><option value="9:16" selected>9:16 直式</option><option value="1:1">1:1 方形</option><option value="4:5">4:5 直式</option><option value="2.39:1">2.39:1 寬銀幕</option></select></div>
+    </div>
+    <svg id="r-svg" viewBox="0 0 600 340"></svg>
+    <table id="r-out"></table>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const ANGLES = [45, 90, 135, 180, 270, 360];
+
+/* ---------- 純計算 ---------- */
+function shutterTime(fps, angle){ return angle/360/fps; }
+function flickerSafe(shutter, mains){ const n = 2*mains*shutter; return n >= 0.99 && Math.abs(n - Math.round(n)) < 0.02; }
+function slowFactor(shoot, play){ return shoot/play; }
+function lapseFrames(intervalS, minutes){ return minutes*60/intervalS; }
+function lapseSpeed(intervalS, fps){ return intervalS*fps; }
+function sizeGB(mbps, minutes){ return mbps*60*minutes/8/1000; }
+function cardMinutes(gb, mbps){ return gb*1000*8/mbps/60; }
+function screenX(deg){ const s = Math.sin(deg*Math.PI/180); return {a: s, b: -s}; }   // A 在 (-1,0)、B 在 (1,0)，攝影機看向中間
+function depth(deg, r){ const c = Math.cos(deg*Math.PI/180); return {a: r + c, b: r - c}; }
+function cropTo(w, h, rw, rh){ return w/h > rw/rh ? [h*rw/rh, h] : [w, w*rh/rw]; }
+function shutterText(t){ return t >= 1 ? (Math.round(t*10)/10)+" 秒" : "1/"+Math.round(1/t)+" 秒"; }
+function duration(sec){
+  if (sec < 60) return (Math.round(sec*10)/10)+" 秒";
+  if (sec < 3600) return Math.floor(sec/60)+" 分 "+Math.round(sec%60)+" 秒";
+  return Math.floor(sec/3600)+" 小時 "+Math.round(sec%3600/60)+" 分";
+}
+
+/* ---------- 分頁 ---------- */
+const sections = [...document.querySelectorAll("section")];
+const tabs = $("tabs");
+let current = "";
+function show(id){
+  current = id;
+  sections.forEach(s => s.classList.toggle("on", s.id === id));
+  [...tabs.children].forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+}
+sections.forEach(s => { const b = document.createElement("button"); b.textContent = s.dataset.name; b.dataset.id = s.id; b.onclick = () => show(s.id); tabs.appendChild(b); });
+function row(a, b, cls){ return `<tr><td>${a}</td><td class="n ${cls||""}">${b}</td></tr>`; }
+
+/* ---------- 快門與動態 ---------- */
+function motionState(){
+  const fps = +$("m-fps").value, angle = ANGLES[+$("m-angle").value], speed = +$("m-speed").value, mains = +$("m-mains").value;
+  return {fps, angle, speed, mains, sh: shutterTime(fps, angle)};
+}
+function motionTable(){
+  const m = motionState(), W = 1920, pxs = W/m.speed, blur = pxs*m.sh, gap = pxs/m.fps;
+  $("m-angle-t").textContent = m.angle+" 度"; $("m-speed-t").textContent = m.speed+" 秒橫越畫面";
+  const feel = m.angle <= 90 ? "每一格都很銳利，動作一頓一頓的" : (m.angle <= 180 ? "自然，接近電影的感覺" : "很柔，快的動作會糊成一片");
+  const safe = flickerSafe(m.sh, m.mains);
+  $("m-out").innerHTML = row("快門", shutterText(m.sh)) + row("每一格的拖影（畫面寬 1920 像素）", blur.toFixed(0)+" 像素") +
+    row("兩格之間球前進", gap.toFixed(0)+" 像素") + row("拖影填滿了間距的", (blur/gap*100).toFixed(0)+"%") +
+    row("感覺", feel) + row("在 "+m.mains+" Hz 的燈光下", safe ? "安全" : "可能閃爍", safe ? "good" : "bad");
+}
+function drawBall(ctx, x, y, blur, color){
+  ctx.fillStyle = color;
+  if (blur < 1.5){ ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill(); return; }
+  const n = Math.max(2, Math.round(blur/2)); ctx.globalAlpha = Math.min(1, 2.2/n + 0.04);
+  for (let i=0;i<n;i++){ ctx.beginPath(); ctx.arc(x - blur + blur*i/(n-1), y, 16, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+function drawMotion(ms){
+  if (current === "motion"){
+    const m = motionState(), cv = $("m-view"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height, t = ms/1000, span = W + 80;
+    const css = getComputedStyle(document.body);
+    ctx.fillStyle = css.getPropertyValue("--bg"); ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle = css.getPropertyValue("--line"); ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    ctx.fillStyle = css.getPropertyValue("--muted"); ctx.font = "24px sans-serif";
+    ctx.fillText("你的設定："+m.fps+" 格／秒、"+m.angle+" 度", 10, 28); ctx.fillText("對照：最順、沒有拖影", 10, H/2+28);
+    const pxs = W/m.speed, tf = Math.floor(t*m.fps)/m.fps;
+    drawBall(ctx, (tf*pxs) % span - 40, H*0.33, pxs*m.sh, "#e0452f");
+    drawBall(ctx, (t*pxs) % span - 40, H*0.83, 0, "#2457d6");
+  }
+  requestAnimationFrame(drawMotion);
+}
+["m-fps","m-angle","m-speed","m-mains"].forEach(id => $(id).addEventListener("input", motionTable));
+
+/* ---------- 慢動作與縮時 ---------- */
+function drawSpeed(){
+  const shoot = +$("s-shoot").value, play = +$("s-play").value, act = +$("s-act").value;
+  if (act > 0){
+    const f = slowFactor(shoot, play);
+    $("s-out").innerHTML = row("速度", f > 1 ? "慢 "+(Math.round(f*100)/100)+" 倍" : (f === 1 ? "正常速度" : "不夠格：會變成快動作或掉格"), f < 1 ? "bad" : "") +
+      row("這個動作在成品裡", duration(act*f)) + row("180 度快門要設", shutterText(shutterTime(shoot, 180))) +
+      row("需要的光", "比 "+play+" 格／秒多 "+(Math.round(Math.log2(Math.max(1,f))*10)/10)+" 級");
+  }
+  const iv = +$("t-int").value, mins = +$("t-min").value, fps = +$("t-fps").value;
+  if (iv > 0 && mins > 0){
+    const frames = lapseFrames(iv, mins);
+    $("t-out").innerHTML = row("拍幾張", Math.round(frames)+" 張") + row("成品的長度", duration(frames/fps), frames/fps < 5 ? "bad" : "") +
+      row("加速", Math.round(lapseSpeed(iv, fps))+" 倍") + row("每張 8 MB 的話", (frames*8/1000).toFixed(1)+" GB");
+  }
+}
+["s-shoot","s-play","s-act","t-int","t-min","t-fps"].forEach(id => $(id).addEventListener("input", drawSpeed));
+
+/* ---------- 容量 ---------- */
+function drawSize(){
+  const mbps = +$("z-mbps").value, mins = +$("z-min").value, card = +$("z-card").value, up = +$("z-up").value;
+  if (!(mbps>0 && mins>0 && card>0 && up>0)) return;
+  const gb = sizeGB(mbps, mins);
+  $("z-out").innerHTML = row("每分鐘", (mbps*60/8).toFixed(0)+" MB") + row(mins+" 分鐘的檔案", gb >= 1 ? gb.toFixed(1)+" GB" : (gb*1000).toFixed(0)+" MB", gb > card ? "bad" : "") +
+    row(card+" GB 的記憶卡可以錄", duration(cardMinutes(card, mbps)*60)) + row("備份兩份需要", (gb*2).toFixed(1)+" GB") +
+    row("用 "+up+" Mbps 上傳這個檔案", duration(gb*8000/up));
+}
+$("z-preset").addEventListener("input", () => { $("z-mbps").value = $("z-preset").value; drawSize(); });
+["z-mbps","z-min","z-card","z-up"].forEach(id => $(id).addEventListener("input", drawSize));
+
+/* ---------- 軸線 ---------- */
+function person(cx, cy, r, color, label){
+  return `<circle cx="${cx}" cy="${cy-r*1.5}" r="${r*0.62}" fill="${color}"/><rect x="${cx-r}" y="${cy-r*0.8}" width="${r*2}" height="${r*2.6}" rx="${r*0.4}" fill="${color}"/>` +
+    `<text x="${cx}" y="${cy+r*0.5}" font-size="${Math.max(12,r*0.9)}" fill="#fff" text-anchor="middle">${label}</text>`;
+}
+function view(id, deg){
+  const sx = screenX(deg), d = depth(deg, 2.6), items = [
+    {x: 160 + sx.a*95, r: 62/d.a, c: "#2457d6", l: "甲", z: d.a}, {x: 160 + sx.b*95, r: 62/d.b, c: "#d9822b", l: "乙", z: d.b}];
+  items.sort((p, q) => q.z - p.z);
+  $(id).innerHTML = `<rect x="0" y="0" width="320" height="180" fill="none"/>` + items.map(p => person(p.x, 100, p.r, p.c, p.l)).join("");
+}
+function drawAxis(){
+  const deg = +$("a-ang").value, rad = deg*Math.PI/180, cx = 300, cy = 150, R = 120;
+  const cam = (d, n, col) => { const a = d*Math.PI/180, x = cx + R*Math.cos(a)*1.9, y = cy - R*Math.sin(a);
+    return `<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-opacity=".35" stroke-dasharray="3 5"/><circle cx="${x}" cy="${y}" r="15" fill="${col}"/><text x="${x}" y="${y+5}" font-size="15" fill="#fff" text-anchor="middle">${n}</text>`; };
+  $("a-top").innerHTML = `<rect x="0" y="150" width="600" height="150" fill="var(--good)" opacity=".10"/><rect x="0" y="0" width="600" height="150" fill="var(--bad)" opacity=".10"/>` +
+    `<line x1="20" y1="150" x2="580" y2="150" stroke="currentColor" stroke-dasharray="8 6"/>` +
+    `<circle cx="220" cy="150" r="20" fill="#2457d6"/><text x="220" y="156" font-size="16" fill="#fff" text-anchor="middle">甲</text>` +
+    `<circle cx="380" cy="150" r="20" fill="#d9822b"/><text x="380" y="156" font-size="16" fill="#fff" text-anchor="middle">乙</text>` +
+    `<text x="16" y="288" font-size="22" fill="currentColor">這一側可以自由換位置</text><text x="16" y="28" font-size="22" fill="currentColor">越過線的這一側</text>` +
+    cam(270, 1, "#5b6370") + cam(deg, 2, "#111");
+  $("a-ang-t").textContent = deg+" 度";
+  view("a-v1", 270); view("a-v2", deg);
+  const s = Math.sin(rad), on = Math.abs(s) < 0.09, same = s < 0;
+  $("a-out").innerHTML = row("2 號的畫面裡", on ? "兩人幾乎重疊" : (s < 0 ? "甲在左、乙在右" : "乙在左、甲在右")) +
+    row("和 1 號接在一起", on ? "中性鏡頭：可以用來過渡到另一側" : (same ? "可以，左右關係一致" : "越線：兩人的位置會突然對調"), on ? "" : (same ? "good" : "bad"));
+}
+$("a-ang").addEventListener("input", drawAxis);
+
+/* ---------- 畫面比例 ---------- */
+function drawRatio(){
+  const [w, h] = $("r-src").value.split("x").map(Number), [rw, rh] = $("r-to").value.split(":").map(Number), [cw, ch] = cropTo(w, h, rw, rh);
+  const k = Math.min(560/w, 300/h), W = w*k, H = h*k, x0 = (600-W)/2, y0 = (340-H)/2;
+  $("r-svg").innerHTML = `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="currentColor" opacity=".18"/>` +
+    `<rect x="${x0+(W-cw*k)/2}" y="${y0+(H-ch*k)/2}" width="${cw*k}" height="${ch*k}" fill="var(--zone)" opacity=".8"/>` +
+    `<circle cx="300" cy="${170-H*0.1}" r="${Math.min(W,H)*0.09}" fill="#f1c9a5"/><rect x="${300-Math.min(W,H)*0.11}" y="${170+Math.min(W,H)*0.01}" width="${Math.min(W,H)*0.22}" height="${Math.min(W,H)*0.3}" rx="8" fill="#2c3e63"/>`;
+  const used = cw*ch/(w*h), hd = Math.min(cw, ch) >= 1080;
+  $("r-out").innerHTML = row("裁出來的大小", Math.round(cw)+" × "+Math.round(ch)+" 像素") + row("用到原本畫面的", (used*100).toFixed(0)+"%") +
+    row("短邊還有 1080 像素嗎", hd ? "有，夠清楚" : "沒有，放大後會變糊", hd ? "good" : "bad") +
+    row("提醒", used < 0.999 ? "拍的時候把重要的東西留在藍色的範圍裡" : "不需要裁切");
+}
+["r-src","r-to"].forEach(id => $(id).addEventListener("input", drawRatio));
+
+/* ---------- 啟動與自我檢查 ---------- */
+motionTable(); drawSpeed(); drawSize(); drawAxis(); drawRatio(); show(sections.some(s => s.id === location.hash.slice(1)) ? location.hash.slice(1) : "motion"); requestAnimationFrame(drawMotion);
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (sections.some(s => s.id === id)) show(id); });
+if (location.search.includes("selftest")){
+  const near = (a, b, tol) => Math.abs(a-b) <= tol, c1 = cropTo(3840, 2160, 9, 16), c2 = cropTo(3840, 2160, 2.39, 1), checks = [
+    ["24 格 180 度 = 1/48", near(1/shutterTime(24, 180), 48, 0.01)], ["25 格 180 度 = 1/50", near(1/shutterTime(25, 180), 50, 0.01)],
+    ["60 Hz 下 1/60 安全", flickerSafe(1/60, 60)], ["60 Hz 下 1/50 會閃", !flickerSafe(1/50, 60)], ["50 Hz 下 1/50 安全", flickerSafe(1/50, 50)],
+    ["60 Hz 下 1/250 會閃", !flickerSafe(1/250, 60)],
+    ["120 拍 24 播 = 5 倍", near(slowFactor(120, 24), 5, 1e-9)], ["縮時 3 秒 20 分 = 400 張", near(lapseFrames(3, 20), 400, 1e-9)],
+    ["縮時 3 秒 30 格 = 90 倍", near(lapseSpeed(3, 30), 90, 1e-9)],
+    ["100 Mbps 30 分 = 22.5 GB", near(sizeGB(100, 30), 22.5, 1e-9)], ["128 GB 100 Mbps = 170.7 分", near(cardMinutes(128, 100), 170.67, 0.01)],
+    ["攝影機在下方：甲在左", screenX(270).a < 0 && screenX(270).b > 0], ["攝影機在上方：甲在右", screenX(90).a > 0],
+    ["4K 裁 9:16 = 1215×2160", near(c1[0], 1215, 0.01) && c1[1] === 2160], ["4K 裁 2.39:1 高 1607", near(c2[1], 1606.7, 0.1)],
+    ["表格都有內容", ["m-out","s-out","t-out","z-out","a-out","r-out"].every(id => $(id).rows.length >= 2)],
+    ["軸線畫面有畫出來", $("a-v2").children.length >= 5],
+  ];
+  const pre = document.createElement("pre"); pre.id = "selftest";
+  pre.textContent = checks.map(c => (c[1] ? "PASS " : "FAIL ")+c[0]).join("\n") + "\n" + (checks.every(c => c[1]) ? "ALL PASS" : "SOME FAILED");
+  document.body.appendChild(pre);
+}
+</script>
+</body>
+</html>
