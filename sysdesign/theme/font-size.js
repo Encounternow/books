@@ -1,6 +1,6 @@
 // 讓讀者自己調字級：在上方工具列加「A−」「A＋」兩顆按鈕。
 // 設定存在瀏覽器裡（localStorage），同一個網站的每一本書都會套用同一個大小。
-// 另外加上「回到書架」的連結：工具列最左邊一顆、每一頁的最下面一行（見檔案最後的 addHomeLinks）。
+// 另外加上「回到書架」的連結和書名（見檔案最後的 addHomeLinks）。
 (function () {
   var KEY = 'book-font-scale';
   var BASE = 75.625;            // 要和 theme/custom.css 裡 :root 的 font-size 一樣（%）
@@ -71,25 +71,53 @@
   }
 
   // 回到書架（網站首頁，列出所有的書）。書都放在首頁的下一層，所以是「這本書的根目錄的上一層」。
+  // 放三個地方：工具列中間（不放在最邊邊，免得誤觸）、目錄的最上面、每一頁的最下面。
+  // 手機上工具列放不下書名（custom.css 會把它藏起來），所以書名另外顯示在目錄最上面和頁尾。
+  var HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="currentColor" d="M12 2.5 2 11.2h2.6V21h5.6v-6.2h3.6V21h5.6v-9.8H22z"/></svg>';
   function addHomeLinks() {
     var root = (typeof path_to_root === 'string') ? path_to_root : '';
     var href = root + '../index.html';
-    var left = document.querySelector('.left-buttons');
-    if (left && !left.querySelector('.home-button')) {
+    var titleEl = document.querySelector('.menu-title');
+    var bookTitle = titleEl ? titleEl.textContent.trim() : '';
+
+    var bar = document.getElementById('mdbook-menu-bar');
+    if (bar && titleEl && !bar.querySelector('.home-button')) {
       var a = document.createElement('a');
       a.className = 'home-button';
       a.href = href;
       a.title = '回到書架：所有的書';
       a.setAttribute('aria-label', '回到書架：所有的書');
-      a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
-        '<path fill="currentColor" d="M12 2.5 2 11.2h2.6V21h5.6v-6.2h3.6V21h5.6v-9.8H22z"/></svg>' +
-        '<span class="home-button-text">書架</span>';
-      left.insertBefore(a, left.firstChild);
+      a.innerHTML = HOUSE + '<span class="home-button-text">書架</span>';
+      bar.insertBefore(a, titleEl);
     }
+
+    var box = document.querySelector('#mdbook-sidebar .sidebar-scrollbox');
+    if (box && !box.querySelector('.sidebar-book')) {
+      var head = document.createElement('div');
+      head.className = 'sidebar-book';
+      var name = document.createElement('div');
+      name.className = 'sidebar-book-title';
+      name.textContent = bookTitle;
+      var back = document.createElement('a');
+      back.className = 'sidebar-book-home';
+      back.href = href;
+      back.innerHTML = HOUSE + '<span>書架：所有的書</span>';
+      head.appendChild(name);
+      head.appendChild(back);
+      box.insertBefore(head, box.firstChild);
+    }
+
     var main = document.querySelector('.content main');
     if (main && !main.querySelector('.back-to-shelf')) {
       var p = document.createElement('p');
       p.className = 'back-to-shelf';
+      if (bookTitle) {
+        var from = document.createElement('span');
+        from.className = 'back-to-shelf-book';
+        from.textContent = '《' + bookTitle + '》';
+        p.appendChild(from);
+      }
       var link = document.createElement('a');
       link.href = href;
       link.textContent = '← 回到書架，挑另一本書';

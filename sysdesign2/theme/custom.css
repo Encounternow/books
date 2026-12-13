@@ -2,29 +2,42 @@
    改這裡的數字時，theme/font-size.js 的 BASE 與 WIDTH 也要一起改 */
 :root { font-size: 75.625%; --content-max-width: 900px; }
 
+/* 上方工具列：每一顆圖示一樣大。
+   （mdbook 原本的目錄和列印跟著內文字級、主題和搜尋用瀏覽器按鈕的預設字級，所以大小不一。） */
+#mdbook-menu-bar .icon-button,
+#mdbook-menu-bar .right-buttons a { font-size: 1.9rem; }
+
 /* 讀者自己調字級的按鈕（theme/font-size.js） */
-.font-size-button { font-weight: 700; font-family: inherit; padding: 0 6px; }
-.font-size-down { font-size: 1.5rem; }
-.font-size-up { font-size: 2rem; }
-.font-size-reset { font-size: 1.3rem; font-weight: 400; min-width: 4.2rem; }
+.font-size-button { font-weight: 700; font-family: inherit; }
+#mdbook-menu-bar .font-size-down,
+#mdbook-menu-bar .font-size-up { font-size: 2rem; }
+#mdbook-menu-bar .font-size-reset { font-size: 1.3rem; font-weight: 400; min-width: 4.2rem; }
 @media (max-width: 480px) { .font-size-reset { display: none; } }
 .font-size-button:disabled { opacity: 0.35; cursor: default; }
 
-/* 回到書架（theme/font-size.js 的 addHomeLinks）：工具列最左邊一顆，和每一頁最下面一行 */
-.home-button { display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0 10px 0 12px; color: var(--icons); text-decoration: none; font-size: 1.5rem; font-weight: 600; white-space: nowrap; vertical-align: top; }
+/* 回到書架（theme/font-size.js 的 addHomeLinks）
+   工具列：放在左邊三顆按鈕和書名之間，不放在最邊邊，免得誤觸。 */
+.home-button { display: inline-flex; align-items: center; gap: 5px; height: var(--menu-bar-height); padding: 0 12px; color: var(--icons); text-decoration: none; font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
 .home-button:hover { color: var(--icons-hover); text-decoration: none; }
-.home-button svg { flex: none; width: 2.3rem; height: 2.3rem; }
-/* 手機：書架只留圖示；列印按鈕藏起來，把空間還給書名（手機上要列印，用瀏覽器自己的分享／列印） */
-@media (max-width: 480px) {
-  .home-button { padding: 0 4px 0 10px; }
-  .home-button-text { display: none; }
-  .right-buttons a[href$="print.html"] { display: none; }
-  .menu-title { font-size: 1.7rem; }
+.home-button svg { flex: none; width: 1.9rem; height: 1.9rem; }
+/* 窄螢幕放不下書名（只剩兩三個字沒有意義）：書名不放在工具列，原本的位置給「書架」。
+   書名改顯示在目錄的最上面和每一頁的最下面。 */
+@media (max-width: 700px) {
+  .menu-title { display: none; }
+  .home-button { flex: 1; justify-content: center; }
   .left-buttons { margin: 0 2px; }
   .right-buttons { margin: 0 6px; }
 }
+/* 目錄的最上面：書名和回書架 */
+.sidebar-book { margin: 0 0 10px; padding: 2px 4px 12px; border-bottom: 1px solid var(--sidebar-spacer); }
+.sidebar-book-title { font-weight: 700; line-height: 1.4; color: var(--sidebar-fg); }
+.sidebar-book-home { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--sidebar-active); text-decoration: none; }
+.sidebar-book-home:hover { text-decoration: underline; }
+.sidebar-book-home svg { flex: none; width: 1.1em; height: 1.1em; }
+/* 每一頁的最下面 */
 .back-to-shelf { margin: 3em 0 1em; padding-top: 1em; border-top: 1px solid var(--table-border-color); text-align: center; }
-@media print { .home-button, .back-to-shelf { display: none; } }
+.back-to-shelf-book { display: block; margin-bottom: 0.3em; font-size: 0.85em; opacity: 0.7; }
+@media print { .home-button, .back-to-shelf, .sidebar-book { display: none; } }
 
 /* 手機閱讀：字體放大、行距拉開、圖片滿版 */
 @media (max-width: 768px) {
