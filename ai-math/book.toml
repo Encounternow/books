@@ -1,0 +1,20 @@
+[book]
+title = "小學生也能懂的 AI 數學：用加減乘除看懂機器怎麼學"
+authors = ["Vic Huang"]
+language = "zh-TW"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+additional-css = ["theme/custom.css"]
+additional-js = ["theme/font-size.js", "theme/gestures.js"]
+default-theme = "light"
+preferred-dark-theme = "navy"
+no-section-label = true
+site-url = "/ai-math/"
+
+[output.html.fold]
+enable = true
+level = 1
