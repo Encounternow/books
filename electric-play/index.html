@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讓電聽你的話：給國小高年級的互動電子與電腦入門｜Vic 的書架</title>
+<meta name="description" content="給國小高年級的互動電子與電腦入門書。用 ESP32 從迴路、歐姆定律、零件、PWM、電晶體學到邏輯、CPU、作業系統和通訊，每一章都能操作模擬、照步驟接線，另有十個電晶體實驗和五個實作專題。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--y:light-dark(#ffd21f,#3b3000);--bg:light-dark(#fff,#15140f);--ink:light-dark(#17150c,#f6f1dc);--soft:light-dark(#fff6cf,#262110);--red:light-dark(#c8161d,#ff7a72);--blue:light-dark(#0b4fc4,#8fb8ff);--line:light-dark(#17150c,#8d8569)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1080px;margin:auto}.alt{background:var(--soft)}
+h1{font-size:clamp(38px,7vw,60px);line-height:1.1;font-weight:900;margin:0 0 16px}h2{font-size:clamp(28px,4.6vw,40px);line-height:1.25;font-weight:900;margin:0 0 12px}h3{font-size:23px;line-height:1.4;margin:30px 0 8px}
+p{margin:0 0 14px;max-width:40em}li{margin:6px 0;max-width:40em}a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.lab h3{margin-top:0}
+button,select,input[type=text],input[type=number]{font:inherit;font-size:18px;min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 14px}
+button{cursor:pointer;font-weight:700}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.big{font-size:34px;font-weight:900;line-height:1.3}.warn{color:var(--red);font-weight:700}
+svg{display:block;max-width:100%}svg text{fill:var(--ink);font-weight:700}pre{background:#1b1a14;color:#f6f1dc;padding:16px;border-radius:10px;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0}pre,.scroll{overflow-x:auto}
+.code{margin:14px 0}.code button{margin-bottom:8px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+details{margin:14px 0}summary{cursor:pointer;font-weight:700;min-height:44px;padding:8px 0}.done{display:flex;gap:12px;align-items:center;font-weight:700;margin-top:24px;min-height:44px}.done input{width:28px;height:28px;accent-color:var(--red);flex:none}
+.bar{height:26px;background:var(--red);border-radius:4px;min-width:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav button{flex:none;min-height:36px;font-size:15px;padding:2px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}nav a.home{font-weight:700}footer p{max-width:none}
+</style><script>(function(){var K="book-font-scale",T=[0.8,0.9,1,1.12,1.25,1.4,1.6],s=1;try{var v=parseFloat(localStorage.getItem(K));if(T.indexOf(v)>=0)s=v}catch(e){}function ap(){document.documentElement.style.zoom=s}ap();window.bookFs=function(d){var i=T.indexOf(s);s=T[Math.max(0,Math.min(T.length-1,i+d))];try{localStorage.setItem(K,String(s))}catch(e){}ap()}})();</script></head><body>
+<style>
+.hero{background:var(--y)}.hero .two{align-items:center}.hero p{font-size:21px}.w{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}.part{fill:var(--bg);stroke:var(--ink);stroke-width:3}.led{fill:var(--bg);stroke:var(--ink);stroke-width:3}.flow{fill:none;stroke:none;stroke-width:5}
+.on .led{fill:#ff3b30}.on .ledt{fill:#fff}.on .flow{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}.on .flow.b{stroke:#0b6bff}@keyframes f{to{stroke-dashoffset:-18}}
+.circ svg{width:100%;max-width:400px;margin:auto}nav{background:var(--ink);z-index:5}nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px)}nav a{flex:none;color:var(--bg);text-decoration:none;font-size:17px;padding:8px 12px;white-space:nowrap}@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<header class="band hero"><style>.lp .lev-o,.lp .sw2,.lp.open .lev-c,.lp.cut .gw{display:none}.lp.open .lev-o,.lp.shorted .sw2{display:inline}.sflow{fill:none;stroke:none;stroke-width:5}.shorted .sflow{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .35s linear infinite}</style><div class="in two"><div><h1>讓電聽你的話</h1><p>從一圈會亮的 LED 開始，認識每個零件的脾氣，再變身成 ESP32，最後做出五個真的能用的作品。</p>
+<p id="prog"></p></div>
+<div><div class="circ lp on" id="heroC"><svg viewBox="0 0 360 330" role="img" aria-label="迴路圖：3V3 經過開關、330 歐姆電阻和 LED，回到 GND">
+<g class="w"><path d="M70 262V60H130M190 60H290V90M290 140V165M290 232V262"/><path class="gw" d="M290 215V232"/><path class="lev-c" d="M130 60H190"/><path class="lev-o" d="M130 60L184 30"/></g>
+<path class="sw2" d="M70 246H290" stroke="var(--red)" stroke-width="5" fill="none"/><path class="flow" d="M70 262V60H290V90M290 140V165M290 215V262"/><path class="sflow" d="M70 262V246H290V262"/>
+<circle cx="130" cy="60" r="7" fill="var(--ink)"/><circle cx="190" cy="60" r="7" fill="var(--ink)"/><text x="160" y="22" text-anchor="middle" font-size="17">開關</text>
+<rect class="part" x="252" y="90" width="76" height="50" rx="6"/><text x="290" y="121" text-anchor="middle" font-size="18">330Ω</text>
+<circle class="led" cx="290" cy="190" r="25"/><text class="ledt" x="290" y="196" text-anchor="middle" font-size="16">LED</text><text x="255" y="162" text-anchor="end" font-size="16">長腳</text><text x="255" y="226" text-anchor="end" font-size="16">短腳</text><text class="sw2" x="170" y="238" text-anchor="middle" font-size="16">捷徑</text>
+<rect class="part" x="14" y="262" width="332" height="60" rx="8"/><text x="70" y="299" text-anchor="middle" font-size="17">3V3</text><text x="180" y="299" text-anchor="middle" font-size="17">ESP32-S3</text><text x="290" y="299" text-anchor="middle" font-size="17">GND</text></svg></div><div class="row" style="justify-content:center"><button id="hi" aria-pressed="true">合上開關</button><button id="lo" aria-pressed="false">打開開關</button></div><p id="heroMsg" aria-live="polite" style="text-align:center;max-width:none;font-weight:700"></p></div></div></header>
+<nav aria-label="章節"><div class="scroll" id="nav"></div></nav>
+<main>
+<section class="band" id="safe" data-t="出發前"><div class="in"><h2>出發前：五條規矩</h2><div class="two"><ol><li><b>改線前先拔 USB。</b></li><li><b>有電解電容的電路，通電前先給大人看。</b>接反可能會噴或爆開。白色條紋那側是負極。</li><li><b>剪元件腳要戴護目鏡。</b>剪斷的腳會彈飛。焊接先不做。</li><li><b>發燙、鼓起、有怪味，馬上斷電。</b>不要用手摸。</li><li><b>不碰 110V，不拆充電器和相機閃光燈。</b>鋰電池只在大人在場時充電。</li></ol>
+<div><h3 style="margin-top:0">這本書怎麼玩</h3><p>每一章都是：先猜，再玩模擬，接著動手做，最後講給別人聽。猜錯最好，那就是你學到新東西的地方。</p><p>問 AI 也一樣：先說你的猜測，請它只給提示，再用電表檢查它說得對不對。</p><h3>零件</h3><p>ESP32-S3（N16R8）、麵包板、跳線、紅色 LED、S8050 兩顆、按鈕兩顆、三用電表，電阻 220Ω、330Ω、1kΩ、2kΩ、10kΩ 各幾顆，1N4148 二極體、100µF 電解電容、單顆 5V 繼電器。</p><p>N16R8 的 GPIO 35、36、37 已經被記憶體占用，不要接東西。</p></div></div></div></section>
+
+<section class="band alt" id="loop" data-t="1 迴路"><div class="in"><h2>1　電要繞一圈才會動</h2><div class="two"><div>
+<p>電從 <b>3V3</b> 出發，一定要有路回到 <b>GND</b>，才會流動。這一整圈叫<b>迴路</b>。</p>
+<p>想像一圈裝滿水的水管，加上一台抽水機。任何一個地方斷掉，<b>整圈的水都會停</b>，不是只有斷掉的地方停。</p>
+<p>所以只接一條線，什麼事都不會發生。每個零件至少有兩支腳，就是一支進、一支出。</p>
+<h3>動手做（不用寫程式）</h3><ol><li>拔掉 USB。</li><li>3V3 接 330Ω 電阻。</li><li>電阻另一端接 LED 長腳。</li><li>LED 短腳接一條跳線，另一端先不接。</li><li>插上 USB，拿那條跳線去碰 GND。</li></ol><p>這條跳線就是你的開關。之後 GPIO 輸出 HIGH 時，做的事和這裡的 3V3 一樣。</p>
+<p class="warn">3V3 和 GND 不可以直接碰在一起。這叫短路：電走捷徑，不經過 LED，電流很大，線和板子會發燙。</p></div>
+<div class="lab"><h3>先猜：拔掉 GND 那條線，電還會流到 LED 嗎？</h3><div class="circ lp on" id="loopC"></div><div class="row"><button id="lsw"></button><button id="lcut"></button><button id="lsh"></button></div><p id="lmsg" aria-live="polite" style="font-weight:700"></p></div></div>
+<div class="two"><div><h3>兩個電源要「共地」</h3><p>車子的馬達用電池，ESP32 用 USB。這是兩個電源，各有各的迴路。</p>
+<p>ESP32 要指揮電晶體，訊號就得從 GPIO 出去，經過電晶體，再<b>回到 ESP32 的 GND</b>。少了回去的那條線，訊號的迴路不完整，電晶體不會理它。</p>
+<p>把兩邊 GND 接在一起的這條線，就叫<b>共地</b>。</p><p>還有一個原因：電壓是「比」出來的。3.3V 的意思是比 GND 高 3.3V。兩邊的 GND 不相連，對方就不知道你的 3.3V 是跟誰比。</p>
+<p>記法：<b>訊號線接過去之後，還要一條 GND 接回來。</b></p></div>
+<div class="lab"><style>.cg .f1,.cg .f2{fill:none;stroke:none;stroke-width:5}.cg.run .f1,.cg.run .f2{stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}.cg.run .f1{stroke:#0b6bff}.cg.run .f2{stroke:#ff3b30}.cg .gx,.cg.cut .gw{display:none}.cg.cut .gx{display:inline}.cg .mx{transform-origin:270px 60px}.cg.run .mx{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
+<h3>先猜：拔掉共地線，馬達還會轉嗎？</h3><div class="circ cg run" id="cgC"><svg viewBox="0 0 360 400" role="img" aria-label="共地示意圖：ESP32 用 USB 供電，馬達用電池。GPIO 4 經 1k 電阻接到 S8050 的 B，ESP32 的 GND 用一條線接到電池負極">
+<g class="w"><path d="M124 220H190M330 330V60H294M270 84V195M270 245V330"/><path class="gw" d="M124 258H150V300H270"/></g>
+<path class="f2" d="M330 330V60H294M270 84V195M270 245V330"/><path class="f1" d="M124 220H190M270 245V300H150V258H124"/>
+<rect class="part" x="14" y="150" width="110" height="130" rx="8"/><text x="24" y="176" font-size="17">ESP32</text><text x="24" y="196" font-size="14" style="font-weight:400">USB 供電</text><text x="116" y="226" text-anchor="end" font-size="16">GPIO 4</text><text x="116" y="264" text-anchor="end" font-size="16">GND</text>
+<rect class="part" x="136" y="204" width="44" height="32" rx="6"/><text x="158" y="196" text-anchor="middle" font-size="15">1kΩ</text>
+<rect class="part" x="190" y="195" width="110" height="50" rx="8"/><text x="240" y="226" text-anchor="middle" font-size="16">S8050</text><text x="198" y="226" font-size="15">B</text><text x="280" y="213" font-size="15">C</text><text x="280" y="240" font-size="15">E</text>
+<circle class="part" cx="270" cy="60" r="24"/><path class="mx" d="M270 42V78M252 60H288" stroke="var(--ink)" stroke-width="4"/><text x="236" y="66" text-anchor="end" font-size="16">馬達</text>
+<rect class="part" x="236" y="330" width="110" height="56" rx="8"/><text x="270" y="356" text-anchor="middle" font-size="20">−</text><text x="330" y="356" text-anchor="middle" font-size="18">+</text><text x="291" y="378" text-anchor="middle" font-size="14" style="font-weight:400">電池盒</text>
+<circle cx="270" cy="300" r="6" fill="var(--ink)"/><text class="gw" x="200" y="322" text-anchor="middle" font-size="16">共地線</text><text class="gx" x="196" y="304" text-anchor="middle" font-size="16" style="fill:var(--red)">沒有接</text>
+<text x="158" y="250" text-anchor="middle" font-size="13" style="font-weight:400;fill:var(--blue)">訊號</text></svg></div>
+<div class="row" style="justify-content:center"><button id="cgb"></button><button id="cgg"></button></div><p id="cgm" aria-live="polite" style="font-weight:700"></p><p style="font-size:16px">藍色是訊號的迴路，紅色是馬達的迴路。</p></div></div>
+<div class="quiz" data-q="loop"></div></div></section><section class="band" id="fire" data-t="用電安全"><div class="in"><style>.lim{position:relative;height:26px;background:var(--soft);border:1px solid var(--line);border-radius:4px;margin:8px 0}.lim>div:first-child{height:100%;border-radius:3px;width:0}.lim>div+div{position:absolute;left:50%;top:-6px;bottom:-6px;border-left:3px dashed var(--ink)}#aps small{font-weight:400;font-size:14px}</style><h2>用電安全：電線為什麼會走火</h2>
+<div class="two"><div><p>第 1 章的模擬裡，你加過一條「捷徑」，看到短路會讓線發燙。牆上的插座是 110V，推力是 ESP32 那 3.3V 的三十幾倍。同樣的錯誤，在那裡會變成火災。</p>
+<p>道理只有一個：<b>電流流過電線，電線就會發熱。</b>電流變成兩倍，熱會變成四倍。</p><p>熱到外皮融化，裡面的兩條線碰在一起，就會冒火花、燒起來。這就是大人說的「電線走火」。</p></div>
+<div class="lab"><h3>先猜：一條延長線可以插幾樣電器？</h3><p style="margin-bottom:6px">點一下就插上或拔掉。一般延長線的上限是 15A，也就是 1650W。</p><div id="aps"></div><p class="big" id="apw" style="margin:10px 0 0"></p><div class="lim"><div id="apb"></div><div></div></div><p style="font-size:16px">虛線是 15A 的上限。整張書桌的設備加起來不到 700W，真正吃電的是會發熱的電器。</p><p id="apm" aria-live="polite" style="font-weight:700"></p></div></div>
+<h3>瓦數怎麼算</h3><div class="two"><div><p>電器上標的 <b>W（瓦）</b>，是它每秒用掉多少電能，叫做<b>功率</b>。</p><p class="big">瓦數 = 電壓 × 電流</p><p>寫成符號是 P = V × I。台灣的插座是 110V，所以：</p><ul><li><b>知道電流，算瓦數</b>：15A × 110V = 1650W。這就是延長線上限的由來。</li><li><b>知道瓦數，算電流</b>：1200W ÷ 110V ≈ 10.9A。一支吹風機就用掉延長線的七成。</li></ul><p>電線會不會燙，看的是<b>電流</b>。瓦數只是比較好查，因為電器上都有寫。</p></div>
+<div><p><b>去哪裡找瓦數？</b>電器的背面或底部有一張標籤，找「消耗功率」或 W。</p><div class="scroll"><table><tr><th>電器</th><th>大約瓦數</th><th>除以 110V</th></tr><tr><td>筆電</td><td>65W</td><td>0.6A</td></tr><tr><td>桌上型電腦加螢幕</td><td>330W</td><td>3A</td></tr><tr><td>電鍋</td><td>800W</td><td>7.3A</td></tr><tr><td>吹風機</td><td>1200W</td><td>10.9A</td></tr></table></div><p><b>電費的「度」又是什麼？</b>1000W 的電器連續用 1 小時，就是 1 度電。瓦數是用得多猛，度數是總共用了多少。</p></div></div>
+<h3>五種最常見的原因</h3><div class="scroll"><table><tr><th>原因</th><th>發生了什麼事</th><th>怎麼避免</th></tr>
+<tr><td><b>短路</b></td><td>外皮破了，兩條線直接碰在一起，電流暴增</td><td>不拉扯、不重壓電線；外皮破損就不要用</td></tr>
+<tr><td><b>過載</b></td><td>一條延長線插太多電器，電流超過電線受得了的量</td><td>會發熱的電器直接插牆上的插座</td></tr>
+<tr><td><b>接觸不良</b></td><td>插頭鬆動，或線裡面快斷了，那一點特別燙，還會冒火花</td><td>插頭插到底；拔的時候抓插頭，不要拉線</td></tr>
+<tr><td><b>積污導電</b></td><td>插頭上的灰塵吸了濕氣，讓兩支腳之間偷偷通電</td><td>定期把插頭拔下來擦乾淨</td></tr>
+<tr><td><b>散熱不良</b></td><td>電線捲成一團或壓在地毯下，熱散不掉</td><td>延長線攤開用，不要綑著</td></tr></table></div>
+<p>過載不會馬上出事。電線是慢慢變燙的，可能過了幾個小時才燒起來，所以更危險。</p>
+<h3>只插一盞燈，為什麼也會走火？</h3><div class="two"><div><p>一盞燈的電流很小，離 15A 遠得很，不可能是過載。問題出在另一半的規則：</p><p class="big">熱 = 電流 × 電流 × 電阻</p><p>電流小沒錯，但只要<b>某一個點的電阻變大</b>，熱就會全部擠在那一點上。常見的有四種情況：</p>
+<ul><li><b>插頭鬆了</b>：插座舊了夾不緊，金屬只碰到一點點。那一點電阻很大，會發燙，還會一閃一閃跳火花。火花的溫度非常高，能點燃灰塵和塑膠。</li>
+<li><b>電線半斷</b>：電線常被折、被拉、被桌腳壓，裡面的銅絲斷到只剩幾根。全部的電流擠過那幾根細絲，那一小段特別燙。外皮看起來可能還好好的。</li>
+<li><b>插頭積灰塵</b>：灰塵吸了濕氣，讓兩支腳之間偷偷通電，慢慢燒出一條焦黑的路。<b>燈沒開也會發生</b>，因為只要插著，插頭就一直有電。</li>
+<li><b>燈本身很燙</b>：舊式燈泡和鹵素燈表面溫度很高，靠近窗簾、紙張、衣服就可能點燃。燈泡瓦數超過燈具的標示，也會過熱。</li></ul></div>
+<div class="lab"><h3>先猜：插頭鬆鬆的，配電箱的開關會跳嗎？</h3><svg viewBox="0 0 360 110" role="img" aria-label="插座經過一個接點和電線接到一盞燈，接點發熱時會變紅" style="width:100%"><circle id="lpg" cx="110" cy="50" r="26" fill="#ff3b30" opacity="0"/><path class="w" style="stroke-width:4" d="M80 50H280"/><rect class="part" x="10" y="22" width="70" height="56" rx="6"/><text x="45" y="56" text-anchor="middle" font-size="16">插座</text><circle cx="110" cy="50" r="8" fill="var(--ink)"/><text x="110" y="100" text-anchor="middle" font-size="15">插頭的接點</text><circle class="part" cx="308" cy="50" r="28"/><text x="308" y="56" text-anchor="middle" font-size="16">燈</text></svg>
+<div class="row" id="lpk"></div><label for="lpr">接點的電阻 <b id="lprv"></b></label><input type="range" id="lpr" min="0" max="100" value="20"><p style="font-size:16px;margin-bottom:6px">左邊是插緊的新插頭，右邊是鬆動、生鏽的舊插頭。</p><p class="big" id="lpo" style="font-size:26px"></p><p id="lpm" aria-live="polite" style="font-weight:700"></p></div></div>
+<p><b>最麻煩的是：這些情況開關都不會跳。</b>無熔絲開關和過載保護只管「電流太大」，管不到「某一點太燙」。所以要靠眼睛、鼻子和手：</p>
+<ul><li>不用的電器，把插頭拔掉。</li><li>插頭要插到底。插座鬆了、插頭會晃，請大人換掉。</li><li>插頭上有焦黑、綠色的鏽或厚厚的灰塵，就不要再用。</li><li>電線不要折成直角，不要被家具壓住。</li><li>會發燙的燈，和窗簾、紙張、衣服保持距離。</li></ul>
+<h3>延長線接延長線，不會「重新計算」</h3><div class="two"><div><p>很多人以為：第一條延長線快滿了，再接一條新的，新的那條又有 1650W 可以用。<b>這是錯的。</b></p>
+<p>家裡的電器都是<b>並聯</b>：每一台都接在同樣的兩條線之間，各走各的小迴路。但這些小迴路共用前面那一段電線，所以越靠近配電箱，電流越大，像小溪匯流成大河。</p>
+<p>第二條延長線上的電，全部要先流過第一條。所以要算的是<b>最前面那一段</b>加起來有沒有超過，不是只看最後一條。</p>
+<p>牆上的插座也一樣。配電箱的一個開關常常管好幾個插座，換一個插座插，不一定就換了一條線。</p>
+<p>而且每多一個插頭和插孔，就多一個可能鬆動發燙的接點。所以<b>延長線不要串接</b>。</p></div>
+<div class="lab"><style>.chs .cs{fill:none;stroke:#0b6bff;stroke-opacity:.6;stroke-width:0;transition:stroke-width .3s}.chs .off{opacity:.3}#chb small{font-weight:400;font-size:14px}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:10px}.chr .lim{grid-column:1/-1;margin:2px 0}</style>
+<h3>先猜：延長線 B 沒有超過，就安全了嗎？</h3><svg class="chs" viewBox="0 0 360 290" role="img" aria-label="家裡電路的全貌：配電箱的開關接出兩條線，快煮壺、微波爐、電腦、電暖器、吹風機都並聯在這兩條線之間。越靠近配電箱的那一段，電流越大">
+<path class="w" style="stroke-width:2" d="M26 134V80H320M26 166V220H320"/><path class="cs cs0" d="M26 80H104M26 220H104"/><path class="cs cs1" d="M104 80H160M104 220H160"/><path class="cs cs2" d="M160 80H208M160 220H208"/><path class="cs cs3" d="M208 80H272M208 220H272"/><path class="cs cs4" d="M272 80H320M272 220H320"/><path d="M132 56V244M240 56V244" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>
+<circle class="part" style="stroke-width:2.5" cx="26" cy="150" r="17"/><text x="26" y="154" text-anchor="middle" font-size="11">110V</text><rect class="part" style="stroke-width:2.5" x="42" y="66" width="38" height="28" rx="5"/><text x="61" y="85" text-anchor="middle" font-size="12">開關</text>
+<g id="cr0"><path class="w" style="stroke-width:2.5" d="M104 80V122M104 178V220"/><rect class="part" style="stroke-width:2.5" x="83" y="122" width="42" height="56" rx="5"/><text x="104" y="155" text-anchor="middle" font-size="12">快煮壺</text></g><g id="cr1"><path class="w" style="stroke-width:2.5" d="M160 80V122M160 178V220"/><rect class="part" style="stroke-width:2.5" x="139" y="122" width="42" height="56" rx="5"/><text x="160" y="155" text-anchor="middle" font-size="12">微波爐</text></g><g id="cr2"><path class="w" style="stroke-width:2.5" d="M208 80V122M208 178V220"/><rect class="part" style="stroke-width:2.5" x="187" y="122" width="42" height="56" rx="5"/><text x="208" y="155" text-anchor="middle" font-size="12">電腦</text></g><g id="cr3"><path class="w" style="stroke-width:2.5" d="M272 80V122M272 178V220"/><rect class="part" style="stroke-width:2.5" x="251" y="122" width="42" height="56" rx="5"/><text x="272" y="155" text-anchor="middle" font-size="12">電暖器</text></g><g id="cr4"><path class="w" style="stroke-width:2.5" d="M320 80V122M320 178V220"/><rect class="part" style="stroke-width:2.5" x="299" y="122" width="42" height="56" rx="5"/><text x="320" y="155" text-anchor="middle" font-size="12">吹風機</text></g><text x="104" y="114" text-anchor="middle" font-size="11" style="font-weight:400">隔壁插座</text>
+<g font-size="14" text-anchor="middle"><text x="79" y="44" id="chWl"></text><text x="186" y="44" id="chAl"></text><text x="290" y="44" id="chBl"></text><text x="79" y="264">牆裡的電線</text><text x="186" y="264">延長線 A</text><text x="290" y="264">延長線 B</text></g>
+<g font-size="12" text-anchor="middle" style="font-weight:400"><text x="79" y="282" style="font-weight:400">上限 20A</text><text x="186" y="282" style="font-weight:400">上限 15A</text><text x="290" y="282" style="font-weight:400">上限 15A</text></g></svg>
+<div class="row" id="chb"></div>
+<div class="chr"><span>配電箱的開關（上限 20A）</span><b id="chWt"></b><div class="lim"><div id="chW"></div><div style="left:66.7%"></div></div><span>延長線 A 的電線（上限 15A）</span><b id="chAt"></b><div class="lim"><div id="chA"></div><div></div></div><span>延長線 B 的電線（上限 15A）</span><b id="chBt"></b><div class="lim"><div id="chB"></div><div></div></div></div>
+<p id="chm" aria-live="polite" style="font-weight:700"></p><p style="font-size:16px">藍色越粗，那一段的電流越大，變紅就是超過上限。開關的上限常見是 15A 或 20A，這裡用 20A。</p></div></div>
+<div class="two"><div><h3>家裡的保護裝置</h3><p>配電箱裡有<b>無熔絲開關</b>，合格的延長線上也有<b>過載保護開關</b>。電流太大時，它們會自己跳掉。</p><p>它們是故意做的保險：寧可沒電，也不要起火。所以跳電時不要硬推回去，先拔掉幾樣電器。常常跳電，要請大人找原因。</p><h3>那這本書的實驗呢</h3><p>書裡只用 USB 的 5V 和電池，電壓低，碰到不會觸電。但短路一樣會讓線和電池發燙，鋰電池短路甚至會起火，所以「改線前先拔 USB」還是要做到。</p></div>
+<div><h3>提醒與注意</h3><p><b>你可以做到的</b></p><ul><li>手濕的時候，不碰插頭和開關。</li><li>拔插頭時抓住插頭，不拉電線。</li><li>電暖器、吹風機、電鍋、微波爐不和別的電器共用延長線。</li><li>充電中的手機和行動電源，不放在棉被或枕頭上。</li><li>看到插頭變黑、外皮破掉，或摸起來燙、聞到焦味：不要碰，馬上告訴大人。</li></ul>
+<p><b>絕對不要做的</b></p><ul><li>不把任何東西插進插座的孔。</li><li>不拆充電器、延長線和電器。</li><li>不拿這本書的零件去接 110V。</li></ul>
+<p class="warn">萬一電器冒煙或起火：不要用水潑，水會導電。馬上叫大人。火變大就離開房間、關上門，打 119。</p></div></div>
+<p style="font-size:16px">參考資料：消防宣導資料〈<a href="https://www.economic.taichung.gov.tw/media/1146588/11312-引發電器火災的常見原因.pdf">引發電器火災的常見原因</a>〉、〈<a href="https://www.economic.taichung.gov.tw/media/1181585/11401-預防電器火災.pdf">預防電器火災</a>〉。電器瓦數是常見的大約值，實際請看電器上的標示。</p>
+<div class="quiz" data-q="fire"></div></div></section><section class="band alt" id="ac" data-t="交流電"><div class="in"><style>.acdc .flow{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}.acdc.ac .flow{animation:wig 1s ease-in-out infinite alternate}@keyframes wig{from{stroke-dashoffset:27}to{stroke-dashoffset:-27}}.shk .bird,.shk.b .man{display:none}.shk.b .bird{display:inline}.shk .flow{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .5s linear infinite}.shk.b .flow{stroke:none}</style>
+<h2>交流電：插座裡的電會來回跑</h2>
+<div class="two"><div><p>電池、USB 和 ESP32 用的是<b>直流電</b>（DC）：電永遠往同一個方向流。</p><p>插座給的是<b>交流電</b>（AC）：電的方向一直來回反轉。台灣是每秒 60 個來回，寫成 <b>60Hz</b>。</p><p>燈泡不管電往哪邊流，都會發熱發光，所以交流電一樣能用。它其實每秒暗下來 120 次，只是太快，眼睛看不出來。第 5 章的 PWM 用的是同一個道理。</p></div>
+<div class="lab"><h3>先猜：交流電的電，會從發電廠一路跑到你家嗎？</h3><div class="circ acdc" id="acC"><svg viewBox="0 0 360 190" role="img" aria-label="一個電源和一盞燈接成一圈"><path class="w" d="M65 70V35H290V67M290 123V155H65V120"/><path class="flow" d="M65 70V35H290V67M290 123V155H65V120"/><rect class="part" x="20" y="70" width="90" height="50" rx="6"/><text id="acs" x="65" y="101" text-anchor="middle" font-size="17"></text><circle class="part" cx="290" cy="95" r="28"/><circle cx="290" cy="95" r="26" fill="#ffb800" opacity=".85"/><text x="290" y="101" text-anchor="middle" font-size="17" style="fill:#17150c">燈</text></svg></div>
+<div class="row" style="justify-content:center"><button id="acd">直流（電池）</button><button id="aca">交流（插座）</button></div><p id="acm" aria-live="polite" style="font-weight:700"></p><p style="font-size:16px">動畫放慢了很多倍。</p></div></div>
+<div class="two"><div><svg viewBox="0 0 360 200" role="img" aria-label="交流電的電壓波形，在正 155 伏特和負 155 伏特之間來回，有效值是 110 伏特" style="width:100%"><path d="M56 95H346" stroke="var(--line)" stroke-width="2"/><path d="M56 52.4H346" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 5"/><path id="sinp" class="w" style="stroke-width:4;stroke:var(--red)"/><g font-size="14"><text x="52" y="40" text-anchor="end">+155V</text><text x="52" y="100" text-anchor="end">0</text><text x="52" y="160" text-anchor="end">−155V</text><text x="344" y="46" text-anchor="end" style="fill:var(--blue)">有效值 110V</text></g><path d="M56 174V182H201V174" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="128" y="197" text-anchor="middle" font-size="14">一個來回 = 1/60 秒</text></svg></div>
+<div><h3 style="margin-top:0">110V 是什麼意思</h3><p>交流電的電壓一直在變：升到約 +155V，降回 0，再反過來到約 −155V，然後重來。一個來回只要 1/60 秒。</p><p>既然一直在變，為什麼說是 110V？因為它讓燈泡發熱的效果，和 110V 的直流電一樣。這個數字叫<b>有效值</b>。</p><p>電表上有兩種電壓檔：<b>V⎓</b> 量直流，<b>V~</b> 量交流。這本書只用直流那一檔。</p></div></div>
+<h3>為什麼家裡用交流電</h3><div class="two"><div><p>發電廠離你家很遠，電線很長，路上會發熱，白白浪費掉。上一節說過：熱 = 電流 × 電流 × 電阻。想少浪費，就要讓<b>電流變小</b>。</p><p>瓦數 = 電壓 × 電流。同樣的瓦數，把電壓升高 1000 倍，電流只要 1/1000，路上的熱就變成一百萬分之一。</p><p>能把電壓升高、降低的機器叫<b>變壓器</b>。它靠不斷變化的磁力工作，所以只對交流電有用。這就是電網用交流電的主要原因。</p>
+<div class="stackf"><div><b>發電廠</b>把電壓升到 345,000V</div><div><b>高壓電塔</b>長距離送電</div><div><b>變電所</b>降到 161,000V，再降到 22,800V 或 11,400V</div><div><b>路邊或電線桿上的變壓器</b>降到 110V 和 220V</div><div class="hl"><b>你家的插座</b>110V</div></div></div>
+<div class="lab"><h3>先猜：直接用 110V 從發電廠送電，會怎樣？</h3><p>要送 100 萬瓦，大約是幾百戶人家同時用的電。假設整條電線的電阻是 1Ω。</p><div class="row" id="tvk"></div><p class="big" id="tvo" style="margin:10px 0 0;font-size:28px"></p><p style="margin:8px 0 2px">路上變成熱、浪費掉的比例</p><div class="lim"><div id="tvb" style="background:var(--red)"></div><div style="display:none"></div></div><p id="tvm" aria-live="polite" style="font-weight:700"></p></div></div>
+<h3>插座的孔，和為什麼會觸電</h3><div class="two"><div><ul><li><b>火線</b>：有電壓的那一條，電壓一直在正負 155V 之間變。</li><li><b>中性線</b>：回去的路。它在變壓器那一端接到大地，所以電壓接近 0V。</li><li><b>地線</b>：三孔插座的圓孔，平常沒有電流。電器漏電時，電會從地線流走，不經過你。</li></ul>
+<p>第 1 章說，電要有迴路才會流。那為什麼只碰到一條火線就會觸電？因為中性線接著大地，而你站在地上。<b>你的身體和大地，就成了回去的那條路。</b></p>
+<p>浴室和廚房的插座常會加裝<b>漏電斷路器</b>。它一直比較出去和回來的電流，兩邊不一樣，就表示有電從別的路漏走了，它會馬上切斷。</p><p>冷氣用的是 220V。家裡其實有兩條火線，各是 110V 但方向相反，兩條之間就有 220V。</p></div>
+<div class="lab"><h3>先猜：小鳥站在電線上，為什麼沒事？</h3><div class="circ shk" id="shC"><svg viewBox="0 0 360 215" role="img" aria-label="變壓器的火線經過插座，人站在地上摸到火線，電流經過身體和大地回到變壓器"><path class="w" style="stroke-width:3" d="M94 70H250M94 120H225M54 140V178"/><path d="M14 178H346" stroke="var(--ink)" stroke-width="3"/><path class="flow" d="M94 70H262L305 84V132L295 176V178H54V140"/>
+<rect class="part" x="14" y="50" width="80" height="90" rx="6"/><text x="54" y="101" text-anchor="middle" font-size="16">變壓器</text><rect class="part" x="200" y="56" width="50" height="78" rx="6"/><text x="225" y="101" text-anchor="middle" font-size="15">插座</text>
+<g class="man" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="305" cy="56" r="12"/><path d="M305 68V132M305 132L295 176M305 132L315 176M305 84L262 70H250M305 84L326 112"/></g>
+<g class="bird"><ellipse cx="160" cy="54" rx="16" ry="10" fill="var(--blue)"/><circle cx="174" cy="46" r="7" fill="var(--blue)"/><path d="M180 44L189 47L180 50Z" fill="#ffb800"/><path d="M156 63V70M164 63V70" stroke="var(--ink)" stroke-width="2.5"/></g>
+<g font-size="14" style="font-weight:400"><text x="100" y="62" style="font-weight:400">火線</text><text x="100" y="138" style="font-weight:400">中性線</text><text x="62" y="164" style="font-weight:400">這裡接到大地</text><text x="344" y="198" text-anchor="end" style="font-weight:400">大地</text></g></svg></div>
+<div class="row" style="justify-content:center"><button id="shm">人站在地上</button><button id="shb">小鳥站在電線上</button></div><p id="shs" aria-live="polite" style="font-weight:700"></p></div></div>
+<h3>充電器怎麼把交流電變成直流電</h3><div class="two"><div><p>ESP32 要的是平穩的 5V 直流電，插座給的卻是 110V 交流電。充電器裡面做了四件事：</p><ol><li><b>變壓</b>：把電壓降低。</li><li><b>整流</b>：用二極體，只留下一個方向的電。</li><li><b>濾波</b>：用電容，把高高低低的起伏填平。</li><li><b>穩壓</b>：把電壓固定在 5V。</li></ol><p>二極體和電容，第 3 章會仔細介紹。現在的充電器做法更複雜，順序也不太一樣，但用到的就是這四件事。</p></div>
+<div class="lab"><h3>先猜：只留下一個方向，電就變平了嗎？</h3><svg viewBox="0 0 360 150" role="img" aria-label="整流和濾波每一步的電壓波形" style="width:100%"><path d="M40 75H340" stroke="var(--line)" stroke-width="2"/><path id="rsp" class="w" style="stroke-width:4;stroke:var(--red)"/><g font-size="15" text-anchor="middle"><text x="24" y="30">+</text><text x="24" y="80">0</text><text x="24" y="130">−</text></g></svg><div class="row" id="rsk"></div><p id="rsm" aria-live="polite" style="font-weight:700"></p></div></div>
+<p class="warn">這本書不做任何交流電的實驗。不要拿電表、示波器或任何零件去碰插座。</p>
+<p style="font-size:16px">輸電電壓參考<a href="https://branch.taipower.com.tw/files/file_pool/1/0M244425741099319348/main_4_7_02.pdf">台電公開的輸電、變電與配電系統說明</a>。</p>
+<div class="quiz" data-q="ac"></div></div></section><section class="band" id="ohm" data-t="2 電阻"><div class="in"><h2>2　電阻決定電流有多大</h2><div class="two"><div><p><b>電壓 V</b> 是推力，單位是伏特（V）。<br><b>電流 I</b> 是每秒流過多少，單位是安培（A）。小電路常用毫安（mA），1000mA = 1A。<br><b>電阻 R</b> 是阻礙，單位是歐姆（Ω）。</p><p>這三個的關係叫<b>歐姆定律</b>：</p><p class="big">V = I × R</p><p>知道其中兩個，就能算出第三個。</p>
+<div class="scroll"><table><tr><th>想知道</th><th>算法</th><th>意思</th></tr><tr><td>電流</td><td><b>I = V ÷ R</b></td><td>推力越大流越多，阻礙越大流越少</td></tr><tr><td>電阻</td><td><b>R = V ÷ I</b></td><td>想要多少電流，就選多大的電阻</td></tr><tr><td>電壓</td><td><b>V = I × R</b></td><td>電流流過電阻，會用掉多少電壓</td></tr></table></div>
+<p>小技巧：伏特 ÷ 千歐姆 = 毫安。例如 3.3V ÷ 1kΩ = 3.3mA。</p><p>電阻<b>串聯</b>（頭接尾）要相加：330 + 330 = 660Ω。兩顆一樣的<b>並聯</b>（頭接頭、尾接尾）會變一半：兩顆 330Ω 變 165Ω。</p></div>
+<div class="lab"><h3>歐姆定律計算機</h3><div class="row"><button id="omI">求電流 I</button><button id="omR">求電阻 R</button><button id="omV">求電壓 V</button></div>
+<div id="owV"><label for="osV">電壓 V　<b id="olV"></b></label><input type="range" id="osV" min="0.1" max="12" step="0.1" value="3.3"></div>
+<div id="owI"><label for="osI">電流 I　<b id="olI"></b></label><input type="range" id="osI" min="0.5" max="100" step="0.5" value="10"></div>
+<div id="owR"><label for="osR">電阻 R　<b id="olR"></b></label><input type="range" id="osR" min="10" max="10000" step="10" value="330"></div>
+<p style="margin:10px 0 0" id="oeq"></p><p class="big" id="oans" aria-live="polite"></p><p id="onote"></p></div></div>
+<div class="two"><div><h3>實戰：幫 LED 選電阻</h3><p>ESP32 給 3.3V，紅色 LED 自己大約用掉 1.9V，想讓它流 4mA。</p><ol><li>電阻要扛的電壓：3.3 − 1.9 = <b>1.4V</b></li><li>把 4mA 換成安培：<b>0.004A</b></li><li>R = V ÷ I = 1.4 ÷ 0.004 = <b>350Ω</b></li><li>沒有 350Ω，選最接近的 <b>330Ω</b>，實際電流約 4.2mA</li></ol><details><summary>換你算：電源改成 5V，想要 10mA，電阻選多大？</summary><p>電阻要扛 5 − 1.9 = 3.1V。R = 3.1 ÷ 0.01 = 310Ω，選 330Ω，實際約 9.4mA。</p></details><p>右邊的滑桿就是在算這件事：1.4V 除以電阻，就是 LED 的電流。</p></div>
+<div class="lab"><h3>先猜：電阻變大，LED 會變亮還是變暗？</h3><label for="r">電阻 <b id="rv"></b></label><input type="range" id="r" min="50" max="2000" step="10" value="330"><div class="row"><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="glow" cx="45" cy="45" r="38" fill="#ff3b30"/></svg><div><div class="big" id="ima"></div><div id="imsg" aria-live="polite"></div></div></div></div></div><div class="quiz" data-q="ohm"></div></div></section>
+
+<section class="band alt" id="parts" data-t="3 零件"><div class="in"><style>.dio .bk,.dio.rev .fwd{display:none}.dio.rev .bk{display:inline}#capbox{height:26px;background:var(--soft);border:1px solid var(--line);border-radius:4px}#capbar{height:100%;background:var(--blue);border-radius:3px;width:0;transition:width 1.6s cubic-bezier(.1,.7,.3,1)}</style><h2>3　每個零件都有自己的脾氣</h2>
+<div class="scroll"><table><tr><th>零件</th><th>像什麼</th><th>脾氣</th></tr>
+<tr><td>電阻</td><td>變細的水管</td><td>限制電流。沒有方向，怎麼插都可以。</td></tr>
+<tr><td>二極體</td><td>單行道</td><td>只讓電往一個方向走。有環的那端是出口。</td></tr>
+<tr><td>LED</td><td>會發光的單行道</td><td>長腳進、短腳出。一定要串電阻。</td></tr>
+<tr><td>電容</td><td>小水桶</td><td>存一點電，讓電壓穩定。電解電容有正負極。</td></tr>
+<tr><td>按鈕</td><td>吊橋</td><td>按下去迴路接通，放開就斷。</td></tr>
+<tr><td>線圈</td><td>很重的水車</td><td>馬達和繼電器裡都有。電流突然停，它會反擊（第 7 章）。</td></tr>
+<tr><td>電晶體</td><td>用電控制的水龍頭</td><td>小電流控制大電流（第 6 章）。</td></tr></table></div>
+<div class="two"><div><h3>二極體：電的單行道</h3><p>電只能從沒有環的那端進去，從有環的那端出來。走得通的方向叫<b>順向</b>，這時它自己會用掉約 0.7V。</p><p>它有三個常見的工作：</p><ul><li><b>防接反</b>：電池裝反時，把電擋住。</li><li><b>保護</b>：擋住線圈的反衝電壓，第 7 章會用到。</li><li><b>整流</b>：充電器用它把來回跑的交流電變成單向。</li></ul><p>LED 也是二極體，只是順向時會發光。紅色 LED 大約用掉 1.9V。</p><p><b>用電表認方向：</b>轉到二極體檔，紅棒碰沒有環的那端，黑棒碰有環的那端，顯示約 0.6。反過來顯示 OL。</p></div>
+<div class="lab"><h3>先猜：把二極體轉過來，電還會流嗎？</h3><div class="circ dio on" id="dioC"><svg viewBox="0 0 360 140" role="img" aria-label="3V3 經過電阻和二極體接到 GND，二極體可以轉向">
+<path class="w" d="M60 70H110M180 70H215M265 70H300"/><path class="flow" d="M60 70H300"/>
+<rect class="part" x="6" y="45" width="54" height="50" rx="6"/><text x="33" y="76" text-anchor="middle" font-size="16">3V3</text><rect class="part" x="300" y="45" width="54" height="50" rx="6"/><text x="327" y="76" text-anchor="middle" font-size="16">GND</text>
+<rect class="part" x="110" y="47" width="70" height="46" rx="6"/><text x="145" y="76" text-anchor="middle" font-size="16">330Ω</text>
+<g class="fwd"><path d="M215 45V95L258 70Z" fill="var(--ink)"/><path d="M261 43V97" stroke="var(--ink)" stroke-width="7"/></g><g class="bk"><path d="M265 45V95L222 70Z" fill="var(--ink)"/><path d="M219 43V97" stroke="var(--ink)" stroke-width="7"/></g>
+<text x="240" y="126" text-anchor="middle" font-size="16">二極體</text><text x="240" y="24" text-anchor="middle" font-size="15">粗線那端就是環</text></svg></div><div class="row"><button id="dflip">把二極體轉向</button></div><p id="dmsg" aria-live="polite" style="font-weight:700"></p></div></div>
+<div class="two"><div><h3>電容：小水桶</h3><p>電容接上電就開始裝電，拔掉電還能放一下。所以它能把忽高忽低的電壓變平穩，馬達旁邊和 ESP32 板子上都有它。</p><p>陶瓷電容（小圓片）沒有方向。電解電容（圓筒）有正負極，白色條紋那側是負極。</p>
+<h3>動手做：看電壓慢慢爬</h3><ol><li>拔掉 USB。準備 100µF、耐壓 16V 以上的電解電容。</li><li>3V3 接 10kΩ，電阻另一端接電容長腳。</li><li>電容白色條紋那側接 GND。<b>先給大人看過正負極。</b></li><li>電表量電容兩腳，再插上 USB。</li></ol><p>電壓大約 1 秒到 2V，5 秒接近 3.3V。再把 10kΩ 接 3V3 的那端改接 GND，看它怎麼掉下來。</p></div>
+<div class="lab"><h3>先猜：電容是一下子裝滿，還是慢慢裝滿？</h3><p style="margin-bottom:6px">電容裡的電壓</p><div id="capbox"><div id="capbar"></div></div><div class="row"><button id="cchg">充電</button><button id="cdis">放電</button></div><p id="cmsg" aria-live="polite" style="font-weight:700">按充電看看。</p></div></div>
+<div class="quiz" data-q="parts"></div></div></section><section class="band" id="gpio" data-t="4 點亮 LED"><div class="in"><h2>4　ESP32 用 GPIO 說「開」和「關」</h2><div class="two"><div><p>GPIO 是 ESP32 的手指。<b>HIGH</b> 是 3.3V，<b>LOW</b> 是 0V。</p><h3>動手做</h3><ol><li>拔掉 USB。</li><li>GPIO 4 接 330Ω 電阻。</li><li>電阻另一端接 LED 長腳。</li><li>LED 短腳接 GND。</li><li>插上 USB，燒錄程式。</li></ol><p>麵包板中間區域，同一排的 5 個孔相通。同一個元件的兩支腳不要插在同一排。</p></div><div class="code"><pre>const int LED = 4;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);  // 開
+  delay(500);               // 等 0.5 秒
+  digitalWrite(LED, LOW);   // 關
+  delay(500);
+}</pre><h3>改改看</h3><p>把兩個 500 改成 100，再改成 10。小到多少時，你的眼睛看不出它在閃？</p></div></div>
+<h3>什麼可以直接接 GPIO？</h3><p>這本書的規則：20mA 以內，而且 3.3V 就能動，才直接接。</p><div class="scroll"><table><tr><th>東西</th><th>大約電流</th><th>怎麼接</th></tr><tr><td>LED 加 330Ω</td><td>4mA</td><td>直接接</td></tr><tr><td>伺服馬達訊號線</td><td>幾乎沒有</td><td>直接接，電源另外給</td></tr><tr><td>有源蜂鳴器</td><td>30mA</td><td>用電晶體</td></tr><tr><td>5V 繼電器線圈</td><td>70mA</td><td>用電晶體，加二極體</td></tr><tr><td>車子的馬達</td><td>100mA 以上</td><td>用馬達驅動板</td></tr></table></div><div class="quiz" data-q="gpio"></div></div></section>
+
+<section class="band alt" id="pwm" data-t="5 PWM"><div class="in"><h2>5　開開關關夠快，就能假裝中間值</h2><div class="two"><div>
+<p>GPIO 只會 0 和 1，沒有「一半」。那 LED 怎麼半亮？</p>
+<p>答案是很快地開和關。一半時間開、一半時間關，眼睛來不及分辨，看起來就是半亮。這叫 <b>PWM</b>（脈波寬度調變）。</p>
+<p>它有兩個數字：</p><ul><li><b>工作週期</b>（duty）：開的時間占百分之幾，決定有多亮。</li><li><b>頻率</b>：每秒開關幾次，決定會不會看到閃。</li></ul>
+<p class="big">平均電壓 = 3.3V × 工作週期</p>
+<p>PWM 最常用在 LED 調光和馬達調速。伺服馬達也用 PWM，但它不看平均，而是看每次開多久：每 20 毫秒一次，開 1 到 2 毫秒，決定轉到哪個角度。</p></div>
+<div class="lab"><h3>先猜：每秒只開關 1 次，還會是半亮嗎？</h3><svg viewBox="0 0 360 122" role="img" aria-label="PWM 方波，虛線是平均電壓"><path id="pwp" class="w" style="stroke-width:4"/><path id="pwa" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="8 6"/><text x="34" y="30" text-anchor="end" font-size="14">3.3V</text><text x="34" y="95" text-anchor="end" font-size="14">0V</text><text id="pwt" x="190" y="116" text-anchor="middle" font-size="14" style="font-weight:400"></text></svg>
+<div class="row"><svg width="80" height="80" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="pwl" cx="45" cy="45" r="38" fill="#ff3b30"/></svg><div><div class="big" id="pwv"></div><code id="pwc"></code></div></div>
+<label for="pwd">工作週期 <b id="pwdv"></b></label><input type="range" id="pwd" min="0" max="100" value="50"><div class="row" id="pwf"></div><p id="pwm2" aria-live="polite" style="font-weight:700"></p></div></div>
+<div class="two"><div><h3>動手做：呼吸燈</h3><p>LED 接法和第 4 章一樣。它會慢慢變亮，再慢慢變暗。</p><h3>改改看</h3><p>把 5 改成 1 和 20，呼吸的速度怎麼變？只讓它亮到一半就往回，要改哪個數字？</p><h3>騙過電表</h3><p>把 loop 裡面改成只有一行 <code>analogWrite(LED, 128);</code>，用電表量 GPIO 4。電表顯示約 1.65V，可是 GPIO 從頭到尾只輸出過 0V 和 3.3V。電表量到的是平均。有示波器的話，就能看到真正的方波。</p></div>
+<div class="code"><pre>const int LED = 4;
+
+void setup() {
+}
+
+void loop() {
+  for (int v = 0; v <= 255; v++) {   // 慢慢變亮
+    analogWrite(LED, v);
+    delay(5);
+  }
+  for (int v = 255; v >= 0; v--) {   // 慢慢變暗
+    analogWrite(LED, v);
+    delay(5);
+  }
+}</pre></div></div>
+<div class="quiz" data-q="pwm"></div></div></section><section class="band" id="bjt" data-t="6 電晶體"><div class="in"><h2>6　電晶體是用電控制的水龍頭</h2><div class="two"><div><table><tr><th>B 基極</th><td>把手。給一點小電流，就會打開。</td></tr><tr><th>C 集極</th><td>進水口。大電流從這裡進來。</td></tr><tr><th>E 射極</th><td>出水口。全部從這裡流到 GND。</td></tr></table><p><b>B 開門，C 進，E 出。</b>出去的等於進來的總和：</p><p class="big">E = B + C</p><p>B 比 E 高約 0.7V，門才會開。B 前面一定要有電阻，不然電流太大，可能弄壞 ESP32。</p>
+<h3>動手做</h3><ol><li>拔掉 USB。三支腳插在不同的三排。</li><li>E（左腳）接 GND。</li><li>B（中間）接 1kΩ，再接 GPIO 4。</li><li>C（右腳）接 LED 短腳。</li><li>LED 長腳接 330Ω，再接 3V3。</li><li>用第 4 章的程式，不用改。</li></ol><p>不同廠牌的腳位可能不一樣，插之前先對規格書。</p></div><div><div class="circ on" id="bjtC"><svg viewBox="0 0 360 470" role="img" aria-label="ESP32 透過 S8050 控制 LED 的接線圖：E 接 GND，B 經 1k 電阻接 GPIO 4，C 接 LED 短腳，LED 長腳經 330 歐姆電阻接 3V3">
+<g><path class="w" d="M300 400V310M300 250V200M300 150V110H240V70M180 400V240M180 180V70M120 70V110H60V400"/><path class="flow" d="M300 400V310M300 250V200M300 150V110H240V70M120 70V110H60V400"/><path class="flow b" d="M180 400V240M180 180V70"/></g>
+<rect class="part" x="90" y="6" width="180" height="64" rx="8"/><text x="180" y="29" text-anchor="middle" font-size="17">S8050 平面朝你</text><text x="120" y="60" text-anchor="middle" font-size="20">E</text><text x="180" y="60" text-anchor="middle" font-size="20">B</text><text x="240" y="60" text-anchor="middle" font-size="20">C</text>
+<circle class="led" cx="300" cy="175" r="25"/><text class="ledt" x="300" y="181" text-anchor="middle" font-size="16">LED</text><text x="290" y="142" text-anchor="end" font-size="16">短腳</text><text x="290" y="226" text-anchor="end" font-size="16">長腳</text>
+<rect class="part" x="262" y="250" width="76" height="60" rx="6"/><text x="300" y="286" text-anchor="middle" font-size="18">330Ω</text><rect class="part" x="142" y="180" width="76" height="60" rx="6"/><text x="180" y="216" text-anchor="middle" font-size="18">1kΩ</text>
+<rect class="part" x="14" y="400" width="332" height="64" rx="8"/><text x="60" y="425" text-anchor="middle" font-size="17">GND</text><text x="180" y="425" text-anchor="middle" font-size="17">GPIO 4</text><text x="300" y="425" text-anchor="middle" font-size="17">3V3</text><text x="180" y="453" text-anchor="middle" font-size="17">ESP32-S3</text></svg></div><div class="row" style="justify-content:center"><button id="hi2" aria-pressed="true">GPIO 4 輸出 HIGH</button><button id="lo2" aria-pressed="false">GPIO 4 輸出 LOW</button></div><p id="volt" aria-live="polite" style="font-weight:700"></p></div></div>
+<div class="lab"><h3>門有沒有完全打開？</h3><div class="row"><label for="load">要推動</label><select id="load"><option value="4">LED，4mA</option><option value="30">蜂鳴器，30mA</option><option value="70" selected>繼電器，70mA</option></select></div><label for="rb">B 的電阻 <b id="rbv"></b></label><input type="range" id="rb" min="220" max="10000" step="10" value="1000"><p>流進 B：<b id="ib"></b>　想要完全打開，至少要：<b id="need"></b></p><p class="big" id="sat" aria-live="polite"></p><p>規則是 B 的電流至少要有 C 的 1/20。完全打開叫<b>飽和</b>，完全關上叫<b>截止</b>。只開一半時，電晶體容易發燙。</p></div>
+<div class="lab"><style>.dim.on .led{fill-opacity:.45}</style><h3>有人會問：LED 和電阻可以搬到 E 那邊嗎？</h3><div class="two"><div><div class="circ dim on" id="emC"><svg viewBox="0 0 360 470" role="img" aria-label="把負載搬到射極的接法：C 直接接 3V3，E 接 LED 長腳，LED 短腳經 330 歐姆電阻接 GND">
+<g><path class="w" d="M120 70V110H60V150M60 200V250M60 310V400M180 400V240M180 180V70M240 70V110H300V400"/><path class="flow" d="M300 400V110H240V70M120 70V110H60V150M60 200V250M60 310V400"/><path class="flow b" d="M180 400V240M180 180V70"/></g>
+<rect class="part" x="90" y="6" width="180" height="64" rx="8"/><text x="180" y="29" text-anchor="middle" font-size="17">S8050 平面朝你</text><text x="120" y="60" text-anchor="middle" font-size="20">E</text><text x="180" y="60" text-anchor="middle" font-size="20">B</text><text x="240" y="60" text-anchor="middle" font-size="20">C</text>
+<circle class="led" cx="60" cy="175" r="25"/><text class="ledt" x="60" y="181" text-anchor="middle" font-size="16">LED</text><text x="94" y="148" font-size="16">長腳</text><text x="94" y="222" font-size="16">短腳</text>
+<rect class="part" x="22" y="250" width="76" height="60" rx="6"/><text x="60" y="286" text-anchor="middle" font-size="18">330Ω</text><rect class="part" x="142" y="180" width="76" height="60" rx="6"/><text x="180" y="216" text-anchor="middle" font-size="18">1kΩ</text>
+<rect class="part" x="14" y="400" width="332" height="64" rx="8"/><text x="60" y="425" text-anchor="middle" font-size="17">GND</text><text x="180" y="425" text-anchor="middle" font-size="17">GPIO 4</text><text x="300" y="425" text-anchor="middle" font-size="17">3V3</text><text x="180" y="453" text-anchor="middle" font-size="17">ESP32-S3</text></svg></div>
+<div class="row" style="justify-content:center"><button id="eh">GPIO 4 輸出 HIGH</button><button id="el">GPIO 4 輸出 LOW</button></div><p id="emsg" aria-live="polite" style="font-weight:700"></p></div>
+<div><p>接得起來，也會亮，但<b>會變暗</b>，而且它不再是一個乾脆的開關。</p><p>原因：E 永遠比 B 低約 0.7V。B 最高是 GPIO 的 3.3V，所以 E 最高只能到 2.6V。LED 搬到 E 下面，就只拿得到 2.6V。</p>
+<p style="margin:14px 0 4px">LED 在 C 那邊：約 <b>3.9mA</b></p><div class="bar" style="width:97%"></div><p style="margin:14px 0 4px">LED 在 E 那邊：約 <b>2mA</b>，大約一半</p><div class="bar" style="width:52%"></div>
+<p style="margin-top:16px">換成 5V 的繼電器更糟：不管電源是幾伏，E 那邊最多還是 2.6V，吸不動。放在 C 那邊，就能拿到幾乎全部的 5V。</p><p>口訣：<b>負載放 C 那邊，E 直接接電源的一端。</b>NPN 的 E 接 GND，PNP 的 E 接正電源。下面的 PNP 也是同樣的道理。</p><p>E 的電壓跟著 B 走，這種接法叫射極隨耦器。它有別的用途，但不適合當開關。</p></div></div></div><div class="two"><div><h3>電路圖上的長相</h3><svg viewBox="0 0 360 230" role="img" aria-label="NPN 符號的箭頭朝外，PNP 符號的箭頭朝內，箭頭都在 E 腳"><g fill="none" stroke="var(--ink)" stroke-width="3"><path d="M20 110H78M78 84V136M78 98L108 74V34M78 122L108 146V186M200 110H258M258 84V136M258 98L288 74V34M258 122L288 146V186"/></g><path d="M105 143.600L91.700 140.200L99 131.100ZM261 95.600L274.300 92.200L267 83.100Z" fill="var(--red)"/><g font-size="19" text-anchor="middle"><text x="108" y="26">C</text><text x="12" y="102">B</text><text x="108" y="207">E</text><text x="288" y="26">E</text><text x="192" y="102">B</text><text x="288" y="207">C</text><text x="50" y="222">NPN</text><text x="230" y="222">PNP</text></g></svg></div><div><h3>NPN 和 PNP</h3><p>有箭頭的腳一定是 E。<b>NPN 箭頭朝外</b>，B 變高就開，負載放在 C 上面。S8050 是 NPN。</p><p><b>PNP 箭頭朝內</b>，B 變低才開，負載放在 C 下面。S8550 是 PNP。先只用 NPN。</p><p>繼電器也是「小電流控制大電流」的開關，但它靠磁鐵拉動金屬片，會喀一聲，也比較慢。接繼電器或馬達時要並聯二極體，有環的那端朝正電源，原因在第 7 章。</p></div></div><div class="lab"><h3>PNP 反過來：LOW 才開</h3><div class="two"><div><div class="circ on" id="pnpC"><svg viewBox="0 0 360 470" role="img" aria-label="ESP32 透過 S8550 控制 LED 的接線圖：E 接 3V3，B 經 1k 電阻接 GPIO 4，C 接 LED 長腳，LED 短腳經 330 歐姆電阻接 GND">
+<g><path class="w" d="M300 400V310M300 250V200M300 150V110H240V70M180 400V240M180 180V70M120 70V110H60V400"/><path class="flow" d="M60 400V110H120V70M240 70V110H300V150M300 200V250M300 310V400"/><path class="flow b" d="M180 70V180M180 240V400"/></g>
+<rect class="part" x="90" y="6" width="180" height="64" rx="8"/><text x="180" y="29" text-anchor="middle" font-size="17">S8550 平面朝你</text><text x="120" y="60" text-anchor="middle" font-size="20">E</text><text x="180" y="60" text-anchor="middle" font-size="20">B</text><text x="240" y="60" text-anchor="middle" font-size="20">C</text>
+<circle class="led" cx="300" cy="175" r="25"/><text class="ledt" x="300" y="181" text-anchor="middle" font-size="16">LED</text><text x="290" y="142" text-anchor="end" font-size="16">長腳</text><text x="290" y="226" text-anchor="end" font-size="16">短腳</text>
+<rect class="part" x="262" y="250" width="76" height="60" rx="6"/><text x="300" y="286" text-anchor="middle" font-size="18">330Ω</text><rect class="part" x="142" y="180" width="76" height="60" rx="6"/><text x="180" y="216" text-anchor="middle" font-size="18">1kΩ</text>
+<rect class="part" x="14" y="400" width="332" height="64" rx="8"/><text x="60" y="425" text-anchor="middle" font-size="17">3V3</text><text x="180" y="425" text-anchor="middle" font-size="17">GPIO 4</text><text x="300" y="425" text-anchor="middle" font-size="17">GND</text><text x="180" y="453" text-anchor="middle" font-size="17">ESP32-S3</text></svg></div>
+<div class="row" style="justify-content:center"><button id="ph">GPIO 4 輸出 HIGH</button><button id="pl">GPIO 4 輸出 LOW</button></div><p id="pmsg" aria-live="polite" style="font-weight:700"></p></div>
+<div><p>把 S8050 換成 S8550，E 改接 3V3，LED 和電阻搬到 C 的下面。和上面那張 NPN 的圖比一比，哪裡反過來了？</p>
+<div class="scroll"><table><tr><th></th><th>NPN（S8050）</th><th>PNP（S8550）</th></tr><tr><td>什麼時候開</td><td>B 比 E 高 0.7V</td><td>B 比 E 低 0.7V</td></tr><tr><td>GPIO</td><td>HIGH 開</td><td>LOW 開</td></tr><tr><td>E 接哪裡</td><td>GND</td><td>正電源</td></tr><tr><td>負載放哪裡</td><td>C 的上面</td><td>C 的下面</td></tr><tr><td>B 的小電流</td><td>流進去</td><td>流出來</td></tr></table></div>
+<p><b>什麼時候用 PNP？</b>負載的負端一定要固定接 GND 的時候，例如切斷一個感測器模組的電源來省電。</p><p>真的使用時，B 和 3V3 之間再加一顆 10kΩ，開機時才不會亂亮。E 只能接 3.3V：接 5V 的話，GPIO 的 3.3V 不夠高，會關不掉。</p></div></div></div><div class="lab"><h3>PNP 也試試：LED 和電阻搬到 E 那邊</h3><div class="two"><div><div class="circ dim on" id="peC"><svg viewBox="0 0 360 470" role="img" aria-label="PNP 把負載搬到射極的接法：C 直接接 GND，3V3 經 330 歐姆電阻和 LED 接到 E">
+<g><path class="w" d="M60 400V310M60 250V200M60 150V110H120V70M180 400V240M180 180V70M240 70V110H300V400"/><path class="flow" d="M60 400V310M60 250V200M60 150V110H120V70M240 70V110H300V400"/><path class="flow b" d="M180 70V180M180 240V400"/></g>
+<rect class="part" x="90" y="6" width="180" height="64" rx="8"/><text x="180" y="29" text-anchor="middle" font-size="17">S8550 平面朝你</text><text x="120" y="60" text-anchor="middle" font-size="20">E</text><text x="180" y="60" text-anchor="middle" font-size="20">B</text><text x="240" y="60" text-anchor="middle" font-size="20">C</text>
+<circle class="led" cx="60" cy="175" r="25"/><text class="ledt" x="60" y="181" text-anchor="middle" font-size="16">LED</text><text x="94" y="148" font-size="16">短腳</text><text x="94" y="222" font-size="16">長腳</text>
+<rect class="part" x="22" y="250" width="76" height="60" rx="6"/><text x="60" y="286" text-anchor="middle" font-size="18">330Ω</text><rect class="part" x="142" y="180" width="76" height="60" rx="6"/><text x="180" y="216" text-anchor="middle" font-size="18">1kΩ</text>
+<rect class="part" x="14" y="400" width="332" height="64" rx="8"/><text x="60" y="425" text-anchor="middle" font-size="17">3V3</text><text x="180" y="425" text-anchor="middle" font-size="17">GPIO 4</text><text x="300" y="425" text-anchor="middle" font-size="17">GND</text><text x="180" y="453" text-anchor="middle" font-size="17">ESP32-S3</text></svg></div>
+<div class="row" style="justify-content:center"><button id="peh">GPIO 4 輸出 HIGH</button><button id="pel">GPIO 4 輸出 LOW</button></div><p id="pemsg" aria-live="polite" style="font-weight:700"></p></div>
+<div><p>結果和 NPN 一樣：亮得起來，但變暗。</p><p>PNP 的 E 永遠比 B <b>高</b>約 0.7V。GPIO 輸出 LOW 時 B 是 0V，所以 E 最低只能降到 0.7V。LED 和電阻夾在 3.3V 和 E 之間，只拿得到 2.6V。</p>
+<p style="margin:14px 0 4px">LED 在 C 那邊：約 <b>3.9mA</b></p><div class="bar" style="width:97%"></div><p style="margin:14px 0 4px">LED 在 E 那邊：約 <b>2mA</b>，大約一半</p><div class="bar" style="width:52%"></div>
+<p style="margin-top:16px">NPN 和 PNP 像照鏡子，方向全部相反，但規則是同一條：</p><div class="scroll"><table><tr><th></th><th>NPN</th><th>PNP</th></tr><tr><td>E 接</td><td>GND</td><td>正電源</td></tr><tr><td>負載放在</td><td>正電源和 C 之間</td><td>C 和 GND 之間</td></tr><tr><td>負載搬到 E 那邊</td><td>最多只拿到 2.6V</td><td>一樣只拿到 2.6V</td></tr></table></div></div></div></div><h3>NPN 和 PNP，哪一個比較常用？</h3><div class="two"><div><p><b>NPN 比較常用</b>，用 ESP32 這類晶片控制東西時更是如此。原因有三個：</p><ol>
+<li><b>大家都拿 GND 當共同的 0V。</b>NPN 的 E 接 GND，GPIO 只要比 GND 高 0.7V 就能打開它。負載用 5V 還是 12V 都沒關係。</li>
+<li><b>PNP 遇到比較高的電壓會關不掉。</b>PNP 的 E 接正電源。負載用 5V 時，GPIO 最高只有 3.3V，B 還是比 E 低 1.7V，門關不上。要再加一顆 NPN 幫忙，電路就變複雜。</li>
+<li><b>NPN 天生快一點。</b>NPN 裡負責跑的主要是電子，PNP 裡是「電洞」。電子跑得比電洞快，所以同樣大小的 NPN 表現比較好，型號也比較多。</li></ol></div>
+<div><p><b>那什麼時候用 PNP？</b></p><ul><li>負載的一端一定要接 GND，只能從正電源那邊切斷的時候。例如關掉整個感測器模組的電源來省電。</li><li>和 NPN 配成一對的時候。H 橋上面那兩顆就是 PNP，實驗 10 會用到。</li></ul><p>之後你會遇到另一種電晶體，叫 MOSFET。它也分 N 通道和 P 通道，同樣是 N 通道比較常用，理由幾乎一樣。</p><p>所以零件盒裡 S8050 多準備幾顆，S8550 有兩三顆就夠了。</p></div></div><div class="quiz" data-q="bjt"></div></div></section>
+
+<section class="band alt" id="fly" data-t="7 反衝"><div class="in"><style>.fb .lflow{fill:none;stroke:none;stroke-width:5}.fb.loop .lflow{stroke:#ff8a00;stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}.fb .spark,.fb.nod .dw{display:none}.fb.zap .spark{display:inline}#vbox{position:relative;height:26px;background:var(--soft);border:1px solid var(--line);border-radius:4px;margin:8px 0}#vbar{height:100%;background:var(--red);border-radius:3px;width:0}#vlim{position:absolute;left:20.8%;top:-6px;bottom:-6px;border-left:3px dashed var(--ink)}</style><h2>7　線圈被關掉時會反擊</h2><div class="two"><div>
+<p>繼電器和馬達裡面都有<b>線圈</b>，有些蜂鳴器也有。電流流過線圈時，線圈會把一些能量存成磁力。</p>
+<p>線圈像一個很重的水車。它轉起來以後，你突然把水管關死，水車還想繼續轉，會把水硬往前擠，管子裡的壓力瞬間衝得很高。</p>
+<p>電也一樣。電晶體一關，線圈硬要讓電流繼續走，C 腳的電壓會在一瞬間衝到幾十伏，甚至更高。這叫<b>反衝電壓</b>，也叫反電動勢。S8050 只耐得住 25V。</p>
+<p><b>解法：</b>在線圈旁邊並聯一顆二極體，有環的那端朝正電源。平常它是逆向，不通電。關掉的瞬間，它給線圈的電流一條小路繞圈，慢慢停下來。</p></div>
+<div class="lab"><h3>先猜：關掉的瞬間，C 腳電壓變高還是變低？</h3><div class="circ fb on" id="flyC"><svg viewBox="0 0 360 300" role="img" aria-label="S8050 控制線圈，線圈旁邊並聯一顆二極體，環朝 5V">
+<g class="w"><path d="M140 34V70M140 150V190M140 240V268M20 215H40M96 215H100"/><path class="dw" d="M140 50H250V88M250 132V170H140"/></g><path class="flow" d="M140 34V268"/><path class="lflow" d="M140 150V170H250V50H140V70"/>
+<text x="140" y="24" text-anchor="middle" font-size="17">5V</text><rect class="part" x="100" y="70" width="80" height="80" rx="6"/><text x="140" y="116" text-anchor="middle" font-size="17">線圈</text>
+<g class="dw"><rect class="part" x="222" y="88" width="56" height="44" rx="6"/><path d="M226 93H274" stroke="var(--ink)" stroke-width="7"/><text x="250" y="122" text-anchor="middle" font-size="15">二極體</text><text x="286" y="100" font-size="15">環</text></g>
+<rect class="part" x="100" y="190" width="80" height="50" rx="6"/><text x="140" y="221" text-anchor="middle" font-size="17">S8050</text><rect class="part" x="40" y="197" width="56" height="36" rx="6"/><text x="68" y="221" text-anchor="middle" font-size="15">1kΩ</text>
+<text x="8" y="188" font-size="15">GPIO</text><text x="126" y="184" text-anchor="end" font-size="16">C</text><text x="140" y="290" text-anchor="middle" font-size="17">GND</text>
+<polygon class="spark" id="star" fill="var(--red)"/><text class="spark" x="246" y="174" font-size="17" style="fill:var(--red)">高壓</text></svg></div>
+<div class="row"><button id="fon">GPIO HIGH</button><button id="foff">GPIO LOW</button><button id="fdio"></button></div><p style="margin:10px 0 0">C 腳電壓　<span class="big" id="vnow"></span></p><div id="vbox"><div id="vbar"></div><div id="vlim"></div></div><p style="font-size:16px">虛線是 S8050 的上限 25V。沒有二極體時的數字是示意，實際多高要看線圈。</p><p id="fmsg" aria-live="polite" style="font-weight:700"></p></div></div>
+<div class="two"><div><h3>動手做一：讓反衝現形</h3><ol><li>拔掉 USB。用電表電阻檔找出單顆 5V 繼電器的線圈腳：幾十到一百多 Ω 的那一對。</li><li>線圈一腳接 3V3，另一腳用一條跳線接 GND。</li><li>LED 長腳接在線圈的 GND 那腳。短腳接 330Ω，電阻另一端接 3V3。</li><li>插上 USB。LED 是逆向，不亮。如果一直亮，就是裝反了。</li><li>把 GND 那條跳線拔開，在暗一點的地方看。</li></ol><p>LED 會閃一下。電源明明斷了，這一下的電就是線圈存的能量。繼電器模組不能做這個實驗，因為板子上已經有二極體。</p></div>
+<div><h3>動手做二：正確地推繼電器</h3><ul><li>線圈一腳接 5V，另一腳接 S8050 的 C</li><li>1N4148 並聯在線圈兩腳，有環那端在 5V 那邊</li><li>E 接 GND</li><li>B 接 330Ω，再接 GPIO 4</li></ul><p>用第 4 章的程式，把兩個 500 改成 1000，會聽到喀、喀聲。B 的電阻為什麼從 1kΩ 換成 330Ω？回第 6 章拉滑桿看看。</p><p class="warn">5V 不能碰到任何 GPIO。二極體裝反會直接短路，通電前先給大人看。</p><p>家裡有示波器的話，探棒接 C 腳，看關掉那一瞬間凸起多高。</p></div></div>
+<div class="quiz" data-q="fly"></div></div></section><section class="band" id="meter" data-t="8 當偵探"><div class="in"><h2>8　用電表找出哪裡壞了</h2><div class="two"><div><p>黑棒插 COM，紅棒插 VΩ。轉到直流電壓檔，黑棒碰 GND，紅棒去碰 B、C、E。</p><p class="warn">紅棒不要插 A 或 mA 孔。拿那個孔量電壓會短路。</p><p>量之前，把 1kΩ 接 GPIO 4 的那端改接 3V3，讓門一直開著，數字才不會跳。</p><div class="scroll"><table><tr><th>碰哪裡</th><th>門開</th><th>門關</th></tr><tr><td>B</td><td>約 0.7V</td><td>0V</td></tr><tr><td>C</td><td>約 0.2V 以下</td><td>約 1 到 3V</td></tr><tr><td>E</td><td>0V</td><td>0V</td></tr></table></div></div><div class="lab"><h3>案件 <span id="cn"></span>：LED 應該亮，卻沒亮</h3><p class="big" id="clue"></p><div id="sus" class="row"></div><p id="verdict" aria-live="polite"></p><button id="nextc">下一個案件</button></div></div></div></section>
+
+<section class="band alt" id="sci" data-t="9 做實驗"><div class="in"><h2>9　一次只改一個條件</h2><p>題目：電阻變大，電流怎麼變？用第 4 章的電路，讓 LED 一直亮著，只換電阻，其他都不變。電表量<b>電阻兩端</b>的電壓，填進來，電流會自動算好。</p><div class="lab"><div id="exp"></div><p id="expmsg" aria-live="polite"></p></div><h3>寫下結論</h3><p><label for="concl">我發現（請寫出理由）：</label></p><input type="text" id="concl" style="width:100%" placeholder="電阻越大，電流……，因為……"></div></section>
+
+<section class="band" id="txlab" data-t="電晶體實驗室"><div class="in"><style>.sch{display:block;width:100%;max-width:420px;margin:auto}.sch .sw{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.sch .part{stroke-width:2.5}.sch .bar{stroke-width:5}.sch .sled{fill:var(--bg);stroke:#ff3b30;stroke-width:2.5}.sch .sled.lit{fill:#ff3b30}.sch .ar,.sch .nd{fill:var(--ink)}.sch .tm{fill:var(--bg);stroke:var(--blue);stroke-width:2.5}.sch text{font-weight:400}.sch .bt{font-weight:700}.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.cap{font-size:16px;text-align:center;max-width:none}.ex h3{margin-top:24px}.ex>h3:first-child{margin-top:0}.ex input[type=number]{width:100%;min-width:64px;padding:6px}#expick button[data-ok="1"]::after{content:" ✓"}.hb .fl{fill:none;stroke:none;stroke-width:5}.hb.a .fa,.hb.b .fb2,.hb.s .fs{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}</style><h2>電晶體實驗室：10 個實驗</h2>
+<div class="two"><div><p>前面學了迴路、零件和電晶體。這 10 個實驗讓你親手看到電晶體怎麼工作：前 7 個只用電池，不用寫程式；後 3 個接上 ESP32 和馬達。</p><h3>每個實驗怎麼做</h3><ol><li>先看電路圖，照步驟接好，最後才裝電池。</li><li>動手前先猜：會發生什麼事？</li><li>做完先回答「問與答」，想好了再點開看答案。</li><li>猜錯最有收穫，把為什麼猜錯寫下來。</li></ol></div>
+<div><h3 style="margin-top:0">安全規則</h3><ul><li>LED 一定要串 330Ω 電阻，不然會燒掉。</li><li>電解電容有正負極，長腳是正，有白色條紋的那邊是負，不能接反。</li><li>實驗 1 和 6 會碰到手或水，<b>只能用電池</b>，不要接 USB、變壓器或插座。</li><li>零件發燙或有怪味，立刻拔掉電池。</li><li>實驗 10 要大人在旁邊才能做。</li></ul><details><summary>材料清單</summary><div class="scroll"><table><tr><th>零件</th><th>數量</th><th>用在實驗</th></tr><tr><td>麵包板、杜邦線</td><td>1 組</td><td>全部</td></tr><tr><td>3 顆 AA 電池盒（4.5V）</td><td>1</td><td>1 到 7</td></tr><tr><td>S8050（NPN 電晶體）</td><td>5</td><td>1 到 8、10</td></tr><tr><td>S8550（PNP 電晶體）</td><td>2</td><td>10</td></tr><tr><td>紅色 LED</td><td>2</td><td>1 到 5、7</td></tr><tr><td>電阻 330Ω、470Ω、10k、47k、470k</td><td>各 2 以上</td><td>1 到 8、10</td></tr><tr><td>光敏電阻（GL5528 之類）</td><td>1</td><td>2</td></tr><tr><td>電解電容 10µF、47µF、100µF</td><td>各 2</td><td>3、5</td></tr><tr><td>按鈕</td><td>2</td><td>5、7、10</td></tr><tr><td>有源蜂鳴器（3 到 5V）</td><td>1</td><td>6</td></tr><tr><td>ESP32 開發板</td><td>1</td><td>8、9</td></tr><tr><td>5V 小風扇（兩條線，150mA 以下）</td><td>1</td><td>8</td></tr><tr><td>1N5819 二極體</td><td>4</td><td>8、10</td></tr><tr><td>TCRT5000 紅外線模組</td><td>1</td><td>9</td></tr><tr><td>小直流馬達（3 到 6V）</td><td>1</td><td>10</td></tr></table></div></details></div></div>
+<p id="exprog" style="font-weight:700;margin-top:18px"></p><div class="row" id="expick"></div>
+<article class="lab ex" data-n="觸控燈"><h3>實驗 1：手指觸控燈</h3><p>用手指碰一下，LED 就亮。你的身體變成電路的一部分。</p><div class="two"><div><div class="figs"><svg class="sch" viewBox="0 0 360 280" role="img" aria-label="一顆電晶體的手指觸控燈電路圖"><path class="sw" d="M30 30H330M30 250H330"/><text x="30" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="30" y="269" text-anchor="start" font-size="14">負極</text><path class="sw" d="M260 30V140M260 220V250M216 180H80V145M80 95V30"/><rect class="part" x="250" y="50" width="20" height="40" rx="3"/><path class="sled" d="M249 108H271L260 127Z"/><path class="sw" d="M249 127H271"/><path class="sw bar" d="M238 160V200"/><path class="sw" d="M216 180H238M238 171L260 153V140M238 189L260 207V220"/><path class="ar" d="M258.0 205.4L248.2 203.2L253.9 196.2Z"/><rect class="part" x="128" y="170" width="44" height="20" rx="3"/><ellipse cx="80" cy="120" rx="14" ry="38" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><circle class="nd" cx="80" cy="95" r="4"/><circle class="nd" cx="80" cy="145" r="4"/><text x="276" y="75" text-anchor="start" font-size="14">330Ω</text><text x="278" y="123" text-anchor="start" font-size="14">LED</text><text x="272" y="185" text-anchor="start" font-size="14">S8050</text><text x="150" y="208" text-anchor="middle" font-size="14">10k</text><text x="102" y="125" text-anchor="start" font-size="14">手指</text></svg><svg class="sch" viewBox="0 0 360 280" role="img" aria-label="兩顆電晶體接力的手指觸控燈電路圖"><path class="sw" d="M30 30H330M30 250H330"/><text x="30" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="30" y="269" text-anchor="start" font-size="14">負極</text><path class="sw" d="M290 30V170M220 130H290M220 210H246M176 170H70V140M70 90V30"/><circle class="nd" cx="290" cy="130" r="4"/><rect class="part" x="280" y="42" width="20" height="40" rx="3"/><path class="sled" d="M279 94H301L290 113Z"/><path class="sw" d="M279 113H301"/><path class="sw bar" d="M198 150V190"/><path class="sw" d="M176 170H198M198 161L220 143V130M198 179L220 197V210"/><path class="ar" d="M218.0 195.4L208.2 193.2L213.9 186.2Z"/><path class="sw bar" d="M268 190V230"/><path class="sw" d="M246 210H268M268 201L290 183V170M268 219L290 237V250"/><path class="ar" d="M288.0 235.4L278.2 233.2L283.9 226.2Z"/><rect class="part" x="103" y="160" width="44" height="20" rx="3"/><ellipse cx="70" cy="115" rx="14" ry="38" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><circle class="nd" cx="70" cy="90" r="4"/><circle class="nd" cx="70" cy="140" r="4"/><text x="306" y="67" text-anchor="start" font-size="14">330Ω</text><text x="308" y="109" text-anchor="start" font-size="14">LED</text><text x="214" y="120" text-anchor="end" font-size="14">第一顆</text><text x="304" y="215" text-anchor="start" font-size="14">第二顆</text><text x="125" y="198" text-anchor="middle" font-size="14">10k</text><text x="92" y="120" text-anchor="start" font-size="14">手指</text></svg></div><p class="cap">左：一顆，微微亮。右：兩顆接力，很亮。</p></div><div><h3>接線步驟</h3><ol><li>正極 → 330Ω → LED 長腳，LED 短腳 → 電晶體 C。</li><li>電晶體 E → 負極。</li><li>B → 10k → 一條露出金屬頭的線。另一條線接正極。</li><li>手指同時碰兩個金屬頭，看 LED 有多亮。</li><li>加上第二顆：兩顆的 C 接在一起，第一顆的 E 改接第二顆的 B，第二顆的 E 接負極。再碰一次。</li></ol></div></div><h3>發生了什麼事</h3><p>皮膚能導電，但電阻很大，大約幾十萬到幾百萬歐姆。通過手指的電流只有百萬分之幾安培，直接接 LED 根本不會亮。</p><p>這一點點電流流進 B，電晶體就讓大約 200 倍的電流從 C 流到 E，所以 LED 微亮。加第二顆，等於放大後再放大一次：200 × 200 = 40,000 倍。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>讓 LED 發亮的電，是從手指來的嗎？</summary><p>不是，是從電池來的。手指只是轉動「把手」，告訴電晶體可以放行。</p></details><details><summary>手指沾濕再碰，會更亮還是更暗？為什麼？</summary><p>用一顆電晶體時會更亮。水讓皮膚的電阻變小，流進 B 的電流變多，放大後的電流也變多。</p></details><details><summary>放大了 40,000 倍，LED 為什麼沒有燒掉？</summary><p>因為有 330Ω 擋著。電晶體最多只能「完全打開」，打開後電流由電池電壓和電阻決定，大約 5mA。這種開到底的狀態叫做飽和。</p></details><details><summary>為什麼這樣碰電池不會觸電？</summary><p>電池只有 4.5V，能通過皮膚的電流非常小，你感覺不到。插座是 110V，會致命，絕對不能這樣試。</p></details></article><article class="lab ex" data-n="小夜燈"><h3>實驗 2：自動小夜燈</h3><p>用手遮住光敏電阻，燈就自己亮。沒有程式，也沒有人按開關。</p><div class="two"><div><svg class="sch" viewBox="0 0 360 280" role="img" aria-label="自動小夜燈電路圖：47k 和光敏電阻分壓，分壓點接到電晶體的 B"><path class="sw" d="M30 30H330M30 250H330"/><text x="30" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="30" y="269" text-anchor="start" font-size="14">負極</text><path class="sw" d="M280 30V140M280 220V250M120 30V250M120 180H236"/><rect class="part" x="270" y="45" width="20" height="40" rx="3"/><path class="sled" id="nll" d="M269 102H291L280 121Z"/><path class="sw" d="M269 121H291"/><path class="sw bar" d="M258 160V200"/><path class="sw" d="M236 180H258M258 171L280 153V140M258 189L280 207V220"/><path class="ar" d="M278.0 205.4L268.2 203.2L273.9 196.2Z"/><rect class="part" x="110" y="75" width="20" height="40" rx="3"/><rect class="part" x="110" y="195" width="20" height="40" rx="3"/><circle cx="120" cy="180" r="5" fill="var(--blue)"/><path class="sw" d="M66 196L96 208M66 212L96 224"/><path class="ar" d="M98.0 208.8L89.1 209.5L92.1 202.1Z"/><path class="ar" d="M98.0 224.8L89.1 225.5L92.1 218.1Z"/><text x="296" y="70" text-anchor="start" font-size="14">330Ω</text><text x="298" y="117" text-anchor="start" font-size="14">LED</text><text x="292" y="185" text-anchor="start" font-size="14">S8050</text><text x="138" y="100" text-anchor="start" font-size="14" id="nlk">47k</text><text x="130" y="170" text-anchor="start" font-size="14">分壓點</text><text x="138" y="220" text-anchor="start" font-size="14">光敏電阻</text><text x="48" y="204" text-anchor="start" font-size="14">光</text></svg><label for="nlb">環境亮度（左邊暗，右邊亮）</label><input type="range" id="nlb" min="0" max="100" value="100"><p id="nlr" style="margin-bottom:4px"></p><p id="nlm" aria-live="polite" style="font-weight:700"></p><button id="nlt"></button></div><div><h3>接線步驟</h3><ol><li>LED 照實驗 1 的一顆電晶體接法接好。</li><li>正極 → 47k → B。</li><li>B → 光敏電阻 → 負極。光敏電阻不分正負。</li><li>裝上電池，用手遮住光敏電阻，再放開。</li></ol></div></div><h3>發生了什麼事</h3><p>光敏電阻在亮的地方電阻小，暗的地方電阻大。它和 47k 一上一下，一起決定「分壓點」的電壓。</p><div class="scroll"><table><tr><th>環境</th><th>光敏電阻大約</th><th>分壓點電壓</th><th>LED</th></tr><tr><td>亮</td><td>5k</td><td>約 0.4V</td><td>不亮</td></tr><tr><td>暗</td><td>200k 以上</td><td>約 0.7V</td><td>亮</td></tr></table></div><p>電晶體的 B 要到大約 <b>0.7V</b> 才會打開。亮的時候只有 0.4V，推不開，電流都從光敏電阻流走了。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>什麼是「分壓」？</summary><p>兩個電阻串在一起，會照大小分配電池的電壓，電阻大的分到比較多。5k 和 47k 分 4.5V，5k 只分到 4.5 × 5 ÷ 52 ≈ 0.4V。</p></details><details><summary>天黑時照公式算，200k 應該分到 3.6V，為什麼電表只量到 0.7V？</summary><p>因為 B 打開後，電流會從 B 流走，電壓就被固定在 0.7V 附近。就像水桶在 0.7 的高度有一個洞，水再多也不會升高。</p></details><details><summary>房間還沒很暗，燈就亮了，要怎麼改？</summary><p>把 47k 換成更大的電阻，例如兩顆 47k 串聯。這樣光敏電阻要變得更大，也就是更暗，分壓點才會到 0.7V。上面的模擬可以先試。</p></details><details><summary>把 47k 和光敏電阻對調，會變成什麼？</summary><p>會相反：亮的時候燈亮，暗的時候燈滅。可以拿來做「抽屜被打開了」的警報器。</p></details></article><article class="lab ex" data-n="雙閃燈"><h3>實驗 3：雙閃燈</h3><p>兩顆 LED 會自己輪流閃，像平交道的警示燈。沒有程式，節奏由電容和電阻決定。</p><div class="two"><div><svg class="sch" viewBox="0 0 360 300" role="img" aria-label="雙閃燈電路圖：兩顆電晶體用電容交叉相連"><path class="sw" d="M20 30H340M20 270H340"/><text x="20" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="20" y="289" text-anchor="start" font-size="14">負極</text><path class="sw" d="M60 30V175M60 255V270M300 30V175M300 255V270M140 30V150M220 30V150M60 150H96M104 150H140M220 150H256M264 150H300M140 150L230 215H256M220 150L130 215H104"/><circle class="nd" cx="60" cy="150" r="4"/><circle class="nd" cx="300" cy="150" r="4"/><circle class="nd" cx="140" cy="150" r="4"/><circle class="nd" cx="220" cy="150" r="4"/><rect class="part" x="50" y="45" width="20" height="40" rx="3"/><path class="sled" id="asa" d="M49 102H71L60 121Z"/><path class="sw" d="M49 121H71"/><rect class="part" x="290" y="45" width="20" height="40" rx="3"/><path class="sled" id="asb" d="M289 102H311L300 121Z"/><path class="sw" d="M289 121H311"/><rect class="part" x="130" y="70" width="20" height="40" rx="3"/><rect class="part" x="210" y="70" width="20" height="40" rx="3"/><path class="sw" d="M96 138V162M104 138V162" style="stroke:var(--blue)"/><path class="sw" d="M256 138V162M264 138V162" style="stroke:var(--blue)"/><path class="sw bar" d="M82 195V235"/><path class="sw" d="M104 215H82M82 206L60 188V175M82 224L60 242V255"/><path class="ar" d="M62.0 240.4L66.1 231.2L71.8 238.2Z"/><path class="sw bar" d="M278 195V235"/><path class="sw" d="M256 215H278M278 206L300 188V175M278 224L300 242V255"/><path class="ar" d="M298.0 240.4L288.2 238.2L293.9 231.2Z"/><text x="76" y="70" text-anchor="start" font-size="14">330Ω</text><text x="78" y="117" text-anchor="start" font-size="14">LED 甲</text><text x="284" y="70" text-anchor="end" font-size="14">330Ω</text><text x="282" y="117" text-anchor="end" font-size="14">LED 乙</text><text x="156" y="72" text-anchor="start" font-size="14">47k</text><text x="204" y="112" text-anchor="end" font-size="14">47k</text><text x="84" y="138" text-anchor="middle" font-size="14">+</text><text x="276" y="138" text-anchor="middle" font-size="14">+</text><text x="100" y="184" text-anchor="middle" font-size="14" class="asl">47µF</text><text x="260" y="184" text-anchor="middle" font-size="14" class="asl">47µF</text><text x="44" y="220" text-anchor="end" font-size="14" class="bt">甲</text><text x="316" y="220" text-anchor="start" font-size="14" class="bt">乙</text></svg><p class="cap">中間交叉的兩條線沒有相接。</p><p style="margin-bottom:4px">換兩顆電容試試：</p><div class="row" id="asc"></div><p id="asp" aria-live="polite" style="font-weight:700"></p></div><div><h3>接線步驟</h3><ol><li>甲、乙兩邊各接一組：正極 → 330Ω → LED → C，E → 負極。</li><li>正極 → 47k → 甲的 B。正極 → 47k → 乙的 B。</li><li>第一顆 47µF：長腳接甲的 C，短腳接乙的 B。</li><li>第二顆 47µF：長腳接乙的 C，短腳接甲的 B。</li><li>裝上電池，用手機碼錶量閃 10 輪要幾秒。</li></ol></div></div><h3>發生了什麼事</h3><p>電容像一個小水桶，充電和放電都要花時間。</p><ol><li>甲打開，甲的 LED 亮。</li><li>甲打開的瞬間，電容把乙的 B 往下拉，乙被關掉。</li><li>電流慢慢從 47k 流進來，乙的 B 電壓一點一點上升。</li><li>升到約 0.7V，乙打開，同時把甲關掉。</li><li>換邊重來，一直循環。</li></ol><p>用 47µF 時，閃一輪大約 2 到 3 秒。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>想閃快一點，要換什麼零件？</summary><p>把電容換小。水桶小，很快就裝滿。換成 10µF，速度大約變成 5 倍。把 47k 換小也會變快，但不要小於 10k。</p></details><details><summary>左右一模一樣，為什麼不會兩顆同時亮著不動？</summary><p>世界上沒有完全一樣的兩個零件。通電時總有一邊快一點點，它一打開就會把另一邊關掉，輪流就開始了。</p></details><details><summary>只換左邊的電容，會怎樣？</summary><p>兩顆 LED 亮的時間會變得不一樣長，因為兩邊的水桶大小不同了。試試看，再用碼錶量。</p></details><details><summary>這和電腦有什麼關係？</summary><p>電腦需要一個固定的節拍，讓所有零件一起動作，叫做時脈。這個電路就是一個很慢的節拍器。電腦用的是更準的石英晶體，每秒可以跳幾十億次。</p></details></article><article class="lab ex" data-n="量倍率"><h3>實驗 4：量出放大倍率</h3><p>前面說電晶體會「放大約 200 倍」，這次你自己量，看是不是真的。這個倍率叫做 hFE。</p><div class="two"><div><h3>接線步驟</h3><ol><li>LED 照實驗 1 的一顆電晶體接法接好。</li><li>正極 → 470k → B。這次不用手指。</li><li>電表轉到直流電壓，黑棒插 COM，紅棒插電壓孔。</li><li>量 470k 兩端的電壓，記下來。</li><li>量 330Ω 兩端的電壓，記下來。</li></ol></div><div><h3>怎麼算</h3><p>用歐姆定律：電流 = 電壓 ÷ 電阻。</p><ul><li>流進 B 的電流 = 470k 的電壓 ÷ 470,000</li><li>流進 C 的電流 = 330Ω 的電壓 ÷ 330</li><li>hFE = C 的電流 ÷ B 的電流</li></ul><p>範例：量到 3.85V 和 0.60V。B 是 8.2µA，C 是 1,820µA，hFE ≈ 222 倍。</p></div></div><h3>你的紀錄</h3><p>填進電壓，hFE 會自動算好。</p><div class="scroll"><table><thead><tr><th>電晶體</th><th>470k 的電壓（V）</th><th>330Ω 的電壓（V）</th><th>hFE</th></tr></thead><tbody id="hfe"></tbody></table></div><h3>發生了什麼事</h3><p>每一顆電晶體的倍率都不一樣。把 5 顆都量過，你會發現同一包裡也差很多。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>為什麼不直接量電流，要量電壓再算？</summary><p>量電流要把電路剪斷，讓電流穿過電表，比較麻煩，也容易插錯孔。量電壓只要碰兩端就好，電阻值已經知道，一除就有答案。</p></details><details><summary>同一包的 5 顆，hFE 為什麼不一樣？</summary><p>製造時的材料和厚度有微小差異，倍率就會不同，差到兩倍都算正常。所以好的電路設計不會依賴「剛好 200 倍」。</p></details><details><summary>用手捏著電晶體加熱，數字會變嗎？</summary><p>會，hFE 通常會隨溫度上升。捏 30 秒再量一次，看看差多少。</p></details><details><summary>把 470k 換成 10k，算出來的 hFE 變得很小，是電晶體壞了嗎？</summary><p>沒壞，是它已經開到底（飽和）了。B 的電流變多，C 的電流卻被 330Ω 擋住，不能再增加，相除就變小。要量 hFE，電晶體不能開到底。</p></details></article><article class="lab ex" data-n="延遲熄燈"><h3>實驗 5：延遲熄燈</h3><p>按一下按鈕，燈亮。放開後不會馬上熄，而是慢慢變暗，像車子裡的車頂燈。</p><div class="two"><div><svg class="sch" viewBox="0 0 360 280" role="img" aria-label="延遲熄燈電路圖：按鈕替 100µF 電容充電，電容經 47k 接到 B"><path class="sw" d="M20 30H340M20 250H340"/><text x="20" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="20" y="269" text-anchor="start" font-size="14">負極</text><path class="sw" d="M300 30V130M300 210V250M60 30V105M60 140V170H256M140 170V205M140 213V250M60 140L76 110"/><circle class="nd" cx="60" cy="105" r="4"/><circle class="nd" cx="60" cy="140" r="4"/><circle class="nd" cx="140" cy="170" r="4"/><rect class="part" x="50" y="45" width="20" height="40" rx="3"/><rect class="part" x="290" y="42" width="20" height="40" rx="3"/><path class="sled lit" id="dll" style="fill-opacity:0" d="M289 94H311L300 113Z"/><path class="sw" d="M289 113H311"/><path class="sw bar" d="M278 150V190"/><path class="sw" d="M256 170H278M278 161L300 143V130M278 179L300 197V210"/><path class="ar" d="M298.0 195.4L288.2 193.2L293.9 186.2Z"/><rect class="part" x="178" y="160" width="44" height="20" rx="3"/><path class="sw" d="M124 205H156M124 213H156" style="stroke:var(--blue)"/><text x="76" y="70" text-anchor="start" font-size="14">330Ω</text><text x="84" y="130" text-anchor="start" font-size="14">按鈕</text><text x="200" y="150" text-anchor="middle" font-size="14">47k</text><text x="116" y="204" text-anchor="middle" font-size="14">+</text><text x="164" y="214" text-anchor="start" font-size="14">100µF</text><text x="284" y="67" text-anchor="end" font-size="14">330Ω</text><text x="282" y="109" text-anchor="end" font-size="14">LED</text><text x="312" y="175" text-anchor="start" font-size="14">S8050</text></svg><div class="row"><button id="dlb">按住按鈕，再放開</button></div><p id="dlm" aria-live="polite" style="font-weight:700">先猜：放開後，燈會馬上熄嗎？</p></div><div><h3>接線步驟</h3><ol><li>LED 照實驗 1 的一顆電晶體接法接好。</li><li>正極 → 330Ω → 按鈕 → 100µF 長腳。</li><li>100µF 短腳 → 負極。</li><li>100µF 長腳 → 47k → B。</li><li>按一下按鈕再放開，計時到燈完全熄滅。</li></ol></div></div><h3>發生了什麼事</h3><p>按下按鈕，電容很快充滿電，像把水桶裝滿。放開後，水桶裡的電經過 47k 慢慢流進 B，所以電晶體還開著。</p><p>大約 1 到 5 秒後，電不太夠了，LED 開始變暗，再過 20 秒左右才全滅。每顆電晶體的 hFE 不同，時間也會不同。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>放開按鈕後，LED 的電是電容給的嗎？</summary><p>不是，LED 的電還是電池給的。電容只供應流進 B 的一點點電流，負責「讓開關保持打開」。這就是放大的好處：一小桶電可以控制很久。</p></details><details><summary>想亮兩倍久，要改什麼？</summary><p>把水桶加大：兩顆 100µF 並聯就是 200µF。或把出水口變小：把 47k 換大。不過 47k 太大時，B 的電流不夠，燈會比較暗。</p></details><details><summary>為什麼是慢慢變暗，不是突然熄滅？</summary><p>電容的電壓是慢慢下降的，流進 B 的電流跟著變少，放大後的電流也跟著變少。電晶體不只有開和關，中間還有「開一半」。</p></details><details><summary>按鈕旁邊的 330Ω 可以不要嗎？</summary><p>最好留著。空的電容剛接上電池時，像短路一樣會吸進很大的電流，330Ω 可以保護按鈕和電池。</p></details></article><article class="lab ex" data-n="水位警報"><h3>實驗 6：水位警報器</h3><p>水一碰到兩條線，蜂鳴器就叫。電路和實驗 1 的兩顆電晶體幾乎一樣，只是把手指換成水。</p><h3>接線步驟</h3><ol><li>照實驗 1 右邊的圖，接好兩顆電晶體。</li><li>把 330Ω 和 LED 拿掉，換成有源蜂鳴器：正腳接正極，負腳接兩顆電晶體的 C。</li><li>原本碰手指的兩條線，固定在杯子內側同一高度，不要互相碰到。</li><li>慢慢倒水，看水到哪裡會叫。</li></ol><p class="warn">只能用電池。電池盒和麵包板要離杯子遠一點，不要弄濕。</p><h3>發生了什麼事</h3><p>自來水裡溶有礦物質，所以能導電。水碰到兩條線，小電流就流進 B，兩顆電晶體放大後推動蜂鳴器。</p><p>蜂鳴器需要的電流比 LED 大，大約 20 到 30mA，水直接給不了這麼多，所以需要電晶體幫忙。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>純水也會讓它叫嗎？</summary><p>純水幾乎不導電，比較難觸發。但放大倍率很大，所以蒸餾水仍可能有反應。拿自來水、鹽水、蒸餾水比較看看，再用電表量電阻。</p></details><details><summary>放很久以後，線頭為什麼會冒泡或變色？</summary><p>直流電通過水會發生電解，產生氣泡，也會腐蝕金屬。所以真正的產品只會偶爾通電量一下，不會一直通電。</p></details><details><summary>蜂鳴器為什麼不用串 330Ω？</summary><p>有源蜂鳴器裡面已經有電路控制電流，3 到 5V 可以直接接。LED 沒有這種保護，才需要電阻。</p></details><details><summary>怎麼改成「沒水了」才叫？</summary><p>要把結果反過來，有水不叫、沒水才叫。這需要一個 NOT（反相），下一個實驗就會學到。</p></details></article><article class="lab ex" data-n="邏輯閘"><h3>實驗 7：邏輯閘，從開關到 CPU</h3><p>把兩顆電晶體接在一起，它就會「判斷」。很多個這種判斷接起來，就能做加法，這就是 CPU 的起點。</p><p>電路最容易分辨的是「有電」和「沒電」，所以規定：按下按鈕是 1，沒按是 0；LED 亮是 1，不亮是 0。</p><div class="figs g3"><div><svg class="sch" viewBox="0 0 300 310" role="img" aria-label="AND 電路圖：兩顆電晶體上下串聯"><path class="sw" d="M20 30H280M20 280H280"/><text x="20" y="22" text-anchor="start" font-size="14">+</text><text x="20" y="300" text-anchor="start" font-size="14">−</text><path class="sw" d="M220 30V105M220 265V280"/><rect class="part" x="210" y="35" width="20" height="40" rx="3"/><path class="sled" id="gand" d="M209 80H231L220 99Z"/><path class="sw" d="M209 99H231"/><path class="sw bar" d="M198 125V165"/><path class="sw" d="M176 145H198M198 136L220 118V105M198 154L220 172V185"/><path class="ar" d="M218.0 170.4L208.2 168.2L213.9 161.2Z"/><path class="sw bar" d="M198 205V245"/><path class="sw" d="M176 225H198M198 216L220 198V185M198 234L220 252V265"/><path class="ar" d="M218.0 250.4L208.2 248.2L213.9 241.2Z"/><circle class="tm" cx="40" cy="145" r="6"/><path class="sw" d="M46 145H176"/><rect class="part" x="88" y="135" width="44" height="20" rx="3"/><text x="40" y="129" text-anchor="middle" font-size="14" class="bt">A</text><text x="110" y="171" text-anchor="middle" font-size="14">10k</text><circle class="tm" cx="40" cy="225" r="6"/><path class="sw" d="M46 225H176"/><rect class="part" x="88" y="215" width="44" height="20" rx="3"/><text x="40" y="209" text-anchor="middle" font-size="14" class="bt">B</text><text x="110" y="251" text-anchor="middle" font-size="14">10k</text><text x="236" y="60" text-anchor="start" font-size="14">330Ω</text><text x="238" y="95" text-anchor="start" font-size="14">LED</text></svg><p class="cap"><b>AND：串聯</b>　A 和 B 都按才亮</p></div><div><svg class="sch" viewBox="0 0 300 310" role="img" aria-label="OR 電路圖：兩顆電晶體左右並聯"><path class="sw" d="M20 30H280M20 280H280"/><text x="20" y="22" text-anchor="start" font-size="14">+</text><text x="20" y="300" text-anchor="start" font-size="14">−</text><path class="sw" d="M185 30V130M110 130H260M110 130V160M260 130V160M110 240V280M260 240V280"/><circle class="nd" cx="185" cy="130" r="4"/><rect class="part" x="175" y="35" width="20" height="40" rx="3"/><path class="sled" id="gor" d="M174 86H196L185 105Z"/><path class="sw" d="M174 105H196"/><path class="sw bar" d="M88 180V220"/><path class="sw" d="M66 200H88M88 191L110 173V160M88 209L110 227V240"/><path class="ar" d="M108.0 225.4L98.2 223.2L103.9 216.2Z"/><path class="sw bar" d="M238 180V220"/><path class="sw" d="M216 200H238M238 191L260 173V160M238 209L260 227V240"/><path class="ar" d="M258.0 225.4L248.2 223.2L253.9 216.2Z"/><circle class="tm" cx="12" cy="200" r="6"/><path class="sw" d="M18 200H66"/><rect class="part" x="20" y="190" width="44" height="20" rx="3"/><text x="12" y="184" text-anchor="middle" font-size="14" class="bt">A</text><text x="42" y="226" text-anchor="middle" font-size="14">10k</text><circle class="tm" cx="140" cy="200" r="6"/><path class="sw" d="M146 200H216"/><rect class="part" x="159" y="190" width="44" height="20" rx="3"/><text x="140" y="184" text-anchor="middle" font-size="14" class="bt">B</text><text x="181" y="226" text-anchor="middle" font-size="14">10k</text><text x="201" y="60" text-anchor="start" font-size="14">330Ω</text><text x="203" y="101" text-anchor="start" font-size="14">LED</text></svg><p class="cap"><b>OR：並聯</b>　A 或 B 有按就亮</p></div><div><svg class="sch" viewBox="0 0 300 310" role="img" aria-label="NOT 電路圖：LED 接在 C 和負極之間"><path class="sw" d="M20 30H280M20 280H280"/><text x="20" y="22" text-anchor="start" font-size="14">+</text><text x="20" y="300" text-anchor="start" font-size="14">−</text><path class="sw" d="M150 30V160M150 240V280M150 130H230V280"/><circle class="nd" cx="150" cy="130" r="4"/><rect class="part" x="140" y="45" width="20" height="40" rx="3"/><path class="sw bar" d="M128 180V220"/><path class="sw" d="M106 200H128M128 191L150 173V160M128 209L150 227V240"/><path class="ar" d="M148.0 225.4L138.2 223.2L143.9 216.2Z"/><path class="sled" id="gnot" d="M219 190H241L230 209Z"/><path class="sw" d="M219 209H241"/><circle class="tm" cx="30" cy="200" r="6"/><path class="sw" d="M36 200H106"/><rect class="part" x="48" y="190" width="44" height="20" rx="3"/><text x="30" y="184" text-anchor="middle" font-size="14" class="bt">A</text><text x="70" y="226" text-anchor="middle" font-size="14">10k</text><text x="166" y="70" text-anchor="start" font-size="14">330Ω</text><text x="246" y="205" text-anchor="start" font-size="14">LED</text></svg><p class="cap"><b>NOT：反過來</b>　按了 A 反而熄掉</p></div></div><div class="row"><button id="lga"></button><button id="lgb"></button></div><p id="lgm" aria-live="polite" style="font-weight:700"></p><h3>接線步驟</h3><ol><li><b>AND</b>：兩顆電晶體上下串起來，上面那顆的 E 接下面那顆的 C。</li><li><b>OR</b>：兩顆電晶體左右並排，C 接 C，E 接 E。</li><li><b>NOT</b>：只用一顆，LED 改接在 C 和負極之間，長腳在 C。</li><li>每個 B 都先串 10k，再接一顆按鈕到正極。</li></ol><h3>按按看，填表</h3><p>在真的電路上試四種組合，把 AND 和 OR 的結果寫在紙上，再對答案。</p><details><summary>對答案</summary><p>A、B 依序是 00、01、10、11 時：AND 是 0、0、0、1。OR 是 0、1、1、1。NOT 是輸入 0 就輸出 1，輸入 1 就輸出 0。</p></details><h3>發生了什麼事</h3><p>把電晶體想成一道門。</p><ul><li><b>AND</b>：同一條路上有兩道門，兩道都開才走得過去。</li><li><b>OR</b>：有兩條路，各有一道門，開一道就過得去。</li><li><b>NOT</b>：門一開，電流就抄捷徑從電晶體流走，LED 分不到，反而熄掉。</li></ul><p>生活中也有：「功課寫完而且澡洗好，才能玩遊戲」是 AND。「週六或週日可以晒床」是 OR。</p><h3>從邏輯閘到加法</h3><p>電腦只用 0 和 1 數數，叫做二進位。數到 2 就要進位，所以 2 寫成 10。</p><div class="scroll"><table><tr><th>A + B</th><th>進位</th><th>個位</th><th>意思</th></tr><tr><td>0 + 0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0 + 1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1 + 0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1 + 1</td><td>1</td><td>0</td><td>2</td></tr></table></div><p>看「進位」那一欄：0、0、0、1，和 AND 一模一樣。「個位」是 0、1、1、0，意思是「A 或 B 有一個是 1，但不能兩個都是 1」，用 OR、AND、NOT 就能組出來。</p><p>所以幾顆電晶體就能算 1 + 1。接下來就像堆積木：</p><ol><li>電晶體：一個開關。</li><li>邏輯閘：幾個開關，能做一個判斷。</li><li>加法器：幾個邏輯閘，能算數字。</li><li>記憶電路：幾個邏輯閘互相接住，能記住 0 或 1。</li><li>CPU：許多加法器、記憶電路，加上實驗 3 那樣的節拍，一步一步照程式做事。</li></ol><p>第 10 章和第 11 章會接著講邏輯和 CPU。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>一顆 CPU 裡有幾顆電晶體？</summary><p>現在的手機和電腦晶片，大約有幾百億顆。例如 Apple 的 M1 晶片有 160 億顆。如果一秒數一顆，要數 500 多年。</p></details><details><summary>CPU 裡放的是很多顆 S8050 嗎？</summary><p>不是。CPU 用的是另一種，叫 MOSFET，用電壓控制，更省電。它們小到眼睛看不見，直接做在一片矽上。但「當開關」的想法完全相同。</p></details><details><summary>為什麼電腦不用 0 到 9，只用 0 和 1？</summary><p>因為只分「開」和「關」最不容易弄錯。如果要分 10 種電壓，有一點雜訊就可能把 6 看成 7。</p></details><details><summary>那程式裡的 if，和這個有關係嗎？</summary><p>有。程式寫 if (A && B)，CPU 最後就是用很多電晶體做出類似 AND 的判斷。你剛才是用手做了一次。</p></details><details><summary>沒按按鈕，LED 卻微微亮，為什麼？</summary><p>手可能碰到 B 的線了，就像實驗 1。也可以在 B 和負極之間加一顆 47k，沒按的時候把 B 確實拉到 0。</p></details></article><article class="lab ex" data-n="控制風扇"><h3>實驗 8：用 ESP32 控制風扇</h3><p>這次改由程式來轉「把手」，讓風扇慢慢變快、再慢慢變慢。</p><div class="two"><div><svg class="sch" viewBox="0 0 400 290" role="img" aria-label="ESP32 控制風扇電路圖：GPIO4 經 470 歐姆接 B，風扇在 5V 和 C 之間，並聯一顆二極體"><path class="sw" d="M20 30H380M20 260H380"/><text x="20" y="20" text-anchor="start" font-size="14">5V</text><text x="20" y="279" text-anchor="start" font-size="14">GND</text><path class="sw" d="M60 120V30M60 200V260M120 160H206M250 30V58M250 102V120M250 200V260M250 45H305V112H250"/><circle class="nd" cx="250" cy="45" r="4"/><circle class="nd" cx="250" cy="112" r="4"/><rect class="part" x="30" y="120" width="90" height="80" rx="6"/><text x="42" y="144" text-anchor="start" font-size="14" class="bt">ESP32</text><text x="114" y="165" text-anchor="end" font-size="14">GPIO4</text><rect class="part" x="146" y="150" width="44" height="20" rx="3"/><path class="sw bar" d="M228 140V180"/><path class="sw" d="M206 160H228M228 151L250 133V120M228 169L250 187V200"/><path class="ar" d="M248.0 185.4L238.2 183.2L243.9 176.2Z"/><circle class="part" cx="250" cy="80" r="22"/><text x="250" y="85" text-anchor="middle" font-size="14">風扇</text><path class="ar" d="M295 87H315L305 69Z"/><path class="sw" d="M295 69H315"/><text x="168" y="140" text-anchor="middle" font-size="14">470Ω</text><text x="264" y="165" text-anchor="start" font-size="14">S8050</text><text x="322" y="74" text-anchor="start" font-size="14">1N5819</text><text x="322" y="92" text-anchor="start" font-size="14">環朝 5V</text></svg></div><div><h3>接線步驟</h3><ol><li>先拔掉 USB。</li><li>GPIO4 → 470Ω → B。E → GND。</li><li>ESP32 的 5V → 風扇正極，風扇負極 → C。</li><li>1N5819 和風扇並聯，<b>有環的那端接 5V</b>。接反會短路。</li><li>請大人檢查過，再插 USB 上傳程式。</li></ol></div></div><h3>發生了什麼事</h3><div class="code"><pre>const int FAN = 4;
+
+void setup() {
+  pinMode(FAN, OUTPUT);
+}
+
+void loop() {
+  // 慢慢變快
+  for (int speed = 0; speed &lt;= 255; speed += 5) {
+    analogWrite(FAN, speed);
+    delay(50);
+  }
+  // 慢慢變慢
+  for (int speed = 255; speed >= 0; speed -= 5) {
+    analogWrite(FAN, speed);
+    delay(50);
+  }
+}</pre></div><p>GPIO 只能安全提供幾毫安到十幾毫安，風扇大約要 100mA。所以 GPIO 只出約 5mA 打開電晶體，風扇的電流由 5V 提供。</p><p>調速度的方法就是第 5 章的 PWM：快速地開、關、開、關，每秒大約一千次。開的時間比較多，風扇就快。二極體的用途在第 7 章。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>把風扇直接接在 GPIO4 上會怎樣？</summary><p>風扇轉不動，ESP32 的腳位還可能壞掉。就像叫一個人去推卡車，卡車不動，人先受傷。</p></details><details><summary>1N5819 是做什麼的？</summary><p>馬達裡有線圈，突然斷電時會產生一個很高的反向電壓，可能打壞電晶體。二極體給這股電一條安全的路繞回去消耗掉。</p></details><details><summary>風扇一直開開關關，為什麼看不出來？</summary><p>扇葉有慣性，一千分之一秒內停不下來，看起來就像穩定的速度。騎腳踏車時踩一下、停一下，車子也不會馬上停。</p></details><details><summary>speed 很小時，風扇為什麼不轉？</summary><p>風扇要先克服摩擦力才轉得動。找出剛好能轉的最小數字，記下來。機器人的輪子也會有這個問題。</p></details><details><summary>用示波器看 B 和 C，為什麼一個高、另一個就低？</summary><p>B 高的時候電晶體打開，C 被接到 GND，電壓就變低。這就是實驗 7 的 NOT。</p></details></article><article class="lab ex" data-n="紅外線"><h3>實驗 9：用紅外線分辨地板和落葉</h3><p>有一種電晶體不用 B 腳，而是用光來打開，叫做光電晶體。TCRT5000 模組裡就有一顆。</p><div class="two"><div><h3>接線</h3><table><tr><th>模組</th><th>ESP32</th></tr><tr><td>VCC</td><td>3V3（不要接 5V，否則訊號會太高）</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>AO</td><td>GPIO5（ESP32-S3）或 GPIO34（舊款 ESP32）</td></tr><tr><td>DO</td><td>不接</td></tr></table><h3>怎麼量</h3><ol><li>把模組固定在距離表面 5mm 的地方。距離要一樣，才能公平比較。</li><li>每種材料換 3 個位置量，填進下面的表。</li></ol></div><div class="code"><pre>const int SENSOR = 5;  // 舊款 ESP32 改成 34
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  long total = 0;
+  for (int i = 0; i &lt; 10; i++) {  // 讀 10 次取平均
+    total += analogRead(SENSOR);
+    delay(5);
+  }
+  Serial.println(total / 10);
+  delay(200);
+}</pre></div></div><div class="scroll"><table><thead><tr><th>材料</th><th>第 1 次</th><th>第 2 次</th><th>第 3 次</th><th>平均</th></tr></thead><tbody id="irt"></tbody></table></div><h3>發生了什麼事</h3><p>模組上有一顆紅外線 LED 向外照，光碰到東西彈回來，照在光電晶體上。彈回來的光越多，它就打開得越大。</p><p>ESP32 把電壓變成 0 到 4095 的數字。有些模組是反光越多數字越小，先用白紙和黑紙確認你的是哪一種。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>我看不到光，怎麼知道它有沒有亮？</summary><p>紅外線人眼看不見，但很多手機的前鏡頭看得到。打開自拍對著它，會看到淡紫色的光點。</p></details><details><summary>在戶外量，數字為什麼亂跳？</summary><p>太陽光裡有很多紅外線，會照進感測器。可以用黑色的小管子或遮罩擋住周圍的光。</p></details><details><summary>如果落葉和地板的數字很接近，怎麼辦？</summary><p>只靠一個數字分不出來，就多找幾種線索，例如顏色、高度、多個位置的數字。同時看很多線索再判斷，正是 AI 擅長的事。</p></details><details><summary>這張表可以拿來訓練 AI 嗎？</summary><p>可以，這就是訓練資料：每一筆都有數字，也有正確答案（地板或落葉）。但 15 筆太少，每種最好收集幾百筆，而且要包含不同天氣和地點。</p></details></article><article class="lab ex" data-n="H 橋"><h3>實驗 10：馬達正轉和反轉</h3><p><b class="warn">這個實驗要和大人一起做，而且兩顆按鈕絕對不能同時按。</b>用可調電源供應器，設 4.5V、限流 0.3A，不要用電池。</p><div class="two"><div><div id="hbC" class="hb"><svg class="sch" viewBox="0 0 400 320" role="img" aria-label="H 橋電路圖：上面兩顆 S8550，下面兩顆 S8050，馬達在中間"><path class="sw" d="M60 30H340M60 290H340"/><text x="60" y="20" text-anchor="start" font-size="14">正極 4.5V</text><text x="60" y="309" text-anchor="start" font-size="14">負極</text><path class="sw" d="M130 30V50M130 130V190M130 270V290M270 30V50M270 130V190M270 270V290M130 160H176M224 160H270"/><path class="fl fa" d="M130 30V160H176M224 160H270V290"/><path class="fl fb2" d="M270 30V160H224M176 160H130V290"/><path class="fl fs" d="M130 30V290M270 30V290"/><circle class="nd" cx="130" cy="160" r="4"/><circle class="nd" cx="270" cy="160" r="4"/><path class="sw bar" d="M108 70V110"/><path class="sw" d="M86 90H108M108 81L130 63V50M108 99L130 117V130"/><path class="ar" d="M111.0 78.5L115.1 69.3L120.8 76.3Z"/><path class="sw bar" d="M108 210V250"/><path class="sw" d="M86 230H108M108 221L130 203V190M108 239L130 257V270"/><path class="ar" d="M128.0 255.4L118.2 253.2L123.9 246.2Z"/><path class="sw bar" d="M292 70V110"/><path class="sw" d="M314 90H292M292 81L270 63V50M292 99L270 117V130"/><path class="ar" d="M289.0 78.5L279.2 76.3L284.9 69.3Z"/><path class="sw bar" d="M292 210V250"/><path class="sw" d="M314 230H292M292 221L270 203V190M292 239L270 257V270"/><path class="ar" d="M272.0 255.4L276.1 246.2L281.8 253.2Z"/><circle class="part" cx="200" cy="160" r="24"/><text x="200" y="165" text-anchor="middle" font-size="14">馬達</text><circle class="tm" cx="80" cy="90" r="6"/><circle class="tm" cx="80" cy="230" r="6"/><circle class="tm" cx="320" cy="90" r="6"/><circle class="tm" cx="320" cy="230" r="6"/><text x="66" y="86" text-anchor="end" font-size="14" class="bt">甲</text><text x="66" y="104" text-anchor="end" font-size="14">S8550</text><text x="66" y="226" text-anchor="end" font-size="14" class="bt">乙</text><text x="66" y="244" text-anchor="end" font-size="14">S8050</text><text x="334" y="86" text-anchor="start" font-size="14" class="bt">乙</text><text x="334" y="104" text-anchor="start" font-size="14">S8550</text><text x="334" y="226" text-anchor="start" font-size="14" class="bt">甲</text><text x="334" y="244" text-anchor="start" font-size="14">S8050</text></svg></div><p class="cap">圓圈是各顆的 B。保護二極體沒有畫出來。</p><div class="row"><button id="hja" aria-pressed="false">按甲</button><button id="hjb" aria-pressed="false">按乙</button></div><p id="hjm" aria-live="polite" style="font-weight:700"></p></div><div><h3>接線步驟</h3><ol><li>上面兩顆用 S8550：E 接正極，C 接馬達。</li><li>下面兩顆用 S8050：E 接負極，C 接馬達。</li><li><b>甲</b>：左上的 B → 470Ω → 按鈕 → 右下的 B。</li><li><b>乙</b>：右上的 B → 470Ω → 按鈕 → 左下的 B。</li><li>每顆電晶體的 C、E 之間並聯一顆 1N5819，有環的那端朝正極方向。</li><li>大人檢查後才通電。按甲，放開，等馬達停，再按乙。</li></ol></div></div><h3>發生了什麼事</h3><p>馬達的轉向由電流方向決定。</p><ul><li>按甲：左上和右下打開，電流由左往右穿過馬達。</li><li>按乙：右上和左下打開，電流由右往左，馬達就反轉。</li></ul><p>四顆電晶體和馬達排起來像英文字母 H，所以叫 <b>H 橋</b>。機器人用的馬達驅動板，裡面就是它。</p><h3>問與答</h3><p>先自己想，再點開看答案。</p><details><summary>兩顆按鈕同時按會怎樣？</summary><p>四顆全部打開，電流不經過馬達，直接從正極衝到負極，這就是短路，電晶體會很快發燙燒壞。所以要設限流。上面的模擬可以安全地試。</p></details><details><summary>S8550 和 S8050 有什麼不同？</summary><p>S8050 是 NPN：電流流進 B 就打開。S8550 是 PNP：電流從 B 流出來才打開。它們像左手和右手，正好配成一對。</p></details><details><summary>一顆按鈕為什麼能同時打開兩顆？</summary><p>同一股小電流先從左上 S8550 的 B 流出來，經過按鈕，再流進右下 S8050 的 B。一股電流轉了兩個把手。</p></details><details><summary>做機器人時，要自己搭 H 橋嗎？</summary><p>不用，直接用 TB6612 或 DRV8833 這類驅動板。它們更有效率，還有保護功能，會擋下同側短路。但你現在知道它裡面在做什麼了。</p></details></article>
+<h3>總複習：用自己的話說說看</h3><p>如果能不看答案講給大人或同學聽，就是真的懂了。</p><details><summary>電晶體是什麼？用一句話說。</summary><p>用小電流控制大電流的開關，也可以只打開一部分。</p></details><details><summary>大電流是哪裡來的？</summary><p>電池或電源。電晶體不會產生電，只決定讓多少通過。</p></details><details><summary>小夜燈、水位警報器、紅外線感測有什麼共同點？</summary><p>都是把外面的變化（光、水、反射）變成小訊號，再交給電晶體。這就是感測器的基本想法。</p></details><details><summary>電晶體怎麼變成 CPU？</summary><p>開關組成邏輯閘，邏輯閘組成加法器和記憶電路，再加上節拍，就能一步一步照程式做事。</p></details><details><summary>掃落葉機器人裡，哪些地方用到電晶體？</summary><p>紅外線感測器（看）、ESP32 裡的 CPU（想）、馬達驅動板（動）。看、想、動，全部都靠它。</p></details></div></section><section class="band alt" id="logic" data-t="10 邏輯"><div class="in"><h2>10　電腦只用 0 和 1 做決定</h2><div class="two"><div><p><b>AND</b>：兩個都是 1，才是 1。<br><b>OR</b>：有一個是 1，就是 1。<br><b>XOR</b>：兩個不一樣，才是 1。<br><b>NOT</b>：0 變 1，1 變 0。</p><p>第 6 章的電晶體就能做 NOT：C 接一顆 1kΩ 到 3V3，從 C 拿輸出。B 高，C 就低。</p><div class="lab"><h3>按按看</h3><div class="row"><button id="ga" aria-pressed="true">A = 1</button><button id="gb" aria-pressed="false">B = 0</button></div><div id="gates"></div></div></div><div><h3 style="margin-top:0">兩顆按鈕</h3><p>LED 接法和第 4 章一樣。按鈕 A 接 GPIO 5 和 GND，按鈕 B 接 GPIO 6 和 GND。</p><div class="code"><pre>const int BTN_A = 5, BTN_B = 6, LED = 4;
+
+void setup() {
+  pinMode(BTN_A, INPUT_PULLUP);
+  pinMode(BTN_B, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  bool a = !digitalRead(BTN_A);  // 按下是 1
+  bool b = !digitalRead(BTN_B);
+  digitalWrite(LED, a && b);     // AND
+}</pre></div><p><b>挑戰：</b>只按其中一顆才亮，兩顆都按就不亮。要改哪裡？</p><details><summary>看答案</summary><p>把 <code>a &amp;&amp; b</code> 改成 <code>a != b</code>，這就是 XOR。OR 則是 <code>a || b</code>。</p></details></div></div>
+<h3>用邏輯做加法</h3><p>兩個 0 或 1 相加，XOR 給出右邊那一位，AND 給出進位。這叫<b>半加器</b>，CPU 的加法就是從它開始。</p><p class="big" id="half" aria-live="polite"></p></div></section>
+
+<section class="band" id="cpu" data-t="11 CPU"><div class="in"><h2>11　CPU 一次只做一件很小的事</h2><div class="two"><div><p>你寫 <code>c = a + b</code>，CPU 要分成四步。它先把數字搬到自己手邊的小格子，這些格子叫<b>暫存器</b>，算完再放回記憶體。</p><p>這種一步一步的指令就是<b>組合語言</b>。這裡是簡化過的示意。</p></div><div class="lab"><div class="row"><label for="va">a</label><input type="number" id="va" min="0" max="99" value="3" style="width:90px"><label for="vb">b</label><input type="number" id="vb" min="0" max="99" value="4" style="width:90px"></div><div id="asm"></div><p id="regs" style="font-weight:700"></p><div class="row"><button id="step">執行下一步</button><button id="rst">重來</button></div></div></div><style>.pipe{display:grid;gap:6px;margin:12px 0}.pipe>div{border:2px solid var(--line);border-radius:10px;padding:8px 12px}.pipe .tool{border-style:dashed;text-align:center;font-weight:700;background:var(--soft)}.pipe pre{margin:6px 0 2px;font-size:15px;padding:10px}.pipe small{display:block;font-size:16px}</style>
+<h3>Python、Java、C 和組合語言是什麼關係</h3>
+<div class="two"><div><p>CPU 真正看得懂的只有一種東西：<b>機器碼</b>，就是一長串 0 和 1。每一小段代表一個動作，例如「把兩個暫存器相加」。</p>
+<p><b>組合語言</b>是機器碼的人話版。把一串 0 和 1 寫成 <code>ADD R3, R1, R2</code>，一行對應一個 CPU 指令。它還是很囉嗦，而且每一種 CPU 都不一樣：ESP32-S3 的指令，手機和電腦的 CPU 看不懂。</p>
+<p><b>C、Java、Python</b> 是高階語言。你只要寫 <code>c = a + b</code>，不用管暫存器，也不用管是哪一種 CPU。代價是要有另一支程式，幫你<b>翻譯</b>成機器碼。</p></div>
+<div class="stackf"><div><b>高階語言</b>Python、Java、C：人容易讀，一行抵很多行</div><div><b>組合語言</b>一行就是一個 CPU 指令</div><div class="hl"><b>機器碼</b>只有 0 和 1，CPU 唯一看得懂的</div><div><b>CPU</b>用很多很多電晶體照著做</div></div></div>
+<h3>翻譯有兩種做法</h3>
+<div class="two"><div><p><b>編譯</b>像筆譯：先把整份程式一次翻完，存成機器碼的檔案，之後直接執行，所以很快。負責翻的程式叫<b>編譯器</b>。C 是這一種。</p>
+<p><b>直譯</b>像口譯：不先翻完，執行的時候才一行一行讀、一行一行做。負責的程式叫<b>直譯器</b>。改了馬上能跑，但比較慢。Python 是這一種。</p>
+<p><b>Java 走中間</b>：先編譯成一種「假想 CPU」的指令，叫位元組碼，再由每台電腦上的 Java 虛擬機（JVM）接手執行。好處是同一份檔案，到哪一種電腦都能跑。</p></div>
+<div class="lab"><h3>先猜：同一行 c = a + b，哪一種語言讓 CPU 做的事最少？</h3><div class="row" id="lgk"></div><div class="pipe" id="lgo" aria-live="polite"></div></div></div>
+<div class="scroll"><table><tr><th></th><th>組合語言</th><th>C / C++</th><th>Java</th><th>Python</th></tr><tr><td>怎麼翻譯</td><td>組譯，幾乎一對一</td><td>編譯</td><td>編譯成位元組碼，再交給虛擬機</td><td>直譯</td></tr><tr><td>速度</td><td>最快</td><td>很快</td><td>快</td><td>較慢</td></tr><tr><td>寫起來</td><td>最囉嗦，換 CPU 要重寫</td><td>要自己管記憶體和型別</td><td>規矩多，但比較不會出錯</td><td>最簡單</td></tr><tr><td>常見用途</td><td>開機程式、最要求速度的小段落</td><td>ESP32、作業系統、遊戲引擎</td><td>大型系統、Android App</td><td>AI、資料分析、小工具</td></tr></table></div>
+<p>沒有哪一種最好。越靠近 CPU 越快，但越難寫；離得越遠越好寫，但中間多了翻譯的成本。</p>
+<div class="two"><div><h3>你按下「上傳」時發生的事</h3><p>Arduino 的程式其實是 C++。按下上傳後，電腦會做四件事：</p><ol><li><b>編譯</b>：編譯器把你的程式翻成 ESP32-S3 看得懂的機器碼。打錯字的話，這一步就會出現紅字，叫編譯錯誤。</li><li><b>連結</b>：把你的程式和 FreeRTOS、Wi-Fi 這些現成的函式庫合成一個檔案。</li><li><b>燒錄</b>：透過 USB 把檔案寫進 ESP32 的快閃記憶體。</li><li><b>執行</b>：ESP32 重開機，CPU 從第一個指令開始做。</li></ol><p>所以等的那幾十秒，電腦是在幫你翻譯。同一份程式要給別種板子用，就要重新編譯，因為機器碼不通用。</p><p>ESP32 也能跑 Python，叫 MicroPython：先把直譯器燒進去，之後傳文字檔給它就能跑，不用每次編譯。比較方便，但比較慢，也比較吃記憶體。</p></div>
+<div><h3>動手看看：真的組合語言</h3><p>打開 <a href="https://godbolt.org">godbolt.org</a>（Compiler Explorer）。語言選 C，貼上這段，編譯器選「Xtensa ESP32-S3 gcc」，右邊就是 ESP32 真正的組合語言。</p><div class="code"><pre>int add(int a, int b) {
+  return a + b;
+}</pre></div><p>再把編譯器換成 x86-64 gcc。同一段 C，翻出來的指令完全不同。</p><h3>動手看看：Python 的位元組碼</h3><p>在電腦的 Python 裡輸入這兩行：</p><div class="code"><pre>import dis
+dis.dis("c = a + b")</pre></div><p>會看到 LOAD_NAME、BINARY_OP、STORE_NAME。不同版本的名稱會有一點差別。</p></div></div>
+<div class="quiz" data-q="cpu"></div></div></section>
+
+<section class="band alt" id="be" data-t="變身 ESP32"><style>
+#be [hidden]{display:none}
+.simw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"mis world" "ctl world";gap:14px 28px;align-items:start;margin-top:8px}.simw>.mis{grid-area:mis}.simw>.world{grid-area:world}.simw>#ctl{grid-area:ctl}
+@media(max-width:760px){.simw{grid-template-columns:minmax(0,1fr);grid-template-areas:"mis" "world" "ctl"}}
+.simw svg{width:100%}.pin{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--bg)}.pin input{grid-column:1/-1;height:36px}.pin small{font-size:16px;font-weight:400}
+.sg .flow{stroke:none}.sg.on .flow{stroke:#ff3b30;stroke-dasharray:4 14;stroke-linecap:round;animation:f .7s linear infinite}.sg.in.on .flow{stroke:#0b6bff}.dimd{opacity:.16}
+.mis{background:var(--y);border-radius:12px;padding:16px 18px;margin:0}.mis p{margin:4px 0}#mlist button{min-width:52px}#mlist button[data-ok="1"]::after{content:" ✓"}#say{font-weight:700;min-height:1.75em}
+.tile{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--bg)}.tile b{display:block;font-size:22px}.tile.hot{background:var(--y)}
+</style><div class="in"><h2>這次換你當 ESP32</h2><p>CPU 一次只做一件小事。現在換你來當它。你沒有眼睛，也沒有手，只有幾支腳位。<b>輸出腳</b>是你的手，可以開燈、開馬達。<b>輸入腳</b>是你的眼睛和耳朵，會告訴你外面發生什麼事。</p><p>一共七關，由簡單到難。每一關只會出現用得到的腳位。</p>
+<div id="mlist" class="row"></div>
+<div class="simw"><div class="mis"><p id="mno"></p><p class="big" id="mt"></p><p id="mh"></p><p id="say" aria-live="polite"></p><div class="row"><button id="mgo"></button><button id="mnext" hidden>下一關</button></div></div>
+<div class="world"><svg viewBox="0 0 360 80" role="img" aria-label="車子在路上，右邊是牆"><rect id="park" x="28" y="60" width="112" height="14" fill="#0b6bff" opacity="0"/><path d="M0 68H360" stroke="var(--ink)" stroke-width="3"/><rect x="340" y="12" width="16" height="55" fill="var(--red)"/><g id="carg"><path id="beam" d="M68 42L150 22V66L68 50Z" fill="#ffb800" opacity="0"/><path d="M2 54V38H16L26 22H48L58 38H70V54Z" fill="#0b6bff" stroke="var(--ink)" stroke-width="2.500"/><circle cx="18" cy="56" r="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/><circle cx="54" cy="56" r="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/></g></svg>
+<svg viewBox="0 0 360 262" role="img" aria-label="ESP32 的六支腳位，分別接到按鈕、感測器、LED、蜂鳴器和馬達驅動板">
+<g id="q5"><g class="sg in" id="g5"><path class="w" d="M35 100V204"/><path class="flow" d="M35 100V204"/></g><rect class="part" x="8" y="60" width="54" height="40" rx="6"/><text x="35" y="85" text-anchor="middle" font-size="14">按鈕</text></g>
+<g id="q6"><g class="sg in" id="g6"><path class="w" d="M93 100V204"/><path class="flow" d="M93 100V204"/></g><rect class="part" x="66" y="60" width="54" height="40" rx="6"/><text x="93" y="85" text-anchor="middle" font-size="14">感測器</text></g>
+<g id="q4"><g class="sg" id="g4"><path class="w" d="M151 204V184M151 160V130M151 100V77"/><path class="flow" d="M151 204V184M151 160V130M151 100V77"/></g><rect class="part" x="128" y="160" width="46" height="24" rx="4"/><rect class="part" x="122" y="100" width="58" height="30" rx="4"/><circle class="part" cx="151" cy="54" r="23"/><circle id="ledo" cx="151" cy="54" r="21" fill="#ff3b30" opacity="0"/><g text-anchor="middle" font-size="14"><text x="151" y="59">LED</text><text x="151" y="177">1kΩ</text><text x="151" y="120">S8050</text></g></g>
+<g id="q7"><g class="sg" id="g7"><path class="w" d="M214 204V184M214 160V130M214 100V77"/><path class="flow" d="M214 204V184M214 160V130M214 100V77"/></g><rect class="part" x="191" y="160" width="46" height="24" rx="4"/><rect class="part" x="185" y="100" width="58" height="30" rx="4"/><circle class="part" cx="214" cy="54" r="23"/><circle id="buzo" cx="214" cy="54" r="21" fill="#ffb800" opacity="0"/><g text-anchor="middle" font-size="14"><text x="214" y="59">蜂鳴</text><text x="214" y="177">1kΩ</text><text x="214" y="120">S8050</text></g></g>
+<g id="q15"><g class="sg" id="g15"><path class="w" d="M275 204V145"/><path class="flow" d="M275 204V145"/></g></g><g id="q16"><g class="sg" id="g16"><path class="w" d="M325 204V145"/><path class="flow" d="M325 204V145"/></g></g>
+<g id="qm"><path class="w" d="M300 110V82"/><rect class="part" x="250" y="110" width="100" height="35" rx="6"/><circle class="part" cx="300" cy="54" r="27"/><path id="spin" d="M300 32V76M278 54H322" stroke="var(--ink)" stroke-width="4"/><g text-anchor="middle" font-size="14"><text x="300" y="133">驅動板</text><text x="300" y="20">馬達</text></g></g>
+<rect class="part" x="6" y="204" width="348" height="54" rx="8"/><g id="pv" text-anchor="middle" font-size="16"></g></svg><p style="font-size:16px;margin:4px 0 0">淡掉的零件這一關用不到。電源、GND 和 LED 的電阻沒有畫出來。</p></div>
+<div id="ctl"><div id="insw"><p style="margin:0;font-weight:700">你的眼睛和耳朵（輸入腳，只能看）</p><div id="ins" aria-live="polite"></div></div><p style="margin:10px 0 0;font-weight:700">你的手（輸出腳）</p><div id="pins"></div><button id="press">按住：扮演外面的人按按鈕</button></div></div>
+<details id="recd"><summary>看看你的動作變成的程式</summary><p>你每動一次 GPIO，就多一行程式。中間停多久，就是 <code>delay</code>。這種程式只會照時間走，不會看感測器。</p><div class="row"><button id="replay">讓 ESP32 照做一次</button><button id="clr">清除</button></div><div class="code"><pre id="rec" style="max-height:300px;overflow:auto"></pre></div><p>複製到真的板子之前，先把車輪架空。</p></details>
+<details id="ansd"><summary>這一關，真正的 ESP32 會怎麼寫？</summary><pre id="mcode"></pre></details></div></section>
+<section class="band" id="osi" data-t="12 作業系統"><div class="in"><style>.stackf div{border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;text-align:center}.stackf b{display:block}.stackf .hl{background:var(--y)}.srow{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:10px 0}.srow>div{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:1px;height:30px}.srow i{background:var(--soft);border-radius:2px}.srow .r0{background:var(--blue)}.srow .r1{background:var(--red)}.srow .r2{background:var(--ink)}.srow small{display:block;font-size:13px;font-weight:400}.srow span{font-weight:700;line-height:1.3}.srow b{font-size:16px;text-align:right}</style><h2>12　作業系統：幫所有程式排隊的管理員</h2>
+<div class="two"><div><p>剛才你當 ESP32，最後一關手忙腳亂。電腦更慘：幾十支程式同時想用 CPU、記憶體、螢幕和喇叭，總要有人管。</p><p><b>作業系統</b>（Operating System，簡稱 OS）就是那個管理員。它是開機後第一個啟動的程式，負責管理硬體，再把硬體分給其他程式用。</p><p>像學校的行政處：學生只管上課，不用自己去搶教室、排操場。</p></div>
+<div class="stackf"><div><b>你</b>點一下、打字</div><div><b>應用程式</b>瀏覽器、遊戲、你寫的程式</div><div class="hl"><b>作業系統</b>排程、記憶體、檔案、驅動</div><div><b>硬體</b>CPU、記憶體、螢幕、馬達</div></div></div>
+<h3>它的四件工作</h3><div class="scroll"><table><tr><th>工作</th><th>做什麼</th><th>像學校的</th></tr><tr><td>排程</td><td>決定 CPU 現在輪到哪支程式</td><td>排課表</td></tr><tr><td>記憶體管理</td><td>分配記憶體，不讓程式互相踩到</td><td>分配教室</td></tr><tr><td>檔案系統</td><td>把資料存成檔案，之後找得回來</td><td>圖書館</td></tr><tr><td>驅動程式</td><td>替程式跟硬體溝通，程式不用懂每一種螢幕</td><td>總務處</td></tr></table></div>
+<p>大的作業系統還會做<b>保護</b>：一支程式當掉，不會拖垮其他程式。</p>
+<div class="two"><div><h3>排程最重要：CPU 只有一個</h3><p>下面有三個任務，每一小格是 CPU 的一小段時間，一格只能給一個任務。排程器的規則很簡單：<b>在想做事的任務裡，挑優先權最高的。</b></p><p>「看路」每 2 格要做一次，「閃燈」每 5 格一次。「算數學」很貪心，只要有 CPU 就想一直算。</p></div>
+<div class="lab"><h3>先猜：優先權最高的任務不肯休息，會怎樣？</h3><div id="sch"></div><p id="schi" style="font-size:16px"></p><div class="row"><button id="hpb"></button><button id="hrb"></button></div><p id="schm" aria-live="polite" style="font-weight:700"></p></div></div>
+<h3>作業系統有大有小</h3><div class="scroll"><table><tr><th></th><th>沒有作業系統</th><th>即時作業系統</th><th>電腦和手機的</th></tr><tr><td>例子</td><td>Arduino UNO 的程式</td><td>FreeRTOS</td><td>Windows、macOS、Linux、iOS、Android</td></tr><tr><td>大小</td><td>只有你的程式</td><td>很小，小晶片放得下</td><td>很大</td></tr><tr><td>開機</td><td>馬上</td><td>不到一秒</td><td>幾秒到幾十秒</td></tr><tr><td>會做的事</td><td>全部自己來</td><td>排程、任務之間傳話</td><td>四件工作全包，還能安裝程式</td></tr><tr><td>一支程式當掉</td><td>整台停住</td><td>通常整台重開</td><td>只有那支程式關掉</td></tr><tr><td>用在哪</td><td>簡單的小作品</td><td>馬達、感測器、無人機</td><td>電腦、手機、樹莓派</td></tr></table></div>
+<p>沒有哪一種最好。只閃一顆燈，不需要作業系統；要上網看影片，FreeRTOS 做不到。你的 ESP32 用的是中間那一種，下一章就來認識它。</p>
+<div class="quiz" data-q="osi"></div></div></section><section class="band alt" id="multi" data-t="13 FreeRTOS"><div class="in"><h2>13　FreeRTOS：一邊閃燈，一邊看路</h2><div class="two"><div><h3>FreeRTOS 是什麼</h3><p><b>Free</b> 是免費，而且原始碼公開。<b>RTOS</b> 是即時作業系統（Real-Time Operating System）。它是專門給小晶片用的作業系統核心，很多家電、車用零件和無人機都用它。</p><p><b>即時</b>不是「很快」，而是「保證來得及」：優先權高的任務一準備好，排程器馬上把 CPU 交給它。煞車、保持平衡這種事，晚一點點就出事，所以需要它。</p><p>第 12 章的四件工作裡，它只做<b>排程</b>，再加上讓任務互相傳話、輪流用同一個東西的工具。它沒有畫面和檔案系統，也不能安裝程式，所以非常小，開機不到一秒。</p></div>
+<div><h3>四個一定會遇到的詞</h3><table><tr><td><b>任務</b><br>task</td><td>一件獨立的工作，有自己的迴圈</td></tr><tr><td><b>優先權</b><br>priority</td><td>數字越大越先做</td></tr><tr><td><b>節拍</b><br>tick</td><td>排程器每隔一小段時間醒來一次，看看該換誰。ESP32 上通常是 1 毫秒</td></tr><tr><td><b>堆疊</b><br>stack</td><td>每個任務自己的筆記本。開太小，任務會當機</td></tr></table></div></div>
+<div class="two"><div><h3>你早就在用它了</h3><p>Arduino 版的 ESP32 一開機，FreeRTOS 就先啟動。你寫的 <code>setup()</code> 和 <code>loop()</code>，其實是它的其中一個任務，Wi-Fi 和計時器也各有任務。</p><p>ESP32-S3 有兩個 CPU 核心，FreeRTOS 會把任務分到兩個核心上。</p><p>燒右邊這段程式，看看一支「什麼都沒做」的程式裡，其實有幾個任務在跑，你的 loop 又叫什麼名字。</p></div>
+<div class="code"><pre>void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.printf("現在有 %d 個任務\n", (int)uxTaskGetNumberOfTasks());
+  Serial.printf("我這個任務叫 %s\n", pcTaskGetName(NULL));
+  Serial.printf("我在第 %d 個核心\n", (int)xPortGetCoreID());
+  delay(2000);
+}</pre></div></div>
+<h3>用它解決車子的問題</h3><div class="two"><div><p>車子要閃方向燈，也要偵測牆壁。如果閃燈用 <code>delay(500)</code>，這半秒它什麼都看不到。</p><p>解法是請排程器幫忙。每件事開一個<b>任務</b>，閃燈在等的時候，FreeRTOS 就把 CPU 換給別人。</p><div class="lab"><h3>車速多快會撞牆？</h3><label for="sp">車速 <b id="spv"></b></label><input type="range" id="sp" min="10" max="80" step="5" value="40"><div id="blind" aria-live="polite"></div><p>假設離牆 10cm 時該停，而且剛好碰上最慢的那次檢查。真的車還要加上煞車距離。</p></div></div><div class="code"><pre>const int LED = 4;
+
+void blinkTask(void *p) {
+  while (true) {
+    digitalWrite(LED, !digitalRead(LED));
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+}
+
+void sensorTask(void *p) {
+  while (true) {
+    Serial.println("檢查障礙物");
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  xTaskCreate(blinkTask, "blink", 2048, NULL, 1, NULL);
+  xTaskCreate(sensorTask, "sensor", 4096, NULL, 2, NULL);
+}
+
+void loop() {
+  vTaskDelay(pdMS_TO_TICKS(1000));
+}</pre><p>xTaskCreate 的六個空格依序是：要跑的函式、名字、堆疊大小、要交給它的資料、優先權、代號。每個任務的迴圈裡都要有 vTaskDelay，不然它會霸占 CPU。</p></div></div><div class="quiz" data-q="multi"></div></div></section>
+
+<section class="band" id="comm" data-t="14 通訊"><div class="in"><style>.dev.hit rect{fill:#ffd21f}.dev.hit text{fill:#17150c}</style><h2>14　晶片之間怎麼講話</h2>
+<p>一條線一次只能是 0 或 1。要傳一個字、一個溫度，就要把很多個 0 和 1 排隊，一個一個送。兩邊還要先約好規則，例如誰先說、說多快。這種規則叫<b>通訊協定</b>。不管哪一種，兩邊的 GND 都要接在一起。</p>
+<div class="two"><div><h3>UART：兩個人約好速度對話</h3><p>兩條線：<b>TX</b> 是我說，<b>RX</b> 是我聽。所以要交叉接，我的 TX 接你的 RX。</p><p>沒有人打拍子，兩邊要事先約好速度，叫<b>鮑率</b>。115200 就是每秒送 115200 個位元。</p><p>線平常是高的。要送一個字時：</p><ol><li><b>起始位元</b>：先拉低，告訴對方「我要說了」。</li><li><b>8 個資料位元</b>：從最右邊那一位開始送。</li><li><b>停止位元</b>：拉回高，這個字說完了。</li></ol><p>你一直在用的 <code>Serial.println</code> 就是 UART。它一次只能兩個人對話。</p></div>
+<div class="lab"><h3>先猜：送一個「A」，線上會出現幾個 0？</h3><svg viewBox="0 0 360 112" role="img" aria-label="UART 送出一個字元的波形：閒置、起始位元、八個資料位元、停止位元"><path id="uw" class="w" style="stroke-width:4"/><g id="ul"></g></svg><div class="row" id="ucs"></div><div class="row"><label for="uch">或自己打一個字</label><input type="text" id="uch" maxlength="1" autocomplete="off" autocapitalize="off" style="width:70px"></div><p id="umsg" aria-live="polite"></p><p id="urx" aria-live="polite" style="font-weight:700"></p><button id="ubd"></button></div></div>
+<div class="two"><div><h3>I2C：一個主人點名很多裝置</h3><p>也是兩條線：<b>SDA</b> 傳資料，<b>SCL</b> 打拍子。主人（ESP32）每打一拍，線上就送一個位元，所以不用事先約速度。</p><p>同兩條線上可以掛很多裝置。每個裝置有自己的<b>地址</b>，主人先喊地址，被叫到的回一聲 <b>ACK</b>，其他人安靜。</p><p>兩條線平常被上拉電阻拉高，誰要說 0 就把線拉低。模組上通常已經有上拉電阻。小螢幕和很多感測器都用 I2C。</p></div>
+<div class="lab" id="i2c"><h3>先猜：喊一個不存在的地址，會怎樣？</h3><svg viewBox="0 0 360 210" role="img" aria-label="ESP32 用 SDA 和 SCL 兩條線連接螢幕、陀螺儀和氣壓計"><path class="w" d="M55 30H345M55 180H345M55 70V30M55 140V180M150 70V30M150 140V180M230 70V30M230 140V180M310 70V30M310 140V180"/>
+<rect class="part" x="10" y="70" width="90" height="70" rx="6"/><text x="55" y="101" text-anchor="middle" font-size="16">ESP32</text><text x="55" y="123" text-anchor="middle" font-size="15">主人</text>
+<g class="dev" data-a="0x3C"><rect class="part" x="117" y="70" width="66" height="70" rx="6"/><text x="150" y="101" text-anchor="middle" font-size="15">螢幕</text><text x="150" y="123" text-anchor="middle" font-size="14">0x3C</text></g>
+<g class="dev" data-a="0x68"><rect class="part" x="197" y="70" width="66" height="70" rx="6"/><text x="230" y="101" text-anchor="middle" font-size="15">陀螺儀</text><text x="230" y="123" text-anchor="middle" font-size="14">0x68</text></g>
+<g class="dev" data-a="0x76"><rect class="part" x="277" y="70" width="66" height="70" rx="6"/><text x="310" y="101" text-anchor="middle" font-size="15">氣壓計</text><text x="310" y="123" text-anchor="middle" font-size="14">0x76</text></g>
+<text x="200" y="20" text-anchor="middle" font-size="15">SDA 資料</text><text x="200" y="203" text-anchor="middle" font-size="15">SCL 時脈</text></svg><div class="row" id="icall"></div><p id="imsg2" aria-live="polite" style="font-weight:700">主人喊誰，誰才回答。</p></div></div>
+<div class="two"><div><h3>動手做一：自己說、自己聽</h3><p>拿一條跳線，把 GPIO 17 和 GPIO 18 接起來。ESP32 從 17 說出「A」，再從 18 聽回來。</p><div class="code"><pre>void setup() {
+  Serial.begin(115200);
+  Serial1.begin(9600, SERIAL_8N1, 18, 17);  // RX = 18, TX = 17
+}
+
+void loop() {
+  Serial1.print("A");
+  delay(10);
+  while (Serial1.available()) {
+    Serial.printf("收到：%c\n", Serial1.read());
+  }
+  delay(1000);
+}</pre></div><p>拔掉跳線，還收得到嗎？有邏輯分析儀或示波器的話，接在 GPIO 17，可以看到和上面一樣的波形。9600 鮑率時，每個位元約 0.104 毫秒。</p></div>
+<div><h3>動手做二：I2C 點名機</h3><p>找一個用 3.3V 的 I2C 模組（例如小 OLED 螢幕）。VCC 接 3V3，GND 接 GND，SDA 接 GPIO 8，SCL 接 GPIO 9。</p><div class="code"><pre>#include &lt;Wire.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(8, 9);  // SDA = 8, SCL = 9
+}
+
+void loop() {
+  Serial.println("開始點名");
+  for (int addr = 1; addr < 127; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) {
+      Serial.printf("有人回答：0x%02X\n", addr);
+    }
+  }
+  delay(3000);
+}</pre></div><p>沒有人回答時，先檢查 SDA 和 SCL 有沒有接反。</p></div></div>
+<h3>還有哪些，怎麼選</h3><p><b>SPI</b> 用四條線，由主人打拍子，速度最快，SD 卡和彩色螢幕常用它。有些零件只用一條線，例如 DHT11 溫濕度感測器和 WS2812 彩色燈條，各有自己的規則。</p>
+<div class="scroll"><table><tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr><tr><td>線</td><td>TX、RX</td><td>SDA、SCL</td><td>SCK、MOSI、MISO、CS</td></tr><tr><td>誰打拍子</td><td>沒有，先約好鮑率</td><td>主人</td><td>主人</td></tr><tr><td>能接幾個</td><td>一對一</td><td>很多，用地址分</td><td>很多，每個多一條 CS</td></tr><tr><td>速度</td><td>慢到中</td><td>中</td><td>快</td></tr><tr><td>常見用途</td><td>電腦、GPS、藍牙模組</td><td>感測器、小螢幕</td><td>SD 卡、彩色螢幕</td></tr></table></div>
+<p>PWM 不算通訊協定。它只用「開多久」表示一個大小，不能傳文字。</p>
+<div class="quiz" data-q="comm"></div></div></section><section class="band alt" id="os" data-t="15 迷你系統"><div class="in"><h2>15　做一個自己的指令系統</h2><div class="two"><div><p>第 12 章說過，作業系統負責排程、記憶體、檔案和驅動。真正的電腦還有一層讓人打指令的程式，這一章就來做它。</p><p>MiniOS 是<b>服務台</b>。你打指令，它再請底下的 FreeRTOS 和檔案系統去做。所以嚴格來說，它是跑在作業系統上的程式。</p><ol><li>你打的指令</li><li>MiniOS 指令列</li><li>FreeRTOS、檔案系統、驅動程式</li><li>ESP32 硬體</li></ol><p>真正的 Linux 也這樣分層，只是還能安裝新程式，一個程式當掉也比較不會拖垮全部。</p></div>
+<div class="lab"><h3>先在這裡試開機</h3><pre id="term" style="height:300px;overflow:auto;white-space:pre-wrap" tabindex="0" aria-live="polite"></pre><form id="tf" class="row"><label for="cmd">指令</label><input type="text" id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button>送出</button></form><p>試試：<code>write hi.txt hello</code>、<code>ls</code>、<code>cat hi.txt</code>、<code>led blink</code></p></div></div>
+<h3>燒到真的 ESP32</h3><ol><li>LED 接法和第 4 章一樣。</li><li>Arduino IDE 開發板選 ESP32S3 Dev Module，Flash Size 選 16MB，PSRAM 選 OPI PSRAM。</li><li>Partition Scheme 選名稱裡有 spiffs 的。</li><li>線插在標 USB 的孔，USB CDC On Boot 選 Enabled；插在 UART 或 COM 孔，選 Disabled。</li><li>序列埠監控視窗選 115200 和 Newline，按一下 RST。</li></ol><p>這份程式在電腦模擬環境跑過每個指令，還沒有在實體板子上測試。</p><details><summary>打開 MiniOS 完整程式</summary><div class="code"><pre>// MiniOS：給 ESP32-S3 的入門迷你系統
+// 序列埠監控視窗：115200，行尾選「Newline」
+#include &lt;LittleFS.h&gt;
+
+const int LED = 4;               // LED 串 330 歐姆電阻，接 GPIO 4 和 GND
+volatile bool blinking = false;  // 背景閃燈的開關
+String line = &quot;&quot;;                // 目前打到一半的指令
+
+// ---------- 背景程式：和指令列同時執行 ----------
+void blinkTask(void *p) {
+  bool on = false;
+  while (true) {
+    if (blinking) {
+      on = !on;
+      digitalWrite(LED, on);
+    }
+    vTaskDelay(pdMS_TO_TICKS(300));
+  }
+}
+
+// ---------- 各個指令 ----------
+void cmdHelp() {
+  Serial.println(&quot;help               列出指令&quot;);
+  Serial.println(&quot;ls                 列出檔案&quot;);
+  Serial.println(&quot;cat 檔名           看檔案內容&quot;);
+  Serial.println(&quot;write 檔名 內容    寫入檔案（會蓋掉舊的）&quot;);
+  Serial.println(&quot;rm 檔名            刪除檔案&quot;);
+  Serial.println(&quot;led on|off|blink   控制 LED&quot;);
+  Serial.println(&quot;free               剩餘記憶體&quot;);
+  Serial.println(&quot;uptime             開機多久&quot;);
+  Serial.println(&quot;reboot             重新開機&quot;);
+}
+
+void cmdLs() {
+  File root = LittleFS.open(&quot;/&quot;);
+  File f = root.openNextFile();
+  while (f) {
+    Serial.printf(&quot;%6u  %s\n&quot;, (unsigned)f.size(), f.name());
+    f = root.openNextFile();
+  }
+}
+
+void cmdCat(String name) {
+  if (name == &quot;&quot; || !LittleFS.exists(&quot;/&quot; + name)) {
+    Serial.println(&quot;找不到檔案&quot;);
+    return;
+  }
+  File f = LittleFS.open(&quot;/&quot; + name, &quot;r&quot;);
+  while (f.available()) Serial.write(f.read());
+  f.close();
+  Serial.println();
+}
+
+void cmdWrite(String args) {
+  int space = args.indexOf(&#x27; &#x27;);
+  if (space &lt; 1) {
+    Serial.println(&quot;用法：write 檔名 內容&quot;);
+    return;
+  }
+  File f = LittleFS.open(&quot;/&quot; + args.substring(0, space), &quot;w&quot;);
+  if (!f) {
+    Serial.println(&quot;無法寫入&quot;);
+    return;
+  }
+  f.print(args.substring(space + 1));
+  f.close();
+  Serial.println(&quot;已儲存&quot;);
+}
+
+void cmdRm(String name) {
+  if (name != &quot;&quot; &amp;&amp; LittleFS.exists(&quot;/&quot; + name) &amp;&amp; LittleFS.remove(&quot;/&quot; + name)) {
+    Serial.println(&quot;已刪除&quot;);
+  } else {
+    Serial.println(&quot;找不到檔案&quot;);
+  }
+}
+
+void cmdLed(String mode) {
+  if (mode == &quot;blink&quot;) {
+    blinking = true;
+  } else if (mode == &quot;on&quot; || mode == &quot;off&quot;) {
+    blinking = false;
+    digitalWrite(LED, mode == &quot;on&quot;);
+  } else {
+    Serial.println(&quot;用法：led on|off|blink&quot;);
+  }
+}
+
+// ---------- Shell：拆開指令，決定要做什麼 ----------
+void runCommand(String input) {
+  input.trim();
+  if (input == &quot;&quot;) return;
+
+  int space = input.indexOf(&#x27; &#x27;);
+  String cmd = space &lt; 0 ? input : input.substring(0, space);
+  String args = space &lt; 0 ? String(&quot;&quot;) : input.substring(space + 1);
+  args.trim();
+
+  if (cmd == &quot;help&quot;) cmdHelp();
+  else if (cmd == &quot;ls&quot;) cmdLs();
+  else if (cmd == &quot;cat&quot;) cmdCat(args);
+  else if (cmd == &quot;write&quot;) cmdWrite(args);
+  else if (cmd == &quot;rm&quot;) cmdRm(args);
+  else if (cmd == &quot;led&quot;) cmdLed(args);
+  else if (cmd == &quot;free&quot;) Serial.printf(&quot;RAM %u bytes, PSRAM %u bytes\n&quot;,
+                                        (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram());
+  else if (cmd == &quot;uptime&quot;) Serial.printf(&quot;%lu 秒\n&quot;, (unsigned long)(millis() / 1000));
+  else if (cmd == &quot;reboot&quot;) ESP.restart();
+  else Serial.println(&quot;沒有這個指令，打 help 看看&quot;);
+}
+
+void prompt() { Serial.print(&quot;user@esp32:~$ &quot;); }
+
+// ---------- 開機 ----------
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  pinMode(LED, OUTPUT);
+
+  // 第一次開機會把檔案區格式化，需要等一下
+  if (!LittleFS.begin(true)) Serial.println(&quot;檔案系統啟動失敗，請檢查 Partition Scheme&quot;);
+
+  xTaskCreate(blinkTask, &quot;blink&quot;, 2048, NULL, 1, NULL);
+
+  Serial.println(&quot;\nMiniOS 0.1  打 help 看指令&quot;);
+  prompt();
+}
+
+void loop() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == &#x27;\r&#x27;) continue;
+    if (c == &#x27;\n&#x27;) {
+      Serial.println();
+      runCommand(line);
+      line = &quot;&quot;;
+      prompt();
+    } else {
+      line += c;
+      Serial.print(c);
+    }
+  }
+  delay(10);
+}
+</pre></div></details>
+<h3>三個改造任務</h3><ol><li>把 <code>user@esp32</code> 換成你取的名字。</li><li>加一個 <code>echo</code> 指令，打什麼就印什麼。</li><li>加 <code>forward</code> 和 <code>stop</code>，用打字開車。</li></ol><details><summary>echo 的提示</summary><p>找到 <code>else if (cmd == "ls")</code>，在下面加一行：<code>else if (cmd == "echo") Serial.println(args);</code></p></details></div></section>
+
+<section class="band" id="car" data-t="16 車子"><div class="in"><h2>16　你的車子就是一台電腦</h2><div class="scroll"><table><tr><th>電腦裡</th><th>車子上</th></tr><tr><td>輸入</td><td>距離感測器、按鈕</td></tr><tr><td>CPU 和程式</td><td>判斷要不要停</td></tr><tr><td>記憶體和儲存</td><td>現在的速度、存下來的設定</td></tr><tr><td>作業系統</td><td>同時看路、開車、閃燈</td></tr><tr><td>輸出</td><td>馬達、燈</td></tr><tr><td>網路</td><td>用 Wi-Fi 遙控</td></tr></table></div>
+<div class="two"><div><h3>一關一關做</h3><ol><li>馬達接 TB6612 或 DRV8833 驅動板，讓它前進和後退。</li><li>馬達用自己的電源，GND 和 ESP32 接在一起。</li><li>用 PWM 調速度。</li><li>加距離感測器，快撞到就停。</li><li>覺得 <code>delay</code> 礙事時，改成第 13 章的任務。</li><li>接上 MiniOS，用打字開車。</li></ol></div><div><h3>下一站：無人機</h3><p>先在車子上加陀螺儀，學會讀角度。再玩現成的小型套件，最後才自己設計。</p><p>S8050 推不動無人機的馬達。小型有刷馬達用 MOSFET，無刷馬達用電調（ESC）。</p><p class="warn">在桌上測馬達，一定先拆掉螺旋槳。試飛要有大人在場，戴護目鏡，並先查民航局的空域圖。</p></div></div></div></section>
+
+<section class="band alt" id="proj" data-t="實作專題"><div class="in"><h2>實作專題：做出真的能用的東西</h2><p>越後面越難。每個專題都有<b>驗收</b>，要量得出來才算完成。做完再升級，升級沒有標準答案。</p>
+<div class="lab" id="p1"><h3>專題一：反應力測試機　難度 1</h3><div class="two"><div><p>燈亮就按。它會算出你花了幾毫秒，還抓得到偷按的人。</p><h3>接線</h3><ul><li>GPIO 4：330Ω、LED 長腳，短腳到 GND</li><li>GPIO 5：按鈕，另一端到 GND</li></ul><h3>驗收</h3><p>每個人測 10 次，算平均。比較慣用手和另一隻手，差幾毫秒？</p><h3>升級</h3><p>兩個人、兩顆按鈕，誰先按誰贏。如果同時按下，程式會偏心嗎？</p></div><div class="code"><pre>const int LED = 4, BTN = 5;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  pinMode(BTN, INPUT_PULLUP);
+}
+
+void loop() {
+  digitalWrite(LED, LOW);
+  Serial.println("準備……");
+  delay(random(1500, 4000));
+
+  if (digitalRead(BTN) == LOW) {
+    Serial.println("偷按！");
+    while (digitalRead(BTN) == LOW) delay(5);
+    return;
+  }
+
+  digitalWrite(LED, HIGH);
+  unsigned long start = micros();
+  while (digitalRead(BTN) == HIGH) {}
+  Serial.printf("%.1f 毫秒\n", (micros() - start) / 1000.0);
+  delay(1000);
+}</pre></div></div></div>
+<div class="lab" id="p2"><h3>專題二：房門警報器　難度 2</h3><div class="two"><div><p>按一下啟動，門被打開就響，再按一下解除。學會用<b>狀態</b>思考：關閉、警戒、警報。</p><h3>接線</h3><ul><li>GPIO 5：按鈕到 GND</li><li>GPIO 6：磁簧開關到 GND。磁鐵靠近時接通</li><li>GPIO 7：1kΩ 到 S8050 的 B</li><li>S8050：E 到 GND，C 到 5V 有源蜂鳴器的負端</li><li>蜂鳴器正端到 5V</li><li>蜂鳴器兩腳並聯一顆 1N4148，有環那端朝 5V</li></ul><p class="warn">5V 只接蜂鳴器正端，不能碰到任何 GPIO。</p><h3>驗收</h3><p>開關門 20 次，記錄漏報幾次、誤報幾次。磁鐵離多遠就偵測不到？</p><h3>升級</h3><p>開門後給主人 10 秒解除時間，再加一個狀態「倒數」。先畫狀態圖，再改程式。</p></div><div class="code"><pre>const int BTN = 5, REED = 6, BUZ = 7;
+enum State { S_OFF, S_ARMED, S_ALARM };
+State state = S_OFF;
+bool lastBtn = HIGH;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(REED, INPUT_PULLUP);
+  pinMode(BUZ, OUTPUT);
+}
+
+void loop() {
+  bool now = digitalRead(BTN);
+  if (lastBtn == HIGH && now == LOW) {  // 剛按下的那一瞬間
+    state = (state == S_OFF) ? S_ARMED : S_OFF;
+    Serial.println(state == S_ARMED ? "警戒" : "關閉");
+  }
+  lastBtn = now;
+
+  bool doorOpen = digitalRead(REED) == HIGH;
+  if (state == S_ARMED && doorOpen) {
+    state = S_ALARM;
+    Serial.println("有人開門！");
+  }
+
+  bool beep = state == S_ALARM && (millis() / 200) % 2;
+  digitalWrite(BUZ, beep ? HIGH : LOW);
+  delay(20);  // 也順便避開按鈕彈跳
+}</pre></div></div></div>
+<div class="lab" id="p3"><h3>專題三：會看天色的小夜燈　難度 3</h3><div class="two"><div><p>越暗越亮，而且慢慢變，不會閃。第一次處理<b>連續的數值</b>，不是只有 0 和 1。</p><h3>接線</h3><ul><li>3V3：光敏電阻，另一端到 GPIO 1</li><li>GPIO 1：10kΩ 到 GND</li><li>GPIO 4：330Ω、LED 長腳，短腳到 GND</li></ul><h3>先校正</h3><p>打開序列埠繪圖家，記下用手遮住和開燈時的數值，填進 DARK 和 BRIGHT。</p><h3>驗收</h3><p>遮住感測器，LED 要幾秒才全亮？把 0.05 改成 0.01 和 0.5，畫出三條曲線比一比。</p><h3>升級</h3><p>LED 的光照到感測器，會發生什麼事？怎麼解決？</p></div><div class="code"><pre>const int LDR = 1, LED = 4;
+const int DARK = 500, BRIGHT = 2500;  // 換成你量到的數字
+float level = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int light = analogRead(LDR);  // 0 到 4095
+  int target = map(light, DARK, BRIGHT, 255, 0);
+  target = constrain(target, 0, 255);
+
+  level += (target - level) * 0.05;  // 每次只靠近一點點
+  analogWrite(LED, (int)level);
+
+  Serial.printf("light:%d,level:%.0f\n", light, level);
+  delay(20);
+}</pre></div></div></div>
+<div class="lab" id="p4"><h3>專題四：不會撞牆的車　難度 4</h3><div class="two"><div><p>用你自己設計的車。遠的時候快，近的時候慢，太近就後退轉彎。</p><h3>接線</h3><ul><li>DRV8833 左馬達輸入：GPIO 15、16</li><li>DRV8833 右馬達輸入：GPIO 17、18</li><li>超音波 TRIG：GPIO 8，ECHO：GPIO 9</li><li>馬達電池接驅動板 VM，電壓要同時符合馬達和驅動板規格</li><li>電池、驅動板、ESP32 的 GND 全部接在一起</li></ul><p>有些 DRV8833 板子要把 EEP 或 SLP 接到 3V3 才會動。</p><p class="warn">超音波請用 3.3V 就能工作的版本，例如 HC-SR04P。一般 HC-SR04 的 ECHO 會輸出 5V，不能直接接 ESP32。</p><h3>驗收</h3><p>先架空車輪測方向。再對著牆開 10 次，成功停下幾次？斜著開呢？</p><h3>升級</h3><p>布料或斜的牆，超音波常常讀不準。加什麼感測器可以補這個弱點？</p></div><div class="code"><pre>const int L1 = 15, L2 = 16, R1 = 17, R2 = 18;
+const int TRIG = 8, ECHO = 9;
+
+void motor(int a, int b, int v) {  // v：-255 到 255
+  analogWrite(a, v > 0 ? v : 0);
+  analogWrite(b, v < 0 ? -v : 0);
+}
+
+void drive(int left, int right) {
+  motor(L1, L2, left);
+  motor(R1, R2, right);
+}
+
+float readCm() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long us = pulseIn(ECHO, HIGH, 25000);
+  if (us == 0) return -1;     // 沒讀到
+  return us * 0.0343 / 2;     // 聲音來回，所以除以 2
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  drive(0, 0);
+}
+
+void loop() {
+  float cm = readCm();
+  Serial.println(cm);
+
+  if (cm < 0) {
+    drive(0, 0);              // 看不到就停，最安全
+  } else if (cm > 40) {
+    drive(200, 200);
+  } else if (cm > 15) {
+    drive(120, 120);
+  } else {
+    drive(0, 0);      delay(200);
+    drive(-150, -150); delay(400);
+    drive(150, -150); delay(350);
+  }
+  delay(50);
+}</pre></div></div></div>
+<div class="lab" id="p5"><h3>專題五：定速馬達　難度 5</h3><div class="two"><div><p>用手輕碰輪子，它會自己加力，維持轉速。這叫<b>回授控制</b>，無人機保持平衡也靠它。</p><h3>接線</h3><ul><li>輪子上平均貼 4 顆小磁鐵，同一極朝外，貼牢</li><li>霍爾感測器輸出：GPIO 10</li><li>DRV8833 輸入：GPIO 15、16，其餘和專題四一樣</li></ul><p class="warn">先用電表量霍爾模組的輸出，確認不超過 3.3V，再接 GPIO。轉動時手指、頭髮和袖子遠離輪子。</p><h3>驗收</h3><p>用繪圖家看 rpm 和 target 兩條線。放手後幾秒回到目標？</p><h3>升級</h3><p>把 K 改成 0.05、0.2、1。太小會怎樣？太大又為什麼會忽快忽慢？找出最好的 K，寫下證據。</p></div><div class="code"><pre>const int HALL = 10, M1 = 15, M2 = 16;
+const int MAGNETS = 4;
+const float TARGET = 300;   // 每分鐘幾轉，依你的馬達調整
+const float K = 0.2;
+volatile unsigned long pulses = 0;
+float power = 100;
+
+void IRAM_ATTR onMagnet() {  // 磁鐵一經過就插隊執行
+  pulses = pulses + 1;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(HALL, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(HALL), onMagnet, FALLING);
+  analogWrite(M2, 0);
+}
+
+void loop() {
+  delay(500);
+  noInterrupts();
+  unsigned long n = pulses;
+  pulses = 0;
+  interrupts();
+
+  float rpm = n * 120.0 / MAGNETS;    // 半秒的次數換成一分鐘
+  power += (TARGET - rpm) * K;        // 差越多，改越多
+  power = constrain(power, 0, 255);
+  analogWrite(M1, (int)power);
+
+  Serial.printf("target:%.0f,rpm:%.0f,power:%.0f\n", TARGET, rpm, power);
+}</pre></div></div></div>
+<p>這些程式還沒有在實體板子上測試。第一次通電請大人在旁邊，車輪先架空。</p></div></section>
+<section class="band" id="brain" data-t="動動腦"><div class="in"><h2>動動腦：說得出理由才算過關</h2><div class="quiz" data-q="b1"></div><div class="quiz" data-q="b2"></div><div class="quiz" data-q="b3"></div><div class="quiz" data-q="b4"></div></div></section>
+<section class="band alt" id="adult" data-t="給大人"><div class="in"><h2>給陪做的大人</h2><div class="two"><div><h3>怎麼帶</h3><ul><li>一次一章就好，做完沒興趣就停。</li><li>電路不動時，先問「你想從哪裡開始量？」</li><li>換一個條件讓他猜，例如「拔掉 1kΩ 會怎樣？」。猜得出來，就是真的懂。</li><li>每週請他當老師，教你一件事。</li></ul></div><div><h3>要你先看過的地方</h3><ul><li>電解電容的正負極和耐壓。5V 電路選 16V 以上。</li><li>有限流的電源先設約 200mA。限流不能保證電容接反也沒事。</li><li>護目鏡找鏡片或鏡框印有 Z87+ 或 EN 166 的兒童尺寸。</li><li>鋰電池用專用充電器，鼓起或摔傷就停用。</li></ul></div></div></div></section>
+</main>
+<footer class="band"><div class="in"><p><a href="../">← 回到書架，挑另一本書</a></p><p>學完這本，可以接著讀<a href="../electric/">《動手玩電》</a>：用示波器和邏輯分析儀，把看不見的電畫出來。</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),KEY='tame-electricity-1';let S={done:{},exp:{},concl:'',fs:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const secs=[...document.querySelectorAll('main section')];
+$('nav').innerHTML='<a class="home" href="../">書架</a><button type="button" onclick="bookFs(-1)" aria-label="縮小字級">A−</button><button type="button" onclick="bookFs(1)" aria-label="放大字級">A＋</button>'+secs.map(s=>`<a href="#${s.id}">${s.dataset.t}</a>`).join('');
+const ch=secs.filter(s=>/^\d/.test(s.dataset.t));
+const prog=()=>{$('prog').textContent=`已完成 ${ch.filter(s=>S.done[s.id]).length} / ${ch.length} 章`};
+ch.forEach(s=>{const l=document.createElement('label');l.className='done';l.innerHTML=`<input type="checkbox" id="d-${s.id}"> 我做完了，也講給別人聽過`;s.firstElementChild.append(l);const c=l.firstElementChild;c.checked=!!S.done[s.id];c.onchange=()=>{S.done[s.id]=c.checked;save();prog()}});prog();
+const gq=v=>{$('bjtC').classList.toggle('on',v);$('hi2').setAttribute('aria-pressed',v);$('lo2').setAttribute('aria-pressed',!v);$('volt').textContent=v?'現在用電表量：B 約 0.7V，C 約 0.1V，E 是 0V。':'現在用電表量：B 是 0V，C 約 1 到 3V，E 是 0V。'};$('hi2').onclick=()=>gq(true);$('lo2').onclick=()=>gq(false);gq(true);
+const gn=v=>{$('pnpC').classList.toggle('on',!v);$('ph').setAttribute('aria-pressed',v);$('pl').setAttribute('aria-pressed',!v);$('pmsg').textContent=v?'HIGH：B 和 E 都是 3.3V，沒有高低差，門關上。':'LOW：B 約 2.6V，比 E 低 0.7V，小電流從 B 流出來，門打開。'};$('ph').onclick=()=>gn(true);$('pl').onclick=()=>gn(false);gn(false);
+const ge=v=>{$('emC').classList.toggle('on',v);$('eh').setAttribute('aria-pressed',v);$('el').setAttribute('aria-pressed',!v);$('emsg').textContent=v?'HIGH：B 是 3.3V，E 最高只到 2.6V。扣掉 LED 的 1.9V，電阻只剩 0.7V，電流約 2mA，LED 變暗。':'LOW：B 是 0V，門關上。關得掉，這點沒問題。'};$('eh').onclick=()=>ge(true);$('el').onclick=()=>ge(false);ge(true);
+const gp2=v=>{$('peC').classList.toggle('on',!v);$('peh').setAttribute('aria-pressed',v);$('pel').setAttribute('aria-pressed',!v);$('pemsg').textContent=v?'HIGH：B 和 E 差不多一樣高，門關上。關得掉，這點沒問題。':'LOW：B 是 0V，E 最低只到 0.7V。LED 和電阻只拿到 2.6V，電流約 2mA，LED 變暗。'};$('peh').onclick=()=>gp2(true);$('pel').onclick=()=>gp2(false);gp2(false);
+document.querySelectorAll('.code pre').forEach(p=>{const b=document.createElement('button');b.textContent='複製程式';p.before(b);b.onclick=()=>navigator.clipboard.writeText(p.textContent).then(()=>b.textContent='已複製',()=>b.textContent='請手動選取複製')});
+const ohm=()=>{const r=+$('r').value,i=1400/r;$('rv').textContent=r+'Ω';$('ima').textContent=i.toFixed(1)+' mA';$('glow').style.opacity=Math.min(1,.08+Math.sqrt(i/20));$('imsg').textContent=i>20?'超過 20mA，不要這樣接！':i<1.5?'很暗，但還是亮的。':'安全範圍。';$('imsg').className=i>20?'warn':''};$('r').oninput=ohm;ohm();
+const sat=()=>{const r=+$('rb').value,ic=+$('load').value,ib=2600/r,n=ic/20;$('rbv').textContent=r+'Ω';$('ib').textContent=ib.toFixed(2)+' mA';$('need').textContent=n.toFixed(2)+' mA';$('sat').textContent=ib>=n?'完全打開':ib*100>=ic?'不一定全開，電阻要小一點':'只開一半，推不動'};$('rb').oninput=$('load').onchange=sat;sat();
+const Q={ac:['發電廠把電壓升到 345,000V 再送出去，主要是為了什麼？',['讓電跑得比較快','讓電流變小，路上少發熱','讓電線可以做得比較長'],1,'同樣的瓦數，電壓越高，電流越小。路上的熱和電流的平方成正比，所以浪費會少非常多。'],cpu:['在電腦上編譯好的 C 程式檔，可以直接拿到 ESP32 上執行嗎？',['可以','不行，要為 ESP32 重新編譯','要先改寫成 Python'],1,'兩種 CPU 的機器碼不一樣。原始碼可以共用，但要用給 ESP32 的編譯器重新翻譯一次。'],fire:['延長線上已經插了電視和筆電，還想用電暖器。怎麼做最安全？',['直接插上去','電暖器改插牆上的插座','把延長線捲起來比較整齊'],1,'電暖器大約 1200W，一台就快把延長線用滿。會發熱的電器要單獨插牆上的插座。延長線捲起來反而散熱更差。'],loop:['LED 長腳經過電阻接到 3V3，短腳什麼都沒接。LED 會？',['亮','微微亮','不亮'],2,'沒有回去的路，電根本不會流。迴路要整圈接通才算。'],parts:['二極體檔：紅棒碰有環的那端，黑棒碰另一端，會顯示？',['約 0.6','OL（不通）','0'],1,'紅棒是正的。電要從沒有環的那端進去才走得通，這樣接是逆向。'],fly:['保護線圈的二極體，有環的那端要朝哪裡？',['正電源','GND','都可以'],0,'平常它必須是逆向、不通電。裝反的話，一通電就短路。'],pwm:['PWM 的工作週期是 25%，電表量到大約幾伏？',['0.8V','1.65V','3.3V'],0,'3.3V × 25% 大約 0.8V。電表量到的是平均。'],comm:['序列埠監控視窗出現一堆怪字，最可能是？',['鮑率兩邊不一樣','LED 裝反了','電阻太大'],0,'UART 沒有人打拍子，兩邊速度不一樣，就會在錯的時間點讀線。'],osi:['Arduino UNO 的程式沒有作業系統。它要同時閃燈和讀按鈕，靠誰安排？',['程式自己','排程器','USB 線'],0,'沒有作業系統時，所有事都要程式自己安排，所以常用 millis() 自己輪流做。'],ohm:['330Ω 換成 1kΩ，LED 會？',['變亮','變暗','一樣亮'],1,'電阻變大，電流變小，所以變暗。'],gpio:['為什麼 5V 繼電器線圈不能直接接 GPIO？',['GPIO 太慢','它要的電流太大','它沒有程式'],1,'線圈約要 70mA，超過 GPIO 能安全提供的電流，斷電時還會產生高壓。'],bjt:['B 流進 5mA，C 流進 70mA，E 流出多少？',['65mA','70mA','75mA'],2,'出去的等於進來的總和，5 + 70 = 75。'],multi:['任務的迴圈裡忘了寫 vTaskDelay，會怎樣？',['它可能一直霸占 CPU','LED 會變亮','什麼都不會發生'],0,'它不肯讓位，優先權比較低的任務就輪不到。'],b1:['2、3、5、9、17、？',['25','31','33'],2,'每次增加 1、2、4、8，下一次加 16。'],b2:['3×3×3 的大正方體外面塗紅，切成 27 塊。剛好兩面紅的有幾塊？',['8','12','6'],1,'有 12 條邊，每條邊的正中間各一塊。'],b3:['甲比乙重，丙比甲輕，丁比甲重。誰最重？',['丁','乙','不能判斷'],0,'丁比甲重，甲又比乙和丙重。但乙和丙誰重，條件不夠。'],b4:['想知道水溫會不會影響糖溶解的速度，比較哪兩杯？A：20°C 有攪拌。B：40°C 有攪拌。C：40°C 沒攪拌。',['A 和 B','B 和 C','A 和 C'],0,'A 和 B 只有水溫不同。一次只改一個條件，才知道是誰造成的。']};
+document.querySelectorAll('.quiz').forEach(d=>{const[q,o,a,w]=Q[d.dataset.q];d.className='lab';d.innerHTML=`<h3>${q}</h3><div class="row">${o.map(x=>`<button aria-pressed="false">${x}</button>`).join('')}</div><p aria-live="polite"></p>`;const bs=[...d.querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));d.lastElementChild.textContent=i===a?'對！'+w:'再想想，也可以回頭玩一次模擬。'})});
+const C=[['B 0V　C 2V　E 0V',0,'B 完全沒有電，所以小電流根本沒到。檢查 1kΩ 和那條線。'],['B 3.2V　C 2.8V　E 2.6V',1,'E 應該是 0V。它沒接到 GND，電流沒有出口。'],['B 0.7V　C 0.1V　E 0V',2,'電晶體已經打開了，問題在上面那段。LED 裝反就不會亮。']],sus=['1kΩ 那條線沒接好','E 沒有接到 GND','LED 裝反了'];let ci=0;
+const cs=()=>{$('cn').textContent=ci+1;$('clue').textContent=C[ci][0];$('verdict').textContent='誰是兇手？';$('sus').innerHTML=sus.map(x=>`<button>${x}</button>`).join('');[...$('sus').children].forEach((b,i)=>b.onclick=()=>$('verdict').textContent=i===C[ci][1]?'破案！'+C[ci][2]:'證據不符合，再看一次 B、C、E。')};$('nextc').onclick=()=>{ci=(ci+1)%C.length;cs()};cs();
+const Rs=[220,330,1000,2000];$('exp').innerHTML=Rs.map(r=>`<div style="margin:14px 0"><label for="e${r}"><b>${r}Ω</b>　量到幾伏？</label> <input type="number" id="e${r}" min="0" max="3.3" step="0.01" inputmode="decimal" style="width:120px"> <span id="o${r}"></span><div class="bar" id="b${r}" style="margin-top:8px"></div></div>`).join('');
+const ex=()=>{let n=0;Rs.forEach(r=>{const t=$('e'+r).value,v=+t,ok=t!==''&&v>=0&&v<=3.3,i=ok?v/r*1000:0;S.exp[r]=t;$('o'+r).textContent=ok?i.toFixed(2)+' mA':t!==''?'請填 0 到 3.3':'';$('b'+r).style.width=Math.min(100,i/8*100)+'%';$('b'+r).style.visibility=ok?'visible':'hidden';n+=ok});$('expmsg').textContent=n===4?'四組都有了。長條怎麼變？和你猜的一樣嗎？':`已記錄 ${n} / 4 組`;save()};
+Rs.forEach(r=>{$('e'+r).value=S.exp[r]??'';$('e'+r).oninput=ex});ex();$('concl').value=S.concl;$('concl').oninput=()=>{S.concl=$('concl').value;save()};
+let A=1,B=0;const gt=()=>{$('ga').textContent='A = '+A;$('gb').textContent='B = '+B;$('ga').setAttribute('aria-pressed',!!A);$('gb').setAttribute('aria-pressed',!!B);$('gates').innerHTML='<table>'+[['A AND B',A&B],['A OR B',A|B],['A XOR B',A^B],['NOT A',1-A]].map(([n,v])=>`<tr><td>${n}</td><td><b>${v}</b></td><td>${v?'亮':'不亮'}</td></tr>`).join('')+'</table>';$('half').textContent=`${A} + ${B} = 二進位 ${A&B}${A^B}，就是 ${A+B}`};$('ga').onclick=()=>{A^=1;gt()};$('gb').onclick=()=>{B^=1;gt()};gt();
+let pc=0;const P=[['LOAD R1, a','把 a 搬到 R1'],['LOAD R2, b','把 b 搬到 R2'],['ADD R3, R1, R2','相加，放進 R3'],['STORE R3, c','放回記憶體的 c']];let ra=0,rb=0;
+const cp=()=>{$('asm').innerHTML='<table>'+P.map((p,i)=>`<tr style="${i===pc?'background:var(--y)':''}"><td><code>${p[0]}</code></td><td>${i<pc?'完成':p[1]}</td></tr>`).join('')+'</table>';$('regs').textContent=`R1 = ${pc>0?ra:'空'}　R2 = ${pc>1?rb:'空'}　R3 = ${pc>2?ra+rb:'空'}　c = ${pc>3?ra+rb:'？'}`;$('step').disabled=pc>3};$('step').onclick=()=>{if(pc===0)ra=+$('va').value||0;if(pc===1)rb=+$('vb').value||0;pc++;cp()};$('rst').onclick=$('va').oninput=$('vb').oninput=()=>{pc=0;cp()};cp();
+const bl=()=>{const v=+$('sp').value;$('spv').textContent=v+' cm/秒';$('blind').innerHTML=[['用 delay，每 0.5 秒看一次',v*.5],['用任務，每 0.05 秒看一次',v*.05]].map(([n,d])=>`<p style="margin:12px 0 4px">${n}：盲開 <b>${d.toFixed(1)} cm</b>，${d>=10?'<span class="warn">撞牆</span>':'停得住'}</p><div class="bar" style="width:${d/40*100}%"></div>`).join('')};$('sp').oninput=bl;bl();
+const T=$('term'),say=x=>{T.textContent+=x+'\n';T.scrollTop=T.scrollHeight};let t0=Date.now();const boot=()=>{t0=Date.now();say('MiniOS 0.1  打 help 看指令')};boot();
+const H=['help   列出指令','ls     列出檔案','cat 檔名','write 檔名 內容','rm 檔名','led on|off|blink','free   剩餘記憶體','uptime 開機多久','reboot 重新開機'].join('\n');
+const has=k=>Object.prototype.hasOwnProperty.call(S.fs,k);
+$('tf').onsubmit=e=>{e.preventDefault();const l=$('cmd').value.trim();$('cmd').value='';say('user@esp32:~$ '+l);if(!l)return;const k=l.indexOf(' '),c=k<0?l:l.slice(0,k),a=k<0?'':l.slice(k+1).trim();
+if(c==='help')say(H);else if(c==='ls')Object.keys(S.fs).forEach(f=>say(String(new Blob([S.fs[f]]).size).padStart(6)+'  '+f));else if(c==='cat')say(has(a)?S.fs[a]:'找不到檔案');else if(c==='write'){const j=a.indexOf(' ');if(j<1)say('用法：write 檔名 內容');else{S.fs[a.slice(0,j)]=a.slice(j+1);save();say('已儲存')}}else if(c==='rm'){if(has(a)){delete S.fs[a];save();say('已刪除')}else say('找不到檔案')}else if(c==='led')say({on:'（LED 亮了）',off:'（LED 關了）',blink:'（LED 在背景閃，你還可以繼續打指令）'}[a]||'用法：led on|off|blink');else if(c==='free')say('這是網頁模擬，真的板子才會顯示數字');else if(c==='uptime')say(Math.floor((Date.now()-t0)/1000)+' 秒');else if(c==='reboot'){T.textContent='';boot()}else say('沒有這個指令，打 help 看看')};
+// ---- 迴路、二極體、電容、反衝 ----
+const lpDraw=(el,s)=>{const sh=!!s.sh,ok=!!s.sw&&!s.cut&&!sh,c=el.classList;c.toggle('open',!s.sw);c.toggle('cut',!!s.cut);c.toggle('shorted',sh);c.toggle('on',ok);return sh?2:ok?1:s.sw?3:0};
+const hs={sw:1},hero=()=>{const k=lpDraw($('heroC'),hs);$('hi').setAttribute('aria-pressed',!!hs.sw);$('lo').setAttribute('aria-pressed',!hs.sw);$('heroMsg').textContent=k?'路接通了，電繞一圈，LED 亮。':'路斷了，整圈的電都停下來，LED 不亮。'};
+$('hi').onclick=()=>{hs.sw=1;hero()};$('lo').onclick=()=>{hs.sw=0;hero()};
+$('loopC').append($('heroC').firstElementChild.cloneNode(true));hero();
+const ls={sw:1,cut:0,sh:0},LM=['開關打開，路斷了。整圈的電都停下來。','路接通了。電繞一圈，LED 亮。整圈每個地方的電流一樣大。','短路！電全部走捷徑，LED 不亮，線會發燙。真的電路絕對不要這樣接。','回去的路斷了。電不會流到 LED 就停住，它根本不會出發。'];
+const loopDraw=()=>{const k=lpDraw($('loopC'),ls);$('lsw').textContent=ls.sw?'打開開關':'合上開關';$('lcut').textContent=ls.cut?'接回 GND 那條線':'拔掉 GND 那條線';$('lsh').textContent=ls.sh?'拿掉捷徑':'加一條捷徑';$('lmsg').textContent=LM[k];$('lmsg').className=k===2?'warn':''};
+[['lsw','sw'],['lcut','cut'],['lsh','sh']].forEach(([b,k])=>$(b).onclick=()=>{ls[k]^=1;loopDraw()});loopDraw();
+let cgw=1,cgh=1;const cgDraw=()=>{const c=$('cgC').classList;c.toggle('cut',!cgw);c.toggle('run',!!(cgw&&cgh));$('cgb').textContent=cgw?'拔掉共地線':'接回共地線';$('cgg').textContent=cgh?'GPIO 4 改成 LOW':'GPIO 4 改成 HIGH';$('cgm').textContent=!cgh?'GPIO 是 LOW，沒有送出訊號，馬達不轉。':cgw?'訊號從 GPIO 出發，經過 B 和 E，沿著共地線回到 ESP32。迴路完整，電晶體打開，馬達轉。':'GPIO 已經是 HIGH，但訊號沒有路回 ESP32，B 沒有電流，馬達不轉。真的電路這時還可能忽動忽停，因為兩邊的 0V 沒有對齊。';$('cgm').className=cgh&&!cgw?'warn':''};$('cgb').onclick=()=>{cgw^=1;cgDraw()};$('cgg').onclick=()=>{cgh^=1;cgDraw()};cgDraw();
+let om='I';const O={V:3.3,I:10,R:330},fmt={V:v=>+v.toFixed(2)+'V',I:v=>+v.toFixed(2)+'mA',R:v=>Math.round(v)+'Ω'};
+const ohmc=()=>{if(om==='I')O.I=O.V/O.R*1000;if(om==='R')O.R=O.V/O.I*1000;if(om==='V')O.V=O.I/1000*O.R;for(const k of'VIR'){$('ow'+k).hidden=k===om;$('ol'+k).textContent=fmt[k](O[k]);$('om'+k).setAttribute('aria-pressed',k===om)}
+$('oeq').textContent=om==='I'?`I = ${fmt.V(O.V)} ÷ ${fmt.R(O.R)}`:om==='R'?`R = ${fmt.V(O.V)} ÷ ${fmt.I(O.I)}`:`V = ${fmt.I(O.I)} × ${fmt.R(O.R)}`;$('oans').textContent='= '+fmt[om](O[om]);
+$('onote').textContent=om==='I'?(O.I>20?'超過 20mA，GPIO 不能直接推。':'把電阻拉大，電流怎麼變？'):'計算時，mA 要先除以 1000 變成 A。';$('onote').className=om==='I'&&O.I>20?'warn':''};
+for(const k of'VIR'){$('os'+k).oninput=()=>{O[k]=+$('os'+k).value;ohmc()};$('om'+k).onclick=()=>{om=k;for(const j of'VIR')if(j!==k){$('os'+j).value=O[j];O[j]=+$('os'+j).value}ohmc()}}ohmc();
+let dr=0;const dio=()=>{const c=$('dioC').classList;c.toggle('rev',!!dr);c.toggle('on',!dr);$('dmsg').textContent=dr?'逆向：3.3V 全部擋在二極體上，電流是 0。':'順向：二極體自己用掉約 0.7V，剩下 2.6V 推動電流，約 7.9mA。'};$('dflip').onclick=()=>{dr^=1;dio()};dio();
+$('cchg').onclick=()=>{$('capbar').style.width='100%';$('cmsg').textContent='充電：一開始衝很快，越滿越慢。'};$('cdis').onclick=()=>{$('capbar').style.width='0';$('cmsg').textContent='放電：一開始掉很快，越空越慢。'};
+$('star').setAttribute('points',Array.from({length:16},(_,i)=>{const r=i%2?9:22,a=i*Math.PI/8;return(215+r*Math.cos(a)).toFixed(1)+','+(168+r*Math.sin(a)).toFixed(1)}).join(' '));
+let fon=1,fd=1,ft=0;const fc=$('flyC').classList,fv=(t,w,bad)=>{$('vnow').textContent=t;$('vnow').className=bad?'big warn':'big';$('vbar').style.width=w+'%'};
+const flyDraw=()=>{fc.toggle('on',!!fon);fc.toggle('nod',!fd);$('fon').setAttribute('aria-pressed',!!fon);$('foff').setAttribute('aria-pressed',!fon);$('fdio').textContent=fd?'拿掉二極體':'裝上二極體'};
+$('fon').onclick=()=>{clearTimeout(ft);fon=1;fc.remove('loop','zap');flyDraw();fv('0.1V',.1);$('fmsg').textContent='線圈通電，正在存能量。現在按 GPIO LOW。'};
+$('foff').onclick=()=>{if(!fon)return;fon=0;flyDraw();const d=fd;if(d){fc.add('loop');fv('5.7V',4.75);$('fmsg').textContent='線圈的電流改走二極體繞圈，電壓只比 5V 高 0.7V。'}else{fc.add('zap');fv('可能超過 100V',100,1);$('fmsg').textContent='電流沒有路可走，電壓瞬間衝高，超過 S8050 的 25V。'}ft=setTimeout(()=>{fc.remove('loop','zap');fv('5V',4.2);$('fmsg').textContent+=d?' 能量放完了，安全。':' 這顆電晶體可能已經壞了。'},1800)};
+$('fdio').onclick=()=>{fd^=1;flyDraw()};$('fon').onclick();
+// ---- 延長線 ----
+const APG=[['書桌',[['手機充電器',20],['檯燈',10],['筆電',65],['桌上型電腦',300],['螢幕',30],['遊戲主機',200],['網路分享器',10]]],['客廳和房間',[['電視',150],['電風扇',50],['除濕機',250],['吸塵器',1000]]],['會發熱的電器',[['電鍋',800],['快煮壺',1000],['微波爐',1100],['烤箱',1200],['吹風機',1200],['電暖器',1200],['電磁爐',1300]]]],AP=APG.flatMap(g=>g[1]),apOn=new Set([0,2,3,4]);
+$('aps').innerHTML=APG.map(g=>`<p style="margin:10px 0 2px;font-weight:700">${g[0]}</p><div class="row">${g[1].map(([n,w])=>`<button>${n}<br><small>約 ${w}W</small></button>`).join('')}</div>`).join('');const apB=[...document.querySelectorAll('#aps button')];
+const apDraw=()=>{let w=0;apB.forEach((b,i)=>{const on=apOn.has(i);b.setAttribute('aria-pressed',on);if(on)w+=AP[i][1]});const a=w/110,over=w>1650;$('apw').textContent=`${w}W，電流 ${a.toFixed(1)}A`;$('apb').style.width=Math.min(100,a/30*100)+'%';$('apb').style.background=over?'var(--red)':'var(--blue)';$('apm').textContent=over?`超過上限了！電線的發熱是上限時的 ${((a/15)**2).toFixed(1)} 倍，會越來越燙，外皮可能融化。`:w>1320?'還沒超過，但已經很接近上限。':'安全，沒有超過 15A。';$('apm').className=over?'warn':''};
+apB.forEach((b,i)=>b.onclick=()=>{apOn.has(i)?apOn.delete(i):apOn.add(i);apDraw()});apDraw();
+const CH=[['隔壁插座：快煮壺',1000,0],['延長線 A：微波爐',1100,1],['延長線 A：電腦',300,1],['延長線 B：電暖器',1200,1],['延長線 B：吹風機',1200,0]];$('chb').innerHTML=CH.map(c=>`<button>${c[0]}<br><small>約 ${c[1]}W</small></button>`).join('');
+const chDraw=()=>{const a=CH.map(c=>c[2]?c[1]/110:0),iB=a[3]+a[4],iA=a[1]+a[2]+iB,iW=a[0]+iA,sg=[iW,iA,a[2]+iB,iB,a[4]],oB=iB>15,oA=iA>15,oW=iW>20;
+[...$('chb').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!!CH[i][2]);$('cr'+i).classList.toggle('off',!CH[i][2])});
+sg.forEach((v,i)=>document.querySelectorAll('.cs'+i).forEach(p=>{p.style.strokeWidth=v?2+Math.min(v,30)*.45:0;p.style.stroke=v>(i?15:20)?'#ff3b30':'#0b6bff'}));
+[['chW',iW,20],['chA',iA,15],['chB',iB,15]].forEach(([id,v,l])=>{$(id+'t').textContent=$(id+'l').textContent=v.toFixed(1)+'A';$(id+'l').style.fill=v>l?'var(--red)':'';$(id).style.width=Math.min(100,v/30*100)+'%';$(id).style.background=v>l?'var(--red)':'var(--blue)'});
+$('chm').textContent=oB?'延長線 B 自己就超過 15A 了。它前面的延長線 A 和牆裡的電線，負擔只會更重。':oA?`延長線 B 只有 ${iB.toFixed(1)}A，看起來很安全。但 B 的電全部要經過延長線 A，A 是 ${iA.toFixed(1)}A，已經超過 15A。串接不會重新計算！`:oW?'兩條延長線都沒超過，但這個開關管的插座加起來超過 20A，配電箱會跳電。':'三個地方都沒超過。試試把電暖器和微波爐同時打開。';$('chm').className=oB||oA||oW?'warn':''};
+[...$('chb').children].forEach((b,i)=>b.onclick=()=>{CH[i][2]^=1;chDraw()});chDraw();
+// ---- 交流電 ----
+const acSet=a=>{$('acC').classList.toggle('ac',a);$('acd').setAttribute('aria-pressed',!a);$('aca').setAttribute('aria-pressed',a);$('acs').textContent=a?'插座':'電池';$('acm').textContent=a?'不會。電只是在原地來回晃動。傳過來的是能量，像甩繩子時波會往前傳，繩子本身卻留在原地。':'直流電：電一直往同一個方向繞圈。'};$('acd').onclick=()=>acSet(false);$('aca').onclick=()=>acSet(true);acSet(false);
+{let d='';for(let x=56;x<=346;x+=2)d+=(x===56?'M':'L')+x+' '+(95-60*Math.sin((x-56)/145*2*Math.PI)).toFixed(1);$('sinp').setAttribute('d',d)}
+const TV=[110,11400,161000,345000];let tvi=0;$('tvk').innerHTML=TV.map(v=>`<button>${v.toLocaleString('en-US')}V</button>`).join('');
+const tvDraw=()=>{const i=1e6/TV[tvi],loss=i*i,pct=loss/1e4;[...$('tvk').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===tvi));$('tvo').textContent=`電流 ${i>=100?Math.round(i).toLocaleString('en-US'):i.toFixed(1)}A`;$('tvb').style.width=Math.min(100,pct)+'%';
+$('tvm').textContent=pct>100?`路上要燒掉 ${Math.round(loss/1e6)} 倍的電，比要送的還多。根本送不到，電線也會熔掉。`:`路上只浪費 ${loss>=1000?Math.round(loss).toLocaleString('en-US'):loss.toFixed(1)}W，是 ${pct>=.1?pct.toFixed(2):pct.toFixed(4)}%。`;$('tvm').className=pct>100?'warn':''};
+[...$('tvk').children].forEach((b,j)=>b.onclick=()=>{tvi=j;tvDraw()});tvDraw();
+const shSet=b=>{$('shC').classList.toggle('b',b);$('shm').setAttribute('aria-pressed',!b);$('shb').setAttribute('aria-pressed',b);$('shs').textContent=b?'小鳥只碰到一條線，沒有碰到地，也沒有碰到另一條線。沒有迴路，電不會流過牠。':'電從火線穿過身體，經過大地回到變壓器，迴路完整。只碰一條線就會觸電。';$('shs').className=b?'':'warn'};$('shm').onclick=()=>shSet(false);$('shb').onclick=()=>shSet(true);shSet(false);
+const RS=[['交流電','從插座進來的電，一下正、一下負。'],['一顆二極體','二極體只讓電往一個方向走，負的那一半被擋掉。這叫半波整流。還是一段有、一段沒有。'],['四顆二極體','四顆排成一圈，把負的那一半翻成正的，叫橋式整流。電不再倒著流，但還是忽高忽低。'],['再加電容','電容像水桶：電壓高的時候存電，低的時候放出來，把凹下去的地方填平。最後經過穩壓，就是 USB 那條平平的 5V。']];let rsi=0;$('rsk').innerHTML=RS.map(r=>`<button>${r[0]}</button>`).join('');
+const rsDraw=()=>{let d='',v=0;for(let x=40;x<=340;x+=2){const s=Math.sin((x-40)/100*2*Math.PI);let y=rsi===0?s:rsi===1?Math.max(s,0):Math.abs(s);if(rsi===3){v=Math.max(y,v*.985);y=v}d+=(x===40?'M':'L')+x+' '+(75-50*y).toFixed(1)}$('rsp').setAttribute('d',d);[...$('rsk').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===rsi));$('rsm').textContent=RS[rsi][1]};
+[...$('rsk').children].forEach((b,j)=>b.onclick=()=>{rsi=j;rsDraw()});rsDraw();
+// ---- 一盞燈也會走火 ----
+const LP=[['LED 檯燈',10],['舊式燈泡',60],['鹵素燈',300]];let lpi=1;$('lpk').innerHTML=LP.map(l=>`<button>${l[0]}<br><small style="font-weight:400;font-size:14px">約 ${l[1]}W</small></button>`).join('');
+const lampDraw=()=>{const rl=110*110/LP[lpi][1],rc=.01*Math.pow(3000,$('lpr').value/100),i=110/(rl+rc),p=i*i*rc;[...$('lpk').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===lpi));$('lprv').textContent=(rc<1?rc.toFixed(2):rc.toFixed(1))+'Ω';$('lpo').textContent=`電流 ${i.toFixed(2)}A，接點發熱 ${p<.1?p.toFixed(3):p.toFixed(1)}W`;$('lpg').style.opacity=Math.min(1,p/8);
+$('lpm').textContent=p<.2?'接點幾乎不發熱，很安全。把滑桿往右拉。':p<2?`接點開始變溫。電流只有 ${i.toFixed(2)}A，配電箱的開關完全沒有反應。`:'這些熱全擠在比指甲還小的一點上，塑膠可能被烤到變色、變脆，甚至燒起來。電流離 15A 還很遠，開關不會跳。';$('lpm').className=p<2?'':'warn'};
+[...$('lpk').children].forEach((b,j)=>b.onclick=()=>{lpi=j;lampDraw()});$('lpr').oninput=lampDraw;lampDraw();
+// ---- 語言與編譯 ----
+const LG={'C':[['你寫的','c = a + b;'],['t','編譯器：在你的電腦上，執行前做一次'],['組合語言（示意）','LOAD  R1, a\nLOAD  R2, b\nADD   R3, R1, R2\nSTORE R3, c'],['t','組譯器：換成 0 和 1'],['機器碼（示意）','0001 0001 1010 0000\n0001 0010 1010 0001\n0011 0011 0001 0010\n0010 0011 1010 0010'],['n','CPU 直接執行，大約 4 個指令。翻譯在執行之前就做完了，所以很快。']],
+'Java':[['你寫的','c = a + b;'],['t','Java 編譯器：執行前做一次'],['位元組碼：給假想 CPU 的指令','iload_1\niload_2\niadd\nistore_3'],['t','Java 虛擬機 JVM：執行時才接手'],['n','JVM 先一個一個照著做，發現哪一段常用，就把它再編譯成真正的機器碼。剛開始比較慢，跑熱了會接近 C。']],
+'Python':[['你寫的','c = a + b'],['t','Python 直譯器：每次執行都要做'],['位元組碼','LOAD_NAME   a\nLOAD_NAME   b\nBINARY_OP   +\nSTORE_NAME  c'],['t','直譯器的迴圈：讀一個、做一個'],['n','每一個位元組碼，直譯器都要先查 a 和 b 是數字還是文字，再決定怎麼加。CPU 要做幾十個以上的指令，所以比較慢。換來的是不用宣告型別，改了馬上能跑。']],
+'組合語言':[['你寫的','LOAD  R1, a\nLOAD  R2, b\nADD   R3, R1, R2\nSTORE R3, c'],['t','組譯器：幾乎一對一換成 0 和 1'],['機器碼（示意）','0001 0001 1010 0000\n0001 0010 1010 0001\n0011 0011 0001 0010\n0010 0011 1010 0010'],['n','CPU 直接執行，沒有多餘的動作。但每個暫存器都要自己管，換一種 CPU 就要整個重寫。']]};
+const lgShow=k=>{$('lgo').innerHTML=LG[k].map(([a,b])=>a==='t'?`<div class="tool">↓ ${b} ↓</div>`:a==='n'?`<div><b>結果</b><small>${b}</small></div>`:`<div><b>${a}</b><pre>${b}</pre></div>`).join('');[...$('lgk').children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===k))};
+$('lgk').innerHTML=Object.keys(LG).map(k=>`<button>${k}</button>`).join('');[...$('lgk').children].forEach(b=>b.onclick=()=>lgShow(b.textContent));lgShow('C');
+// ---- 排程器 ----
+let hp=0,hr=0;const schDraw=()=>{const K=[['看路',2,2],['閃燈',1,5],['算數學',hp?3:0,hr?4:1]],due=[0,0,0],pend=[0,0,0],want=[0,0,0],got=[0,0,0],run=[];
+for(let t=0;t<30;t++){K.forEach((k,i)=>{if(t>=due[i]){pend[i]++;want[i]++;due[i]+=k[2]}});let b=-1;K.forEach((k,i)=>{if(pend[i]&&(b<0||k[1]>K[b][1]))b=i});if(b>=0){pend[b]--;got[b]++}run.push(b)}
+$('sch').innerHTML=K.map((k,i)=>`<div class="srow"><span>${k[0]}<small>優先權 ${k[1]}</small></span><div>${run.map(r=>`<i class="${r===i?'r'+i:''}"></i>`).join('')}</div><b>${i<2?got[i]+' / '+want[i]:got[i]+' 格'}</b></div>`).join('');
+const idle=run.filter(r=>r<0).length,bad=got[0]<want[0]||got[1]<want[1];$('schi').textContent=`右邊的數字：做到幾次 / 想做幾次。CPU 空閒 ${idle} 格。`;$('hpb').textContent=hp?'把「算數學」的優先權調到最低':'把「算數學」的優先權調到最高';$('hrb').textContent=hr?'讓「算數學」不休息':'讓「算數學」做一格、休息三格';
+$('schm').textContent=bad?'「算數學」優先權最高，又不肯休息，CPU 被它占滿。車子完全沒在看路！':hp?'優先權高，但做一下就休息（vTaskDelay），別人就輪得到。':hr?'大家都做得完，CPU 還有空檔，可以休息省電。':'它優先權最低，只撿別人不用的空檔。大家都做得完。';$('schm').className=bad?'warn':''};
+$('hpb').onclick=()=>{hp^=1;schDraw()};$('hrb').onclick=()=>{hr^=1;schDraw()};schDraw();
+// ---- PWM、UART、I2C ----
+let pd=.5,pf=1000;const PF=[1,3,50,1000],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;$('pwf').innerHTML=PF.map(f=>`<button>每秒 ${f} 次</button>`).join('');
+const pwDraw=()=>{let d='M40 90';for(let k=0;k<4;k++){const a=40+75*k;d+=(pd>0?`V25H${a+75*pd}`:'')+(pd<1?`V90H${a+75}`:'')}$('pwp').setAttribute('d',d);$('pwa').setAttribute('d',`M40 ${90-65*pd}H340`);$('pwdv').textContent=Math.round(pd*100)+'%';$('pwv').textContent='平均 '+(3.3*pd).toFixed(2)+'V';$('pwc').textContent=`analogWrite(4, ${Math.round(pd*255)});`;$('pwt').textContent=`開關一次 = ${+(1000/pf).toFixed(1)} 毫秒`;[...$('pwf').children].forEach((b,i)=>b.setAttribute('aria-pressed',PF[i]===pf));$('pwm2').textContent=pf<=3?'看得出來在閃。這不是半亮，是一下全亮、一下全暗。':pf===50?'幾乎看不出閃了，亮度由工作週期決定。':'完全看不出閃。ESP32 的 analogWrite 預設就是每秒 1000 次。'};
+[...$('pwf').children].forEach((b,i)=>b.onclick=()=>{pf=PF[i];pwDraw()});$('pwd').oninput=()=>{pd=$('pwd').value/100;pwDraw()};pwDraw();
+const pwTick=t=>{$('pwl').style.opacity=pf<=3&&!calm?((t/1000*pf)%1<pd?1:.06):.06+.94*pd;requestAnimationFrame(pwTick)};requestAnimationFrame(pwTick);
+let uc='A',ubad=0;const UC=['A','a','7','?'];$('ucs').innerHTML=UC.map(c=>`<button>送「${c}」</button>`).join('');
+const uart=()=>{const c=uc.charCodeAt(0),bits=[1,0,...Array.from({length:8},(_,i)=>c>>i&1),1];$('uw').setAttribute('d',bits.map((b,i)=>(i?'V':'M15 ')+(b?28:72)+'H'+(45+i*30)).join(''));$('ul').innerHTML=bits.map((b,i)=>`<text x="${30+i*30}" y="100" text-anchor="middle" font-size="15">${i<1?'閒':i<2?'起':i>9?'停':b}</text>`).join('');
+$('umsg').textContent=`「${uc}」的編號是 ${c}，二進位 ${c.toString(2).padStart(8,'0')}。最右邊那一位最先送，所以波形看起來左右相反。`;$('urx').textContent=ubad?'接收端：收到亂碼。它的鮑率設錯了，在錯的時間點讀線。':`接收端：收到「${uc}」`;$('urx').className=ubad?'warn':'';$('ubd').textContent=ubad?'把鮑率改回來':'把接收端的鮑率設錯';[...$('ucs').children].forEach((b,i)=>b.setAttribute('aria-pressed',UC[i]===uc))};
+[...$('ucs').children].forEach((b,i)=>b.onclick=()=>{uc=UC[i];$('uch').value='';uart()});$('ubd').onclick=()=>{ubad^=1;uart()};
+$('uch').oninput=()=>{const v=$('uch').value,c=v.charCodeAt(0);if(!v)return;if(c>32&&c<127){uc=v;uart()}else $('uch').value='',$('umsg').textContent='先試英文字母、數字或符號。中文字要用好幾個位元組才送得完。'};uart();
+const I2={'0x3C':'螢幕','0x68':'陀螺儀','0x76':'氣壓計','0x50':''},IA=Object.keys(I2);$('icall').innerHTML=IA.map(a=>`<button>喊 ${a}</button>`).join('');
+[...$('icall').children].forEach((b,i)=>b.onclick=()=>{const a=IA[i];document.querySelectorAll('#i2c .dev').forEach(d=>d.classList.toggle('hit',d.dataset.a===a));$('imsg2').textContent=I2[a]?`${a}：${I2[a]}回答 ACK。接下來的資料只有它會聽。`:`${a}：沒有人回答。接線錯了或地址不對時，就會這樣。`;$('imsg2').className=I2[a]?'':'warn'});
+// ---- 電晶體實驗室 ----
+const EX=[...document.querySelectorAll('.ex')];
+const exShow=i=>{S.ex=i;save();EX.forEach((e,j)=>e.hidden=j!==i);[...$('expick').children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.dataset.ok=S.done['ex'+j]?1:0});$('exprog').textContent=`選一個實驗。已完成 ${EX.filter((e,j)=>S.done['ex'+j]).length} / ${EX.length} 個`};
+$('expick').innerHTML=EX.map((e,i)=>`<button>${i+1} ${e.dataset.n}</button>`).join('');[...$('expick').children].forEach((b,i)=>b.onclick=()=>exShow(i));
+EX.forEach((e,i)=>{const l=document.createElement('label');l.className='done';l.innerHTML='<input type="checkbox"> 這個實驗做完了，問與答也想過了';e.append(l);const c=l.firstElementChild;c.checked=!!S.done['ex'+i];c.onchange=()=>{S.done['ex'+i]=c.checked;save();exShow(i)}});exShow(Math.min(S.ex|0,EX.length-1));
+let n47=47;const nl=()=>{const r=200*Math.pow(5/200,$('nlb').value/100),v=4.5*r/(r+n47),on=v>=.7;$('nlr').textContent=`光敏電阻約 ${r<10?r.toFixed(1):Math.round(r)}k，分壓點${on?'被固定在約 0.7':' '+v.toFixed(2)}V`;$('nll').classList.toggle('lit',on);$('nlm').textContent=on?'B 到 0.7V 了，電晶體打開，LED 亮。':'B 不到 0.7V，推不開，LED 不亮。';$('nlt').textContent=n47===47?'把 47k 換成兩顆串聯（94k）':'換回一顆 47k';$('nlk').textContent=n47+'k'};$('nlb').oninput=nl;$('nlt').onclick=()=>{n47=n47===47?94:47;nl()};nl();
+let ac=47,at=0,aph=0;$('asc').innerHTML=[10,47,100].map(c=>`<button data-c="${c}">${c}µF</button>`).join('');
+const ast=()=>{clearInterval(at);const per=1.38*47e3*ac*1e-6;$('asp').textContent=`用 ${ac}µF，閃一輪大約 ${per.toFixed(1)} 秒`;document.querySelectorAll('.asl').forEach(t=>t.textContent=ac+'µF');[...$('asc').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===ac));const flip=()=>{aph^=1;$('asa').classList.toggle('lit',!!aph);$('asb').classList.toggle('lit',!aph)};flip();if(!calm)at=setInterval(flip,per*500)};
+[...$('asc').children].forEach(b=>b.onclick=()=>{ac=+b.dataset.c;ast()});ast();
+const numIn=(id,lab)=>`<input type="number" id="${id}" step="0.01" min="0" inputmode="decimal" aria-label="${lab}">`;
+S.hfe=S.hfe||[];$('hfe').innerHTML=[0,1,2,3,4].map(i=>`<tr><td>第 ${i+1} 顆</td><td>${numIn('ha'+i,'470k 的電壓')}</td><td>${numIn('hb'+i,'330Ω 的電壓')}</td><td id="hh${i}"></td></tr>`).join('');
+const hfe=()=>{for(let i=0;i<5;i++){const a=$('ha'+i).value,b=$('hb'+i).value;S.hfe[i]=[a,b];$('hh'+i).textContent=a>0&&b>0?Math.round(b/330/(a/470000))+' 倍':''}save()};
+for(let i=0;i<5;i++)['ha','hb'].forEach((k,j)=>{$(k+i).value=(S.hfe[i]||[])[j]||'';$(k+i).oninput=hfe});hfe();
+const IM=['白紙','黑紙','學校地板','乾落葉','濕落葉'];S.ir=S.ir||[];$('irt').innerHTML=IM.map((m,i)=>`<tr><td>${m}</td>${[0,1,2].map(j=>`<td>${numIn('ir'+i+j,m+'第 '+(j+1)+' 次')}</td>`).join('')}<td id="iv${i}"></td></tr>`).join('');
+const irc=()=>{IM.forEach((m,i)=>{const v=[0,1,2].map(j=>$('ir'+i+j).value);S.ir[i]=v;const n=v.filter(x=>x!=='').map(Number);$('iv'+i).textContent=n.length?Math.round(n.reduce((a,b)=>a+b)/n.length):''});save()};
+IM.forEach((m,i)=>[0,1,2].forEach(j=>{$('ir'+i+j).value=(S.ir[i]||[])[j]||'';$('ir'+i+j).step=1;$('ir'+i+j).oninput=irc}));irc();
+let dheld=0;const dl=on=>{if(!on&&!dheld)return;dheld=on;const e=$('dll');e.style.transition=on?'none':'fill-opacity 12s cubic-bezier(.6,0,.9,.5)';e.style.fillOpacity=on?1:0;$('dlm').textContent=on?'電容充滿了，LED 全亮。放開看看。':'放開了。電容的電經過 47k 慢慢流進 B，LED 慢慢變暗。'};
+$('dlb').onpointerdown=()=>dl(1);$('dlb').onpointerup=$('dlb').onpointerleave=$('dlb').onblur=()=>dl(0);$('dlb').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)dl(1)};$('dlb').onkeyup=()=>dl(0);
+let la=0,lb=0;const lg=()=>{$('lga').textContent='A = '+la+(la?'（按下）':'（沒按）');$('lgb').textContent='B = '+lb+(lb?'（按下）':'（沒按）');$('lga').setAttribute('aria-pressed',!!la);$('lgb').setAttribute('aria-pressed',!!lb);$('gand').classList.toggle('lit',!!(la&lb));$('gor').classList.toggle('lit',!!(la|lb));$('gnot').classList.toggle('lit',!la);$('lgm').textContent=`AND ${la&lb?'亮':'不亮'}，OR ${la|lb?'亮':'不亮'}，NOT ${la?'不亮':'亮'}`};$('lga').onclick=()=>{la^=1;lg()};$('lgb').onclick=()=>{lb^=1;lg()};lg();
+let ja=0,jb=0;const hbr=()=>{const c=$('hbC').classList,s=ja&&jb;c.toggle('a',!!ja&&!jb);c.toggle('b',!!jb&&!ja);c.toggle('s',!!s);$('hja').setAttribute('aria-pressed',!!ja);$('hjb').setAttribute('aria-pressed',!!jb);$('hjm').textContent=s?'短路！四顆全開，電流不經過馬達，直接從正極衝到負極，電晶體會發燙燒壞。':ja?'左上和右下打開，電流由左往右穿過馬達，正轉。':jb?'右上和左下打開，電流由右往左穿過馬達，反轉。':'兩顆都沒按，馬達不動。';$('hjm').className=s?'warn':''};$('hja').onclick=()=>{ja^=1;hbr()};$('hjb').onclick=()=>{jb^=1;hbr()};hbr();
+// ---- 變身 ESP32 ----
+const D={4:0,7:0,15:0,16:0},OUT=[[4,'車燈'],[7,'蜂鳴器'],[15,'馬達前進'],[16,'馬達後退']],INN={5:['按鈕',['有人按！','沒人按']],6:['感測器',['快撞到了！','前面沒東西']]},PX={5:35,6:93,4:151,7:214,15:275,16:325};
+let pos=0,crash=false,btn=false,held=false,cur=0,M=null,rec=[],lastT=0,timers=[],ang=0,insKey='';S.mis=S.mis||{};
+$('pins').innerHTML=OUT.map(([p,n])=>`<div class="pin" id="pr${p}"><b>GPIO ${p} <small>${n}</small></b><button id="l${p}">LOW</button><button id="h${p}">HIGH</button>${p===4||p===15?`<input type="range" id="s${p}" min="0" max="100" value="0" aria-label="GPIO ${p} 的 PWM 百分比">`:''}</div>`).join('');
+$('pv').innerHTML=Object.entries(PX).map(([p,x])=>`<g id="pl${p}"><text x="${x}" y="225">${p}</text><text id="v${p}" x="${x}" y="248"></text></g>`).join('');
+const talk=(t,bad)=>{$('say').textContent=t;$('say').className=bad?'warn':''};
+const sen=()=>pos>78?0:1,vel=()=>crash?0:(D[15]-D[16])/100*16;
+const lineOf=(p,v)=>p===4||p===15?`analogWrite(${p}, ${Math.round(v*2.55)});  // ${v}%`:`digitalWrite(${p}, ${v?'HIGH':'LOW'});`;
+const drawRec=()=>{$('rec').textContent=rec.length?`void setup() {\n  pinMode(7, OUTPUT);\n  pinMode(16, OUTPUT);\n\n`+rec.map((r,i)=>(i&&r.dt>=20?`  delay(${r.dt});\n`:'')+'  '+lineOf(r.p,r.v)).join('\n')+`\n}\n\nvoid loop() {\n}`:'// 動一下 GPIO，這裡就會出現程式';$('rec').scrollTop=1e6};
+const draw=()=>{for(const[p]of OUT){const v=D[p],s=$('s'+p);$('g'+p).classList.toggle('on',v>0);$('v'+p).textContent=v===0?'0':v===100?'1':v+'%';$('l'+p).setAttribute('aria-pressed',v===0);$('h'+p).setAttribute('aria-pressed',v===100);if(s&&+s.value!==v)s.value=v}
+$('ledo').style.opacity=Math.sqrt(D[4]/100);$('beam').style.opacity=D[4]/130;$('buzo').style.opacity=D[7]?1:0};
+const inp=()=>{const a=btn?0:1,b=sen();$('v5').textContent=a;$('v6').textContent=b;$('g5').classList.toggle('on',!!a);$('g6').classList.toggle('on',!!b);const k=''+a+b+cur;if(k===insKey)return;insKey=k;$('ins').innerHTML=(MS[cur].i||[]).map(p=>{const v=p===5?a:b;return`<div class="tile${v?'':' hot'}"><b>GPIO ${p} = ${v}</b>${INN[p][0]}：${INN[p][1][v]}</div>`}).join('')};
+const set=(p,v,auto)=>{const old=D[p];if(old===v)return;D[p]=v;if(!auto){const n=performance.now(),l=rec[rec.length-1];if(l&&l.p===p&&n-lastT<250&&v>0&&v<100)l.v=v;else if(rec.length<60)rec.push({p,v,dt:rec.length?Math.round((n-lastT)/10)*10:0});lastT=n;drawRec()}draw();if(M&&M.on)M.on(p,v,old)};
+const stopAll=()=>{timers.forEach(clearTimeout);timers=[]},world=x=>{stopAll();for(const p in D)D[p]=0;pos=x||0;crash=false;btn=held;draw()},clearRec=()=>{rec=[];drawRec()};
+const win=t=>{const i=cur;M=null;btn=held;S.mis[i]=1;save();list();talk('過關！'+t);$('mnext').hidden=i>=6},lose=t=>{M=null;btn=held;talk(t+' 按「重來」再試一次。',true)};
+const MS=[
+{t:'點亮車燈',h:'讓 GPIO 4 輸出 HIGH，看電從哪裡走到哪裡。',auto:1,o:{4:'b'},go:()=>({on(){if(D[4]===100)win('你輸出 3.3V，S8050 就替你打開 LED。')}}),c:`digitalWrite(4, HIGH);`},
+{t:'閃三下',h:'開、關算一下。第一次亮起後，6 秒內閃完三下。',auto:1,o:{4:'b'},go:()=>{const m={c:0,on(p,v,o){if(p!==4)return;if(v>0&&!o&&!m.t)m.t=performance.now();if(!v&&o&&m.t){m.c++;if(m.c>=3)win('三下用了 '+((performance.now()-m.t)/1000).toFixed(1)+' 秒。ESP32 可以每次都一樣準。')}},tick(n){if(m.t&&n-m.t>6000)lose('超過 6 秒了。')}};return m},c:`for (int i = 0; i < 3; i++) {
+  digitalWrite(4, HIGH);
+  delay(300);
+  digitalWrite(4, LOW);
+  delay(300);
+}`},
+{t:'半亮',h:'GPIO 只有 0 和 1。用滑桿把 GPIO 4 調到 45% 到 55%，停住一秒。',auto:1,o:{4:'s'},go:()=>{const m={tick(n){if(D[4]>=45&&D[4]<=55){m.t=m.t||n;if(n-m.t>1000)win('它其實在很快地開和關，一半時間亮、一半時間暗。這就是第 5 章的 PWM。')}else m.t=0}};return m},c:`analogWrite(4, 128);  // 0 到 255，128 大約一半`},
+{t:'倒車入庫',h:'車子停在前面。用 GPIO 16 倒車，停進藍色格子，停住一秒。',x:70,auto:1,o:{15:'b',16:'b'},go:()=>{const m={tick(n){if(pos>=10&&pos<=25&&vel()===0){m.t=m.t||n;if(n-m.t>1000)win('兩支腳決定方向：一支 HIGH、一支 LOW。兩支一樣就不走。')}else m.t=0}};return m},c:`digitalWrite(15, LOW);
+digitalWrite(16, HIGH);  // 後退
+delay(3300);             // 只能猜時間，電池變弱就不準了
+digitalWrite(16, LOW);   // 停`},
+{t:'撞牆前停車',h:'用 GPIO 15 前進。上面的 GPIO 6 一變成 0，馬上把馬達關掉。',auto:1,o:{15:'b'},i:[6],go:()=>({tick(){if(crash)lose('撞牆了！');else if(sen()===0&&vel()===0)win('你做的事叫輪詢：一直讀感測器，再決定動作。')}}),c:`digitalWrite(15, HIGH);
+while (digitalRead(6) == HIGH) {
+  // 一直看，直到感測器說有東西
+}
+digitalWrite(15, LOW);`},
+{t:'比反應力',h:'按開始後盯著 GPIO 5。它一變成 0，就讓蜂鳴器響；變回 1 就關掉。共三次。',o:{7:'b'},i:[5],go:()=>{const m={a:[],nx:performance.now()+1500+Math.random()*2000,on(p,v){if(p!==7||!v)return;if(!btn){lose('還沒有人按，你就先響了。');return}if(!m.hit){m.hit=performance.now();m.a.push(Math.round(m.hit-m.dn));talk('這次 '+m.a[m.a.length-1]+' 毫秒')}},tick(n){if(!btn&&m.nx&&n>m.nx){btn=true;m.dn=n;m.hit=0;m.nx=0}else if(btn&&!m.hit&&n-m.dn>2000)lose('超過 2 秒才反應。');else if(btn&&m.hit&&n-m.hit>700){btn=false;if(m.a.length<3)talk('關掉蜂鳴器，等下一次。')}else if(!btn&&!m.nx&&!D[7]){if(m.a.length>=3)win('平均 '+Math.round(m.a.reduce((x,y)=>x+y)/3)+' 毫秒。專心盯著這支腳的 ESP32，不到 1 毫秒就能反應。');else m.nx=n+1000+Math.random()*2000}}};return m},c:`while (true) {
+  bool pressed = digitalRead(5) == LOW;
+  digitalWrite(7, pressed ? HIGH : LOW);
+}`},
+{t:'三件事一起',h:'開車的同時：車燈閃至少三下，有人按鈕就響蜂鳴器，最後在撞牆前停下。可以用滑桿開慢一點。',auto:1,o:{4:'b',7:'b',15:'s'},i:[5,6],go:()=>{const m={c:0,on(p,v,o){if(p===4&&!v&&o>0&&vel()>0)m.c++;if(p===7&&v&&btn){m.ok=1;talk('有聽到按鈕，繼續！')}},tick(n){if(crash){lose('撞牆了！');return}if(!m.p&&pos>30){m.p=n;btn=true}if(m.p&&btn&&n-m.p>2500)btn=false;if(m.p&&!m.ok&&n-m.p>2500){lose('有人按鈕，你沒聽到。');return}if(sen()===0&&vel()===0){if(m.c<3)lose('車停好了，但車燈只閃了 '+m.c+' 下。');else if(m.ok&&!D[7])win('手忙腳亂吧？這就是需要多工的原因，接下來兩章會教。')}}};return m},c:`// 每件事只做一點點，馬上換下一件，不用 delay
+unsigned long last = 0;
+bool lamp = false;
+
+void loop() {
+  digitalWrite(15, digitalRead(6));                    // 看路
+  digitalWrite(7, digitalRead(5) == LOW ? HIGH : LOW); // 聽按鈕
+  if (millis() - last > 300) {                         // 閃燈
+    last = millis();
+    lamp = !lamp;
+    digitalWrite(4, lamp);
+  }
+}`},
+{t:'自由玩',h:'所有腳位都給你，隨便試。也可以按住最下面的按鈕，扮演外面的人。',free:1,o:{4:'s',7:'b',15:'s',16:'b'},i:[5,6]}];
+const list=()=>{$('mlist').innerHTML=MS.map((m,i)=>`<button aria-pressed="${i===cur}" data-ok="${S.mis[i]?1:0}" aria-label="${m.free?'自由玩':'第 '+(i+1)+' 關：'+m.t}">${m.free?'自由玩':i+1}</button>`).join('');[...$('mlist').children].forEach((b,i)=>b.onclick=()=>pick(i))};
+const begin=()=>{const m=MS[cur];world(m.x);clearRec();$('mnext').hidden=true;M=m.free?null:m.go()};
+const pick=i=>{cur=i;const m=MS[i];insKey='';$('mno').textContent=m.free?'沒有任務':`第 ${i+1} 關，共 7 關`;$('mt').textContent=m.t;$('mh').textContent=m.h;$('mcode').textContent=m.c||'';$('ansd').hidden=!m.c;$('ansd').open=false;$('park').setAttribute('opacity',i===3?.5:0);$('press').hidden=!m.free;$('insw').hidden=!(m.i||[]).length;
+OUT.forEach(([p])=>{const k=m.o[p],s=$('s'+p);$('pr'+p).hidden=!k;if(s)s.hidden=k!=='s';$('q'+p).classList.toggle('dimd',!k);$('pl'+p).classList.toggle('dimd',!k)});$('qm').classList.toggle('dimd',!m.o[15]&&!m.o[16]);[5,6].forEach(p=>{const u=(m.i||[]).includes(p);$('q'+p).classList.toggle('dimd',!u);$('pl'+p).classList.toggle('dimd',!u)});
+begin();list();if(m.free){$('mgo').textContent='全部歸零';talk('')}else if(m.auto){$('mgo').textContent='重來';talk('直接操作下面的腳位。')}else{M=null;$('mgo').textContent='開始';talk('準備好就按開始。')}};
+$('mgo').onclick=()=>{const m=MS[cur];begin();$('mgo').textContent=m.free?'全部歸零':'重來';talk(m.free?'':m.auto?'重來一次。':'開始！盯著 GPIO 5。')};$('mnext').onclick=()=>pick(cur+1);
+OUT.forEach(([p])=>{$('l'+p).onclick=()=>set(p,0);$('h'+p).onclick=()=>set(p,100);if($('s'+p))$('s'+p).oninput=()=>set(p,+$('s'+p).value)});
+const hold=v=>{held=v;if(!M)btn=v};$('press').onpointerdown=()=>hold(true);addEventListener('pointerup',()=>held&&hold(false));addEventListener('pointercancel',()=>held&&hold(false));$('press').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)hold(true)};$('press').onkeyup=()=>hold(false);$('press').onblur=()=>held&&hold(false);
+$('clr').onclick=clearRec;$('replay').onclick=()=>{if(!rec.length){talk('還沒有動作可以重播。先動一下腳位。');return}const keep=rec.slice();M=null;world(MS[cur].x);rec=keep;talk('ESP32 正在照著你的程式做……');let t=400;rec.forEach(r=>{t+=r.dt;timers.push(setTimeout(()=>set(r.p,r.v,true),t))});timers.push(setTimeout(()=>talk('做完了。它每次都會照同樣的順序和時間做。'),t+300))};
+let pt=0;const tickAll=n=>{const dt=Math.min(.1,(n-pt)/1000);pt=n;const v=vel();pos=Math.max(0,pos+v*dt);if(pos>=96&&!crash){pos=96;crash=true;if(!M)talk('撞牆了！按「'+$('mgo').textContent+'」再來。',true)}ang+=v*dt*30;$('carg').setAttribute('transform',`translate(${pos*2.8} 0)`);$('spin').setAttribute('transform',`rotate(${ang} 300 54)`);inp();if(M&&M.tick)M.tick(n);requestAnimationFrame(tickAll)};
+pick(0);drawRec();requestAnimationFrame(tickAll);
+// ---- 每章的挑戰 ----
+const X={loop:['車子的馬達用電池，ESP32 用 USB。為什麼兩邊的 GND 一定要接在一起？畫出訊號走的那一圈。','GPIO 的訊號進到驅動板以後，要有路回到 ESP32，迴路才完整。而且電壓是比出來的：GND 不相連，驅動板就不知道 3.3V 是比誰高 3.3V。'],parts:['5V 經過一顆二極體再給馬達，馬達拿到幾伏？兩顆串起來呢？','大約 4.3V 和 3.6V，每顆吃掉約 0.7V。想把電壓降一點點時，可以故意這樣做。'],fly:['加了二極體，繼電器放開的速度會慢一點點。為什麼？','關掉以後，電流還在線圈和二極體之間繞圈，慢慢才停。電流還在，磁力就還在，所以接點會晚一點放開。'],pwm:['伺服馬達每 20 毫秒收到一個脈波：開 1 毫秒是最左，2 毫秒是最右。要它停在正中間，工作週期是百分之幾？','正中間要開 1.5 毫秒。1.5 ÷ 20 = 7.5%。所以伺服馬達的 PWM 永遠只在 5% 到 10% 之間變化。'],comm:['UART 用 115200 鮑率，每個字元連起始和停止共 10 個位元。一秒最多送幾個字元？送 1000 個字要多久？','115200 ÷ 10 = 11520 個字元。1000 個字大約 87 毫秒。'],osi:['手機只有幾個 CPU 核心，卻能「同時」開幾十個 App。它怎麼做到的？App 太多為什麼會卡？','排程器讓每個 App 輪流用 CPU，每次只用幾毫秒，換得很快，看起來就像同時。App 太多時，每個輪到的時間變少，記憶體也不夠分，就會卡。'],ohm:['你只有三顆 330Ω，怎麼接出 110Ω、165Ω 和 495Ω？','三顆並聯是 110Ω。兩顆並聯是 165Ω。兩顆並聯後再串一顆，165 + 330 = 495Ω。接好用電表驗證。'],gpio:['用四顆 LED 顯示 0 到 15 的二進位，每秒加 1。每顆都要有自己的電阻。','用 bitRead(n, i) 取出第 i 位，再用 for 迴圈寫到四支 GPIO。n 加到 16 就歸零。'],bjt:['只用兩顆 S8050 和電阻，不寫程式，做出「A 和 B 都是 HIGH，LED 才亮」。再改成「任何一個 HIGH 就亮」。','AND：兩顆上下串起來，上面的 E 接下面的 C，兩道門都要開。OR：兩顆並排，C 接 C、E 接 E，開一道門就通。每個 B 都要有自己的 1kΩ。'],meter:['LED 暗暗的。量到 B 約 0.6V，C 約 0.6V，E 是 0V。是哪個零件拿錯了？','C 沒降到 0.2V 以下，門只開了一點。最可能是 B 的 1kΩ 拿成 100kΩ，小電流不夠。'],sci:['把 330Ω 換掉，但不准動電阻，只准改程式，讓 LED 平均電流剩一半。怎麼證明？','用 PWM 50%。電表量電阻兩端的平均電壓，會接近原本的一半。有示波器的話，可以看到它其實一直在全開和全關之間切換。'],logic:['半加器只能加兩個位元。加上「前一位的進位 C」，做出全加器，再用它算 3 + 3。','和是 A XOR B XOR C。進位是 (A AND B) OR (C AND (A XOR B))。011 + 011 = 110，就是 6。'],cpu:['CPU 只會 ADD、SUB 和 JNZ（不是 0 就跳），沒有乘法。怎麼算 3 × 4？','先把 R3 設成 0，R2 設成 4。重複做：R3 加 3，R2 減 1，R2 不是 0 就跳回去。跑四圈，R3 就是 12。'],multi:['不用 FreeRTOS，也不用 delay，讓兩顆 LED 分別每 300 和 700 毫秒切換一次。','每顆燈各記一個 last。loop 裡檢查 millis() - last 是否超過自己的時間，超過就切換並更新 last。你剛寫出了最簡單的排程。'],os:['加一個 run 指令：檔案內容是 led on;uptime;led off，它會一個一個執行。','用 indexOf(\';\') 切開字串，每一段都交給 runCommand()。恭喜，你做出了腳本語言。想想看：檔案裡如果寫著 run 自己，會怎樣？'],car:['車子時速變兩倍，煞車距離也是兩倍嗎？先猜，再用你的車量。','通常不只兩倍。滑行時，煞車距離大約和速度的平方有關，兩倍速大約要四倍距離。每種速度至少量三次，取平均。']};
+Object.entries(X).forEach(([i,[q,a]])=>{const d=document.createElement('div');d.className='lab';d.innerHTML='<h3>進階挑戰</h3><p></p><details><summary>先想五分鐘，再看答案</summary><p></p></details>';const p=d.querySelectorAll('p');p[0].textContent=q;p[1].textContent=a;$(i).firstElementChild.lastElementChild.before(d)});
+}</script></body></html>

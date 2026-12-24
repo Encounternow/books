@@ -21,4 +21,13 @@ for dir in */; do
   echo "== 建置 $dir =="
   mdbook build "$dir" --dest-dir "$PWD/_site/$dir"
 done
+# 互動書：不是 mdBook，資料夾裡只有 index.html（沒有 book.toml），整個資料夾照原樣複製
+for dir in */; do
+  dir="${dir%/}"
+  [ "$dir" = "_site" ] && continue
+  [ -f "$dir/book.toml" ] && continue
+  [ -f "$dir/index.html" ] || continue
+  echo "== 複製 $dir（互動書） =="
+  cp -R "$dir" "_site/$dir"
+done
 echo "完成：open _site/index.html"

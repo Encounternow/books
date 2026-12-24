@@ -4,6 +4,7 @@
 
 | 資料夾 | 書名 | 網址 |
 |---|---|---|
+| `electric-play/` | 讓電聽你的話：給國小高年級的互動電子與電腦入門（單一互動網頁，不是 mdBook） | https://book.vichuang.tw/electric-play/ |
 | `electric/` | 動手玩電：給國中生的電學、電子學與電路學實作課 | https://book.vichuang.tw/electric/ |
 | `physics/` | 動手玩物理：家裡就能做的國中物理實驗課 | https://book.vichuang.tw/physics/ |
 | `chemistry/` | 廚房裡的化學：安全又好玩的國中化學實驗課 | https://book.vichuang.tw/chemistry/ |
@@ -49,6 +50,14 @@ brew install mdbook          # 只要裝一次
    同一段再加上 `additional-css = ["theme/custom.css"]` 與 `additional-js = ["theme/font-size.js", "theme/gestures.js"]`，並從任何一本書複製 `theme/custom.css`、`theme/font-size.js`、`theme/gestures.js` 過來（字級設定、讀者調字級的按鈕、每一頁「回到書架」的連結，以及手機上左右滑動換章的手勢）。
 3. 在根目錄 `index.html` 的書架加一個連結。
 4. 推上 `main`。
+
+## 互動書（不是 mdBook 的書）
+
+`electric-play/` 整本書是一個自己包含樣式和程式的 `index.html`，沒有 `book.toml`。`build.sh` 會把這種資料夾（有 `index.html`、沒有 `book.toml`）照原樣複製到 `_site/`。
+
+- 要改內容，直接編輯 `electric-play/index.html`。每一章是一個 `<section id="...">`，互動的程式在檔案最後的 `<script>`。
+- 字級沿用書架的設定（`localStorage` 的 `book-font-scale`），導覽列最左邊是「書架」的連結。
+- 讀者的進度和實驗紀錄存在瀏覽器的 `localStorage`（鍵名 `tame-electricity-1`），改章節的 `id` 會讓舊進度對不上。
 
 ## 部署
 
