@@ -112,7 +112,7 @@ window.Lab = (function () {
     });
     el.appendChild(wire([[ml, mt], [ml, mt + ph], [ml + pw, mt + ph]], 'ax'));
     if (o.xl) el.appendChild(txt(ml + pw, ht - 6, o.xl, 'end', 'sm'));
-    if (o.yl) el.appendChild(txt(4, 11, o.yl, 'start', 'sm'));
+    if (o.yl) el.appendChild(txt(ml + 8, 14, o.yl, 'start', 'sm b'));
     el.appendChild(layer);
     return {
       el: el, X: X, Y: Y, layer: layer,

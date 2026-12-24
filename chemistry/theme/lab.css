@@ -1,0 +1,57 @@
+/* 互動元件的樣式。每本書的 theme/lab.css 都是這個檔的副本（來源：tools/lab/lab.css）。 */
+.lab { border: 1px solid var(--table-border-color, #ccc); border-left: 5px solid #e5a50a; border-radius: 10px; padding: 14px 16px 10px; margin: 1.5em 0; background: var(--quote-bg, #f6f6f6); }
+.lab:empty::before { content: "互動元件載入中…"; opacity: .6; }
+.lab .lab-t { font-weight: 700; margin: 0 0 8px; }
+.lab .lab-t::before { content: "動手試 "; color: #b07d00; }
+.lab svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 4px auto 8px; overflow: visible; }
+.lab svg text { fill: currentColor; font-size: 19px; font-family: inherit; }
+.lab svg text.sm { font-size: 16px; opacity: .85; }
+.lab svg text.b { font-weight: 700; }
+.lab svg text.big { font-size: 23px; font-weight: 700; }
+.lab svg .w { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lab svg polygon.w { fill: none; }
+.lab svg .f { fill: currentColor; }
+.lab svg .dim { opacity: .3; }
+.lab svg .g { fill: none; stroke: currentColor; stroke-width: 1; opacity: .16; }
+.lab svg .ax { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .6; }
+.lab svg .c1 { fill: none; stroke: #2f81f7; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+.lab svg .c2 { fill: none; stroke: #e5534b; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+.lab svg .c3 { fill: none; stroke: #3fa55b; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+.lab svg .c4 { fill: none; stroke: #d98a2b; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+.lab svg .dash { stroke-dasharray: 5 5; stroke-width: 1.8; }
+.lab svg .d1 { fill: #2f81f7; } .lab svg .d2 { fill: #e5534b; } .lab svg .d3 { fill: #3fa55b; } .lab svg .d4 { fill: #d98a2b; }
+.lab svg text.t1 { fill: #2f81f7; } .lab svg text.t2 { fill: #e5534b; } .lab svg text.t3 { fill: #3fa55b; } .lab svg text.t4 { fill: #d98a2b; }
+.lab svg .box { fill: var(--bg, #fff); stroke: currentColor; stroke-width: 2; }
+.lab svg .hot { stroke: #e5534b; }
+.lab svg .flow { fill: none; stroke: #e5a50a; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 19; animation: labflow 1s linear infinite; }
+.lab svg .flow.red { stroke: #e5534b; }
+@keyframes labflow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .lab svg .flow { animation: none; } }
+.lab .lab-row { display: grid; grid-template-columns: auto 1fr minmax(4em, auto); gap: 4px 12px; align-items: center; margin: 6px 0; }
+.lab .lab-row input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+.lab .lab-row input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: rgba(128,128,128,.45); }
+.lab .lab-row input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(128,128,128,.45); }
+.lab .lab-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #e5a50a; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.lab .lab-row input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #e5a50a; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.lab .lab-row output { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab .lab-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.lab .lab-btns button { font: inherit; font-size: .95em; padding: 6px 14px; min-height: 40px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.lab .lab-btns button[aria-pressed=true] { background: #e5a50a; border-color: #e5a50a; color: #1f2328; font-weight: 700; }
+.lab .lab-btns.lab-act button { border-radius: 8px; background: var(--bg, #fff); }
+.lab .lab-btns button:focus-visible, .lab input:focus-visible { outline: 3px solid #2f81f7; outline-offset: 2px; }
+.lab .lab-out { margin: 8px 0 4px; line-height: 1.6; }
+.lab .lab-out b { font-variant-numeric: tabular-nums; }
+.lab .lab-out .warn { color: #d1242f; font-weight: 700; }
+.lab .lab-out .ok { color: #1a7f37; font-weight: 700; }
+.lab input[type=text], .lab input[type=number], .lab select { font: inherit; padding: 6px 8px; border: 1.5px solid currentColor; border-radius: 8px; background: var(--bg, #fff); color: inherit; }
+.lab .lab-sel { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; max-width: 22em; }
+.lab .lab-sel select { min-width: 0; width: 100%; }
+@media (max-width: 600px) {
+  .lab { padding: 12px 10px 8px; margin-left: -6px; margin-right: -6px; }
+  .lab .lab-row { grid-template-columns: 1fr auto; }
+  .lab .lab-row input[type=range] { grid-column: 1 / -1; grid-row: 2; }
+}
+.lab table { margin: 8px auto; }
+.lab td, .lab th { text-align: center; }
+/* 圖：SVG 檔一律白底卡片，深色主題也看得清楚 */
+.content img[src$=".svg"] { padding: 6px; }

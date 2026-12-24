@@ -348,7 +348,7 @@ class Dia:
     def __init__(self, w, h, fs=15):
         self.w, self.h, self.fs, self.o = w, h, fs, []
         self.defs = ('<defs>' + ''.join(
-            f'<marker id="a{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+            f'<marker id="a{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" '
             f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
             for i, c in enumerate(COLS)) + '</defs>')
 
@@ -385,6 +385,13 @@ class Dia:
             self.text(x + w / 2, y + h / 2 + fs * 0.36 - (n - 1) * fs * 0.65, s, tc or INK, fs, bold=bold)
         return self
 
+    def arrow(self, x1, y1, x2, y2, c=INK, sw=2.5, label='', dx=0, dy=-8, fs=None, anchor='middle'):
+        """力或方向的箭頭，label 放在箭頭中間偏移 (dx, dy)"""
+        self.line([(x1, y1), (x2, y2)], c, sw, arrow='end')
+        if label:
+            self.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, label, c, fs or self.fs - 1, anchor)
+        return self
+
     def circle(self, x, y, r, c=INK, fill='#fff', sw=2):
         return self.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{c}" stroke-width="{sw}"/>')
 
@@ -417,7 +424,7 @@ class Plot(Dia):
                 y += 22
             self.tops.append(y)
             y += ph + 22
-        super().__init__(w, y + (18 if xt else 6), fs)
+        super().__init__(w, y + (34 if xt else 6), fs)
         for n, (title, yr, yt) in enumerate(panels):
             t = self.tops[n]
             if title:
@@ -429,7 +436,7 @@ class Plot(Dia):
                 if v != yr[0]:
                     self.line([(left, yy), (left + self.pw, yy)], '#d8dee4', 1, dash='3 4')
             self.line([(left, t - 4), (left, t + ph), (left + self.pw + 8, t + ph)], GREY, 1.5)
-            self.text(left + self.pw + 10, t + ph + 16, xl, GREY, fs - 1, 'end')
+            self.text(left + self.pw + 10, t + ph + (36 if (xt and n == len(panels) - 1) else 16), xl, GREY, fs - 1, 'end')
         if xt:
             for v, lab in xt:
                 xx = self.X(v)
@@ -454,6 +461,11 @@ class Plot(Dia):
 
     def note(self, n, x, y, s, c=INK, anchor='start', fs=None):
         return self.text(self.X(x), self.Y(n, y), s, c, fs or self.fs - 1, anchor)
+
+    def dots(self, n, pts, c=BLUE, r=4.5):
+        for x, y in pts:
+            self.dot(self.X(x), self.Y(n, y), c, r)
+        return self
 
     def span(self, n, x1, x2, y, s, c=INK):
         """◄──► 標一段時間"""
