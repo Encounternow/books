@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""書架共用的畫圖工具：把電路圖、波形圖、示波器畫面、方塊圖畫成 SVG。
+
+每本書的 figs/*.py 會用到這裡的東西：
+  Chapter   讀章節、把第 k 個沒有語言標記的 ``` 區塊換成圖或互動元件
+  sch       電路圖（用 schemdraw 畫標準符號）
+  Plot      座標圖／波形圖
+  Scope     示波器畫面（10×8 格）
+  Dia       自由畫：方塊、箭頭、文字
+需要：pip install schemdraw
+"""
+import re, math, subprocess, pathlib, html
+import schemdraw, schemdraw.elements as elm, schemdraw.logic as logic
+
+schemdraw.use('svg')
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FONT = "-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif"
+INK, RED, BLUE, GREEN, ORANGE, GREY, YEL, PURPLE = ('#1f2328', '#d1242f', '#0969da', '#1a7f37',
+                                                    '#bc4c00', '#6e7781', '#bf8700', '#8250df')
+esc = html.escape
+
+
+def tw(s, fs):
+    """估計文字寬度：全形字算 1 個字高，其他算 0.58"""
+    return sum(fs if ord(c) > 0x2E7F else fs * 0.58 for c in s)
+
+
+# ---------------------------------------------------------------- 章節替換
+GRID_H = re.compile(r'^\s+a\s+b\s+c\s+d\s+e\s*$')
+GRID_R = re.compile(r'^\s*(\d+|⋮)\s+(\S.*)$')
+
+
+class Chapter:
+    def __init__(self, book, stem):
+        self.book, self.stem = book, stem
+        self.path = ROOT / book / 'src' / (stem + '.md')
+        self.img = ROOT / book / 'src' / 'images'
+        self.img.mkdir(exist_ok=True)
+        # 永遠從「還沒換圖」的版本開始，重跑幾次結果都一樣
+        base = subprocess.run(['git', '-C', str(ROOT), 'show', f'{BASE}:{book}/src/{stem}.md'],
+                              capture_output=True, text=True, check=True).stdout
+        self.L = base.split('\n')
+        self.bs = []
+        i = 0
+        while i < len(self.L):
+            m = re.match(r'^(\s*)```(\w*)\s*$', self.L[i])
+            if m:
+                j = i + 1
+                while not re.match(r'^\s*```\s*$', self.L[j]):
+                    j += 1
+                if m.group(2) in ('', 'text'):
+                    self.bs.append((i, j))
+                i = j
+            i += 1
+        self.reps = {}
+        self.subs = []
+        global CUR
+        CUR = self
+
+    def block(self, k):
+        i, j = self.bs[k - 1]
+        return self.L[i + 1:j]
+
+    def rep(self, k, md, rest=True):
+        """把第 k 個區塊換成 md；rest=True 時，區塊後半的麵包板格子與說明自動轉成表格和條列"""
+        top, tail = split(self.block(k))
+        extra = convert_rest(tail) if (rest and tail) else ''
+        self.reps[k] = (md.strip('\n') + ('\n\n' + extra if extra else '')).strip('\n')
+
+    def after(self, k, md):
+        """在第 k 個區塊後面加東西（區塊本身不動，或已經 rep 過）"""
+        i, j = self.bs[k - 1]
+        cur = self.reps.get(k)
+        if cur is None:
+            cur = '\n'.join(self.L[i:j + 1])
+        self.reps[k] = cur + '\n\n' + md.strip('\n')
+
+    def sub(self, old, new):
+        """改正文裡的一句話（必須剛好出現一次）"""
+        self.subs.append((old, new))
+
+    def save(self):
+        out, pos = [], 0
+        for k, (i, j) in enumerate(self.bs, 1):
+            if k in self.reps:
+                out += self.L[pos:i] + self.reps[k].split('\n')
+                pos = j + 1
+        out += self.L[pos:]
+        t = '\n'.join(out)
+        for a, b in self.subs:
+            assert t.count(a) == 1, (self.stem, a, t.count(a))
+            t = t.replace(a, b)
+        import sys
+        if '--apply' in sys.argv:      # 不加 --apply 只重畫圖，不動章節文字
+            self.path.write_text(t, encoding='utf8')
+        print(f'{self.stem}: 換了 {len(self.reps)}/{len(self.bs)} 個區塊' + ('' if '--apply' in sys.argv else '（只重畫圖）'))
+
+
+BASE = '8c2e509'   # 換圖之前的最後一個 commit：圖的產生程式永遠從這一版的文字開始換
+CUR = None
+
+
+def split(lines):
+    for n, l in enumerate(lines):
+        if re.match(r'^\s*麵包板', l) or GRID_H.match(l) or re.match(r'^\s*說明：', l) or re.match(r'^\s*[＋+]軌', l):
+            top = lines[:n]
+            while top and not top[-1].strip():
+                top.pop()
+            return top, lines[n:]
+    return lines, []
+
+
+def convert_rest(lines):
+    """麵包板文字格子 → Markdown 表格；• 說明 → 條列；其他行 → 段落"""
+    out, rows, bul = [], [], []
+
+    def flush_rows():
+        if rows:
+            if all(r.rstrip().endswith('|  |') for r in rows):      # 沒有任何說明就不要那一欄
+                out.append('| 列 | a | b | c | d | e |\n|:-:|:-:|:-:|:-:|:-:|:-:|\n' + '\n'.join(r.rstrip()[:-4].rstrip() + ' |' for r in rows))
+            else:
+                out.append('| 列 | a | b | c | d | e | 說明 |\n|:-:|:-:|:-:|:-:|:-:|:-:|---|\n' + '\n'.join(rows))
+            rows.clear()
+
+    def flush_bul():
+        if bul:
+            out.append('\n'.join('- ' + b for b in bul))
+            bul.clear()
+    for l in lines:
+        s = l.strip()
+        if not s:
+            continue
+        if GRID_H.match(l):
+            flush_bul()
+            continue
+        m = GRID_R.match(l)
+        if m:
+            flush_bul()
+            body, _, note = m.group(2).partition('←')
+            cells = body.split()
+            if m.group(1) == '⋮':
+                rows.append('| ⋮ |  |  |  |  |  | ' + note.strip() + ' |')
+                continue
+            if len(cells) == 5:
+                cells = ['' if c == '○' else ('↕' if c == '│' else c) for c in cells]
+                rows.append(f'| {m.group(1)} | ' + ' | '.join(cells) + f' | {note.strip()} |')
+                continue
+            raise ValueError('看不懂的麵包板列：' + l)
+        flush_rows()
+        if s.startswith('•'):
+            bul.append(s[1:].strip())
+        elif bul and l.startswith('     '):
+            bul[-1] += s
+        elif re.match(r'^[＋+－-]軌', s):
+            name, _, note = s.partition('←')
+            bul.append(name.split()[0] + '：' + note.strip())
+        elif s == '說明：':
+            flush_bul()
+        else:
+            flush_bul()
+            out.append(s)
+    flush_rows()
+    flush_bul()
+    return '\n\n'.join(out)
+
+
+def LAB(name, **kw):
+    """互動元件的掛載點（theme/lab.js 會把它畫出來）"""
+    attrs = ''.join(f' data-{k}="{esc(str(v))}"' for k, v in kw.items())
+    return f'<div class="lab" data-lab="{name}"{attrs}></div>'
+
+
+def _write(name, svg, alt):
+    (CUR.img / f'{name}.svg').write_text(svg, encoding='utf8')
+    return f'![{alt}](images/{name}.svg)'
+
+
+# ---------------------------------------------------------------- 電路圖（schemdraw）
+def _fix(svg, scale=1.0):
+    """schemdraw 不會量中文字寬：重新算外框，換字型和墨色"""
+    m = re.search(r'viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"', svg)
+    x0, y0, w, h = map(float, m.groups())
+    x1, y1 = x0 + w, y0 + h
+    for t in re.finditer(r'<text x="([-\d.e]+)" y="([-\d.e]+)"([^>]*)>(.*?)</text>', svg, flags=re.S):
+        x, y, at, body = float(t.group(1)), float(t.group(2)), t.group(3), t.group(4)
+        fs = float(re.search(r'font-size="([\d.]+)"', at).group(1))
+        anc = re.search(r'text-anchor="(\w+)"', at).group(1)
+        lines = re.findall(r'<tspan[^>]*>(.*?)</tspan>', body) or [body]
+        wd = max(tw(html.unescape(s), fs) for s in lines)
+        lx = x - wd if anc == 'end' else (x - wd / 2 if anc == 'middle' else x)
+        x0, x1 = min(x0, lx - 4), max(x1, lx + wd + 4)
+        y0, y1 = min(y0, y - fs * 0.8), max(y1, y + fs * (len(lines) + 0.6))
+    x0 -= 8; y0 -= 8; x1 += 8; y1 += 8
+    w, h = x1 - x0, y1 - y0
+    svg = re.sub(r'<svg[^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*scale:.0f}" height="{h*scale:.0f}" '
+                 f'viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" font-family="{FONT}">', svg, count=1)
+    svg = svg.replace('font-family="sans"', '').replace('stroke:black', f'stroke:{INK}')
+    svg = svg.replace('fill="black"', f'fill="{INK}"').replace('fill:black', f'fill:{INK}')
+    return svg
+
+
+def sch(name, build, alt='', unit=2.0, fs=15, scale=1.0):
+    d = schemdraw.Drawing(show=False)
+    d.config(unit=unit, fontsize=fs, lw=2)
+    build(d)
+    return _write(name, _fix(d.get_imagedata('svg').decode(), scale), alt)
+
+
+def _el(e, l, **k):
+    """零件加標籤；標籤比零件長就把零件拉長（1 單位大約 36px）"""
+    e = e.label(l, **k)
+    need = max(tw(x, 15) for x in str(l).split('\n')) / 36 + 0.5
+    return e.length(need) if need > 2.0 else e
+
+
+def R(l='', **k): return _el(elm.Resistor(), l, **k)
+def LED(l='LED', color=None, loc='bot'):
+    e = _el(elm.LED(), l, loc=loc)
+    return e.fill(color) if color else e
+def Di(l='', loc='bot'): return _el(elm.Diode(), l, loc=loc)
+def C(l='', **k): return _el(elm.Capacitor(), l, **k)
+def CP(l='', **k): return _el(elm.Capacitor(polar=True), l, **k)
+def BTN(l='按鈕'): return _el(elm.Button(), l)
+def SW(l='開關'): return _el(elm.Switch(), l)
+def BAT(l=''): return _el(elm.Battery(), l)
+def CELL(l=''): return _el(elm.BatteryCell(), l)
+def IND(l=''): return _el(elm.Inductor2(), l)
+def MOT(l=''): return _el(elm.Motor(), l)
+def POT(l=''): return _el(elm.Potentiometer(), l)
+def LDR(l='LDR'): return _el(elm.Photoresistor(), l)
+def VM(l=''): return elm.MeterV().label(l)
+def AM(l=''): return elm.MeterA().label(l)
+def BUZ(l='蜂鳴器'): return _el(elm.Speaker(), l)
+def W(n=None):
+    e = elm.Line()
+    return e.length(n) if n else e
+
+
+def T(d, text, loc='left', at=None, **k):
+    """端點：空心圓加文字"""
+    e = elm.Dot(open=True).label(text, loc=loc, **k)
+    return d.add(e.at(at) if at is not None else e)
+
+
+def chain(d, *items, direction='right'):
+    """一條直線的電路：字串是端點或節點的名字，其餘是零件"""
+    out = []
+    n = len(items)
+    for i, it in enumerate(items):
+        if isinstance(it, str):
+            loc = 'left' if i == 0 else ('right' if i == n - 1 else 'top')
+            if direction == 'down':
+                loc = 'top' if i == 0 else ('bot' if i == n - 1 else 'right')
+            out.append(T(d, it, loc))
+        elif callable(it) and not isinstance(it, elm.Element):
+            out.append(it(d))
+        else:
+            out.append(d.add(getattr(it, direction)()))
+    return out
+
+
+def MET(kind, name):
+    """串在線上的電表（kind：'A' 或 'V'），兩端標紅棒、黑棒。給 chain() 用"""
+    def f(d):
+        L = max(2.6, tw(name, 15) / 36 + 0.6)
+        e = d.add((elm.MeterA() if kind == 'A' else elm.MeterV()).right().length(L).label(name))
+        d.add(elm.Label().at((e.start.x + 0.5, e.start.y - 0.25)).label('紅棒', loc='bot', color=RED, fontsize=13))
+        d.add(elm.Label().at((e.end.x - 0.5, e.end.y - 0.25)).label('黑棒', loc='bot', fontsize=13))
+        return e
+    return f
+
+
+def note(d, x, y, text, color=INK, fs=13, loc='bot'):
+    return d.add(elm.Label().at((x, y)).label(text, loc=loc, color=color, fontsize=fs))
+
+
+def par(d, left, branches, right, gap=1.5, lead=0.7):
+    """並聯：branches 是幾條支路，每條是零件的清單。回傳每條支路的零件"""
+    if left is not None:
+        T(d, left, 'left')
+    d.add(elm.Line().right().length(lead))
+    a = d.here
+    n = len(branches)
+    out, ends = [], []
+    for i, br in enumerate(branches):
+        y = a.y + ((n - 1) / 2 - i) * gap
+        d.add(elm.Line().at(a).to((a.x, y)))
+        out.append([d.add(it.right()) for it in br])
+        ends.append(d.here)
+    x = max(e.x for e in ends)
+    for e in ends:
+        if e.x < x:
+            d.add(elm.Line().at(e).to((x, e.y)))
+        d.add(elm.Line().at((x, e.y)).to((x, a.y)))
+    d.add(elm.Dot().at(a)); d.add(elm.Dot().at((x, a.y)))
+    d.add(elm.Line().at((x, a.y)).right().length(lead))
+    if right is not None:
+        T(d, right, 'right')
+    return out
+
+
+def lowside(d, pin, rb, load='負載', q='2N2222', vcc='+5V', motor=False, diode=None, fet=False, pulldown=None, gnd='GND', led=None, pre=None):
+    """低邊開關：腳位 → 基極電阻 → 電晶體，負載接在集極和電源之間。回傳 dict（Q、負載、各節點）"""
+    Q = d.add((elm.NFet() if fet else elm.BjtNpn(circle=True)).label(q, loc='right', ofst=0.15))
+    ctrl, top, bot = (Q.gate, Q.drain, Q.source) if fet else (Q.base, Q.collector, Q.emitter)
+    o = {'Q': Q}
+    d.add(elm.Line().at(bot).down().length(1.9 if pulldown else 0.7)); o['gnd'] = d.here; d.add(elm.Ground().label(gnd, loc='right', ofst=(0.45, -0.1)))
+    at = ctrl
+    if pulldown:
+        d.add(elm.Line().at(ctrl).left().length(1.5)); n = d.add(elm.Dot()); at = n.start
+        d.add(elm.Resistor().at(n.start).down().toy(o['gnd']).label(pulldown, loc='bot')); d.add(elm.Ground())
+    o['rb'] = d.add(elm.Resistor().at(at).left().label(rb))
+    if pre is not None:
+        d.add(pre.left())
+    o['pin'] = d.here; T(d, pin, 'left')
+    d.add(elm.Line().at(top).up().length(1.0)); o['c'] = d.here
+    if diode:
+        d.add(elm.Dot())
+    if led:
+        o['load'] = d.add(elm.LED().up().reverse().label(led, loc='right')); d.add(elm.Resistor().up().label(load))
+    else:
+        o['load'] = d.add((elm.Motor() if motor else elm.RBox()).up())
+        note(d, o['load'].start.x - 0.8 - tw(load, 15) / 72, (o['load'].start.y + o['load'].end.y) / 2 + 0.25, load, fs=15)
+    o['t'] = d.here
+    if diode:
+        d.add(elm.Dot())
+        d.add(elm.Line().at(o['c']).right().length(1.7)); d.add(elm.Diode().up().toy(o['t']).label(diode, loc='bot')); d.add(elm.Line().left().tox(o['t']))
+    d.add(elm.Line().at(o['t']).up().length(0.4)); d.add(elm.Vdd().label(vcc))
+    return o
+
+
+def probe(d, at, text, dx=-1.6, dy=0.0, color=ORANGE):
+    """示波器探棒：箭頭指著一個點"""
+    d.add(elm.Arrow().at((at[0] + dx, at[1] + dy)).to(at).color(color).label(text, loc='left' if dx < 0 else 'right', color=color, fontsize=13))
+
+
+def loop(d, bat, *items, w=None):
+    """電池在左邊、零件排在上面的一圈迴路。回傳 (電池, [零件…])"""
+    b = d.add(elm.Battery().up().reverse().label(bat, loc='bot'))
+    es = [d.add(it.right()) for it in items]
+    d.add(elm.Line().down().toy(b.start))
+    d.add(elm.Line().left().tox(b.start))
+    return b, es
+
+
+# ---------------------------------------------------------------- 自由畫
+class Dia:
+    def __init__(self, w, h, fs=15):
+        self.w, self.h, self.fs, self.o = w, h, fs, []
+        self.defs = ('<defs>' + ''.join(
+            f'<marker id="a{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+            f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
+            for i, c in enumerate(COLS)) + '</defs>')
+
+    def raw(self, s):
+        self.o.append(s); return self
+
+    def line(self, pts, c=INK, sw=2, dash=None, arrow=None):
+        """arrow: None | 'end' | 'both'"""
+        a = ''
+        if arrow:
+            i = COLS.index(c) if c in COLS else 0
+            a = f' marker-end="url(#a{i})"' + (f' marker-start="url(#a{i})"' if arrow == 'both' else '')
+        p = ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+        d = f' stroke-dasharray="{dash}"' if dash else ''
+        return self.raw(f'<polyline points="{p}" fill="none" stroke="{c}" stroke-width="{sw}" '
+                        f'stroke-linecap="round" stroke-linejoin="round"{d}{a}/>')
+
+    def path(self, dd, c=INK, sw=2, fill='none', dash=None):
+        d = f' stroke-dasharray="{dash}"' if dash else ''
+        return self.raw(f'<path d="{dd}" fill="{fill}" stroke="{c}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"{d}/>')
+
+    def text(self, x, y, s, c=INK, fs=None, anchor='middle', bold=False):
+        fs = fs or self.fs
+        b = ' font-weight="700"' if bold else ''
+        for n, ln in enumerate(str(s).split('\n')):
+            self.raw(f'<text x="{x:.1f}" y="{y + n*fs*1.3:.1f}" font-size="{fs}" text-anchor="{anchor}" fill="{c}"{b}>{esc(ln)}</text>')
+        return self
+
+    def box(self, x, y, w, h, s='', c=INK, fill='#fff', fs=None, r=8, sw=2, tc=None, bold=False):
+        self.raw(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{c}" stroke-width="{sw}"/>')
+        if s:
+            fs = fs or self.fs
+            n = len(str(s).split('\n'))
+            self.text(x + w / 2, y + h / 2 + fs * 0.36 - (n - 1) * fs * 0.65, s, tc or INK, fs, bold=bold)
+        return self
+
+    def circle(self, x, y, r, c=INK, fill='#fff', sw=2):
+        return self.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{c}" stroke-width="{sw}"/>')
+
+    def dot(self, x, y, c=INK, r=4):
+        return self.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
+
+    def svg(self):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" '
+                f'font-family="{FONT}">{self.defs}' + ''.join(self.o) + '</svg>')
+
+    def save(self, name, alt):
+        return _write(name, self.svg(), alt)
+
+
+COLS = [INK, RED, BLUE, GREEN, ORANGE, GREY, YEL, PURPLE]
+
+
+# ---------------------------------------------------------------- 座標圖／波形
+class Plot(Dia):
+    """一張或幾張上下疊的座標圖。每一格用資料座標畫。
+    p = Plot([(標題, y 範圍, y 刻度), …], xr=(0,10), xl='時間')"""
+
+    def __init__(self, panels, xr=(0, 10), xl='時間', w=520, ph=120, left=58, right=24, fs=14, xt=None):
+        self.panels, self.xr, self.left, self.ph = panels, xr, left, ph
+        self.pw = w - left - right
+        self.tops = []
+        y = 12
+        for title, yr, yt in panels:
+            if title:
+                y += 22
+            self.tops.append(y)
+            y += ph + 22
+        super().__init__(w, y + (18 if xt else 6), fs)
+        for n, (title, yr, yt) in enumerate(panels):
+            t = self.tops[n]
+            if title:
+                self.text(left - 44, t - 10, title, fs=fs, anchor='start', bold=True)
+            for v, lab in yt:
+                yy = self.Y(n, v)
+                self.line([(left - 5, yy), (left, yy)], GREY, 1.5)
+                self.text(left - 9, yy + fs * 0.35, lab, GREY, fs - 1, 'end')
+                if v != yr[0]:
+                    self.line([(left, yy), (left + self.pw, yy)], '#d8dee4', 1, dash='3 4')
+            self.line([(left, t - 4), (left, t + ph), (left + self.pw + 8, t + ph)], GREY, 1.5)
+            self.text(left + self.pw + 10, t + ph + 16, xl, GREY, fs - 1, 'end')
+        if xt:
+            for v, lab in xt:
+                xx = self.X(v)
+                t = self.tops[-1] + ph
+                self.line([(xx, t), (xx, t + 5)], GREY, 1.5)
+                self.text(xx, t + 19, lab, GREY, fs - 1)
+
+    def X(self, x):
+        return self.left + (x - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.pw
+
+    def Y(self, n, y):
+        lo, hi = self.panels[n][1]
+        return self.tops[n] + self.ph - (y - lo) / (hi - lo) * self.ph
+
+    def curve(self, n, pts, c=BLUE, sw=2.5, dash=None):
+        return self.line([(self.X(x), self.Y(n, y)) for x, y in pts], c, sw, dash)
+
+    def fn(self, n, f, c=BLUE, a=None, b=None, steps=160, sw=2.5):
+        a = self.xr[0] if a is None else a
+        b = self.xr[1] if b is None else b
+        return self.curve(n, [(a + (b - a) * i / steps, f(a + (b - a) * i / steps)) for i in range(steps + 1)], c, sw)
+
+    def note(self, n, x, y, s, c=INK, anchor='start', fs=None):
+        return self.text(self.X(x), self.Y(n, y), s, c, fs or self.fs - 1, anchor)
+
+    def span(self, n, x1, x2, y, s, c=INK):
+        """◄──► 標一段時間"""
+        yy = self.Y(n, y)
+        self.line([(self.X(x1) + 1, yy), (self.X(x2) - 1, yy)], c, 1.5, arrow='both')
+        if y < 0:      # 畫在 0 以下的時候，字放箭頭右邊，才不會壓到橫軸
+            return self.text(self.X(x2) + 8, yy + self.fs * 0.35, s, c, self.fs - 1, 'start')
+        return self.text((self.X(x1) + self.X(x2)) / 2, yy + self.fs + 3, s, c, self.fs - 1)
+
+    def mark(self, n, x, y, s, dx=0, dy=-28, c=RED, anchor='middle'):
+        """箭頭指著一個點"""
+        X, Y = self.X(x), self.Y(n, y)
+        self.line([(X + dx, Y + dy), (X + dx * 0.15, Y + dy * 0.15)], c, 1.5, arrow='end')
+        return self.text(X + dx, Y + dy - 5 if dy < 0 else Y + dy + self.fs, s, c, self.fs - 1, anchor)
+
+
+def square(t0, t1, period, hi=5, lo=0, duty=0.5, phase=0, start_hi=None):
+    """方波的折線點"""
+    pts, t = [], t0
+    k = math.floor((t0 - phase) / period)
+    while True:
+        a = phase + k * period
+        b = a + period * duty
+        c = a + period
+        for (s, e, v) in ((a, b, hi), (b, c, lo)):
+            s2, e2 = max(s, t0), min(e, t1)
+            if e2 > s2:
+                pts += [(s2, v), (e2, v)]
+        if c >= t1:
+            break
+        k += 1
+    return pts
+
+
+# ---------------------------------------------------------------- 示波器畫面
+class Scope(Dia):
+    """10×8 格的示波器畫面。座標用「格」：x 0–10、y 以畫面中央為 0，往上為正（−4 到 +4）"""
+
+    def __init__(self, header, w=520, div=46, fs=13, footer=None):
+        self.div = div
+        self.gx = (w - div * 10) / 2
+        self.gy = 34
+        super().__init__(w, self.gy + div * 8 + 14, fs)
+        self.box(self.gx - 8, 6, div * 10 + 16, self.gy + div * 8 + 2, r=10, fill='#0d1117', c='#30363d')
+        self.text(self.gx, 25, header, '#e6edf3', fs, 'start')
+        for i in range(11):
+            self.line([(self.gx + i * div, self.gy), (self.gx + i * div, self.gy + 8 * div)], '#30363d' if i % 5 else '#484f58', 1)
+        for j in range(9):
+            self.line([(self.gx, self.gy + j * div), (self.gx + 10 * div, self.gy + j * div)], '#30363d' if j != 4 else '#484f58', 1)
+
+    def P(self, x, y):
+        return (self.gx + x * self.div, self.gy + (4 - y) * self.div)
+
+    def trace(self, pts, c='#f2cc60', zero=None, label='1'):
+        """zero：0V 基準線的 y（格），畫左邊的小三角"""
+        self.line([self.P(x, y) for x, y in pts], c, 2.5)
+        if zero is not None:
+            x, y = self.P(0, zero)
+            self.path(f'M{x-14} {y-7}L{x-2} {y}L{x-14} {y+7}z', c, 1, c)
+            self.text(x - 22, y + 5, label, c, 13, 'end', True)
+        return self
+
+    def fn(self, f, c='#f2cc60', zero=None, label='1', steps=300):
+        return self.trace([(10 * i / steps, f(10 * i / steps)) for i in range(steps + 1)], c, zero, label)
+
+    def note(self, x, y, s, c='#e6edf3', anchor='start', fs=None):
+        X, Y = self.P(x, y)
+        return self.text(X, Y, s, c, fs or self.fs, anchor)
+
+    def span(self, x1, x2, y, s, c='#e6edf3'):
+        a, b = self.P(x1, y), self.P(x2, y)
+        self.line([(a[0] + 1, a[1]), (b[0] - 1, b[1])], c, 1.5, arrow=None)
+        for (px, py), sgn in ((a, 1), (b, -1)):
+            self.path(f'M{px} {py}l{6*sgn} -4v8z', c, 1, c)
+        return self.text((a[0] + b[0]) / 2, a[1] + self.fs + 4, s, c, self.fs)

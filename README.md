@@ -51,6 +51,22 @@ brew install mdbook          # 只要裝一次
 3. 在根目錄 `index.html` 的書架加一個連結。
 4. 推上 `main`。
 
+## 圖和互動元件
+
+《動手玩電》《動手玩物理》《廚房裡的化學》的附圖是 SVG，另外每章有一到兩個可以操作的互動圖（黃色邊條、標題寫「動手試」）。
+
+| 東西 | 在哪裡 | 說明 |
+|---|---|---|
+| 畫圖工具 | `tools/figlib.py` | 電路圖（用 schemdraw 畫標準符號）、座標圖、示波器畫面、方塊圖。需要 `pip install schemdraw` |
+| 每本書的圖 | `<書>/figs/part*.py` → `<書>/src/images/*.svg` | `python3 <書>/figs/part1.py` 只重畫圖，章節文字不動 |
+| 互動元件底層 | `tools/lab/lab-core.js`、`tools/lab/lab.css` | 改完要複製到每本書的 `theme/`（和 `font-size.js` 一樣是每本一份） |
+| 每本書的互動元件 | `<書>/theme/lab.js` | 用 `Lab.def('名字', function (root) { … })` 定義 |
+| 章節裡的掛載點 | `<div class="lab" data-lab="名字"></div>` | 前後各空一行 |
+
+`book.toml` 要把 `theme/lab.css` 加進 `additional-css`，把 `theme/lab-core.js`、`theme/lab.js` 加進 `additional-js`。
+
+`figs/part*.py` 加上 `--apply` 會從換圖之前的那一版文字（`tools/figlib.py` 裡的 `BASE`）重新產生整章，**會蓋掉之後手改的章節內容**。那是第一次把文字附圖換成 SVG 時用的，平常不要加。
+
 ## 互動書（不是 mdBook 的書）
 
 `electric-play/` 整本書是一個自己包含樣式和程式的 `index.html`，沒有 `book.toml`。`build.sh` 會把這種資料夾（有 `index.html`、沒有 `book.toml`）照原樣複製到 `_site/`。
