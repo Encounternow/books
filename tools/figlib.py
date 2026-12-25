@@ -883,6 +883,7 @@ def arch(name, alt, nodes, w=540, mw=None, fs=13, title=None, save=True):
     bx = 20 + mw + lw
     bw = max([w - bx - 10] + [tw(b[1], fs - 1) + 22 for n in nodes for b in n['br']]) if has_br else 0
     w = max(w, bx + bw + 10) if has_br else max(w, mw + 40)
+    w = max([w] + [28 + mw / 2 + tw(n['e'], fs - 2) + 12 for n in nodes if n['e']])      # 線旁邊的字也要放得下
     lay, y = [], (34 if title else 10)
     for n in nodes:
         nh = max(40, len(n['t'].split('\n')) * (fs + 5) + 16)
