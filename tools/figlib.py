@@ -808,3 +808,38 @@ def flowv(name, alt, steps, back=None, w=420, fill='#fff8c5', bh=40, gap=18, fs=
 
 def normal(P, mu=0, sd=1, c=BLUE):
     return P.fn(lambda x: math.exp(-((x - mu) / sd) ** 2 / 2), c)
+
+
+def flowh(name, alt, steps, w=540, fill='#fff8c5', bh=54, fs=13, back=None, cols=None):
+    """由左到右的流程。steps = ['標題\\n說明', ...]；back = (從第幾格, 回到第幾格, 文字)"""
+    n = len(steps)
+    gap = 26
+    bw = (w - 20 - gap * (n - 1)) / n
+    D = Dia(w, bh + 24 + (44 if back else 0), fs)
+    for i, s in enumerate(steps):
+        x = 10 + i * (bw + gap)
+        D.box(x, 12, bw, bh, s, fill=(cols[i] if cols else fill))
+        if i < n - 1:
+            D.line([(x + bw + 2, 12 + bh / 2), (x + bw + gap - 2, 12 + bh / 2)], INK, 2, arrow='end')
+    if back:
+        a, b, t = back
+        xa, xb = 10 + a * (bw + gap) + bw / 2, 10 + b * (bw + gap) + bw / 2
+        D.line([(xa, 12 + bh), (xa, 12 + bh + 22), (xb, 12 + bh + 22), (xb, 12 + bh + 3)], RED, 2, arrow='end').text((xa + xb) / 2, 12 + bh + 42, t, RED, fs - 1)
+    return D.save(name, alt)
+
+
+def taccount(D, x, y, w, title, left, right, lh='借方（左）', rh='貸方（右）', foot='', fs=13, fill='#fff'):
+    """T 字帳。left / right = [(日期或說明, 金額字串)]"""
+    rows = max(len(left), len(right))
+    hgt = 58 + rows * 22 + (26 if foot else 6)
+    D.box(x, y, w, hgt, r=6, fill=fill, sw=1.2, c='#d0d7de')
+    D.text(x + w / 2, y + 20, title, fs=fs + 1, bold=True).line([(x + 8, y + 28), (x + w - 8, y + 28)], INK, 2.5).line([(x + w / 2, y + 28), (x + w / 2, y + 58 + rows * 22)], INK, 2.5)
+    D.text(x + w / 4, y + 46, lh, GREY, fs - 1).text(x + 3 * w / 4, y + 46, rh, GREY, fs - 1)
+    for side, items in ((0, left), (1, right)):
+        for i, (a, b) in enumerate(items):
+            yy = y + 70 + i * 22
+            x0 = x + side * w / 2
+            D.text(x0 + 12, yy, a, GREY, fs - 1, 'start').text(x0 + w / 2 - 12, yy, b, anchor='end', bold=a in ('合計', '餘額'))
+    if foot:
+        D.text(x + w / 2, y + hgt - 8, foot, RED, fs, bold=True)
+    return hgt
