@@ -24,6 +24,7 @@
 | `design/` | 看起來對了：設計的眼睛和方法 | https://book.vichuang.tw/design/ |
 | `law/` | 規則是誰訂的：法律怎麼運作 | https://book.vichuang.tw/law/ |
 | `news/` | 這是真的嗎：新聞與查證 | https://book.vichuang.tw/news/ |
+| `earth/` | 腳下與頭上：地球和天氣 | https://book.vichuang.tw/earth/ |
 | `statistics/` | 從資料看世界：零基礎統計學 | https://book.vichuang.tw/statistics/ |
 | `economics/` | 生活經濟學：從零用錢看懂世界怎麼運作 | https://book.vichuang.tw/economics/ |
 | `accounting/` | 看懂錢的流向：零基礎會計入門 | https://book.vichuang.tw/accounting/ |
