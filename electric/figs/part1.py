@@ -28,14 +28,18 @@ ch.save()
 # ---------------------------------------------------------------- 第 1 章
 ch = Chapter('electric', '01-電是什麼')
 ch.rep(1, LAB('loop'))
-ch.rep(2, LAB('breadboard'))
+ch.rep(2, LAB('breadboard') + '\n\n**不確定哪些孔相連？用三用電表量就知道。** 把旋鈕轉到蜂鳴檔（有喇叭圖案的那一檔），兩支測棒各碰一個孔裡的金屬。測棒太粗插不進孔裡，就在兩個孔各插一條杜邦線，測棒碰線露出來的金屬頭。**嗶一聲就是相連，沒聲音就是不相連。** 每一塊麵包板的電源軌不一定一樣（有的整條相通，有的在中間斷開），所以新的板子先量一次最保險。上面的互動圖切到「用三用電表量兩個孔」可以先練習；蜂鳴檔的完整步驟在本章後面「用儀器看看」。')
 
 
 def f(d):
-    b, (r, l) = loop(d, '9V', R('1kΩ'), LED())
-    d.add(elm.Line().at(l.start).down().length(1.1).color(RED)); d.add(VM('三用電表 V⎓ 20').right().tox(l.end).label('紅棒', loc='left', color=RED, ofst=(0.1, 0.5)).label('黑棒', loc='right', ofst=(0.1, 0.5)))
-    d.add(elm.Line().up().toy(l.end))
-    d.add(elm.Dot().at(l.start)); d.add(elm.Dot().at(l.end))
+    b = d.add(elm.Battery().up().reverse().length(3).label('9V', loc='bot'))
+    d.add(R('1kΩ').right().length(2.4)); a = d.add(elm.Dot())
+    d.add(elm.LED().right().length(3).label('LED', loc='bot')); k = d.add(elm.Dot())
+    d.add(elm.Line().right().length(0.8)); d.add(elm.Line().down().toy(b.start)); d.add(elm.Line().left().tox(b.start))
+    # 電表畫在 LED 上方，兩條測棒線各自接到 LED 的一端
+    d.add(elm.Line().at(a.start).up().length(1.7).color(RED)); d.add(elm.MeterV().right().tox(k.start).label('三用電表（V⎓ 20 檔）'))
+    d.add(elm.Line().down().toy(k.start))
+    tag(d, a.start.x - 0.25, a.start.y + 1.4, '紅棒', RED, 14, 'right'); tag(d, k.start.x + 0.25, k.start.y + 1.4, '黑棒', INK, 14)
 ch.rep(3, '**量電壓：電表「跨」在兩點之間，不用拆電路。**\n\n' + sch('01-volt', f, '量電壓：三用電表跨在 LED 的兩端，紅棒在電阻那一側，黑棒在另一側', unit=2.4) + '\n\n這樣量的是 LED 兩端的電壓。')
 
 
@@ -94,8 +98,7 @@ ch.rep(2, '**並聯：**\n\n' + sch('03-parallel', lambda d: par(d, '＋', [[R('
 
 def f(d):
     o = par(d, 'I總', [[R('330Ω'), LED('紅', RED)], [R('330Ω'), LED('綠', GREEN)]], 'I總 ＝ I1 ＋ I2 ＝ 17.5 mA', gap=2.0)
-    o[0][0].label('I1 ＝ 9 mA', loc='bot', color=RED, fontsize=13)
-    o[1][0].label('I2 ＝ 8.5 mA', loc='bot', color=GREEN, fontsize=13)
+    tag(d, o[0][0].start.x, o[0][0].start.y - 0.55, 'I1 ＝ 9 mA', RED); tag(d, o[1][0].start.x, o[1][0].start.y - 0.55, 'I2 ＝ 8.5 mA', GREEN)
 ch.rep(3, sch('03-kcl', f, '兩條並聯支路：紅光 LED 那條流 9 mA，綠光 LED 那條流 8.5 mA，合起來 17.5 mA'))
 
 
@@ -128,7 +131,7 @@ ch.rep(7, sch('03-div-fixed', f, '兩顆 10kΩ 串聯在 Arduino 5V 和 GND 之�
 
 
 def f(d):
-    T(d, 'Arduino 5V', 'top'); p = d.add(elm.Potentiometer().down().length(3).flip().label('10kΩ\n可變電阻', loc='top', ofst=0.3)); d.add(elm.Ground().label('Arduino GND', loc='right', ofst=(0.5, -0.1)))
+    T(d, 'Arduino 5V', 'top'); p = d.add(elm.Potentiometer().down().length(3).flip()); tag(d, p.start.x - 0.5, p.start.y - 1.5, '10kΩ 可變電阻', align='right', fs=14); d.add(elm.Ground().label('Arduino GND', loc='right', ofst=(0.5, -0.1)))
     d.add(elm.Line().at(p.tap).right().length(1)); T(d, '腳 2 → V_out（量這裡）', 'right', color=RED)
 ch.rep(8, sch('03-div-pot', f, '可變電阻腳 1 接 5V、腳 3 接 GND，中間腳 2 是 V_out'))
 ch.rep(9, sch('03-par-led', lambda d: par(d, 'Arduino 5V', [[R('330Ω'), LED('紅', RED)], [R('330Ω'), LED('綠', GREEN)]], 'Arduino GND', gap=2.0),

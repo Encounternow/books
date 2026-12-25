@@ -65,7 +65,8 @@ ch.rep(7, sch('09-btn-led', f, '+5V 經 220Ω 和 LED 接集極；+5V 經按鈕�
 
 def f(d):
     q1, c = darl(d, '杜邦線（手指碰這裡）')
-    d.add(elm.LED().at(c).up().reverse().label('LED', loc='right')); d.add(R('220Ω').up()); d.add(elm.Vdd().label('+5V'))
+    d.add(elm.LED().at(c).up().reverse().length(2)); tag(d, c[0] + 0.5, c[1] + 1.0, 'LED', fs=14)
+    d.add(elm.Resistor().up().length(2)); tag(d, c[0] + 0.5, c[1] + 3.0, '220Ω', fs=14); d.add(elm.Vdd().label('+5V'))
 ch.rep(8, sch('09-touch', f, '達靈頓觸控開關：+5V 經 220Ω 和 LED 接到兩顆電晶體共用的集極，Q1 的基極拉一條杜邦線給手指碰'))
 
 
@@ -141,9 +142,9 @@ ch.rep(2, sch('11-and', f, 'AND 閘：「門開了」和「天黑了」兩個輸
 def pull(up):
     def f(d):
         if up:
-            T(d, '5V', 'top'); d.add(R('10kΩ\n上拉電阻').down()); n = d.add(elm.Dot()); d.add(elm.Button().down().label('按鈕', loc='bot')); d.add(elm.Ground())
+            T(d, '5V', 'top'); r_ = d.add(elm.Resistor().down()); tag(d, r_.start.x - 0.4, r_.start.y - 1.0, '10kΩ（上拉電阻）', fs=14, align='right'); n = d.add(elm.Dot()); d.add(elm.Button().down().label('按鈕', loc='bot')); d.add(elm.Ground())
         else:
-            T(d, '5V', 'top'); d.add(elm.Button().down().label('按鈕', loc='bot')); n = d.add(elm.Dot()); d.add(R('10kΩ\n下拉電阻', loc='bot').down()); d.add(elm.Ground())
+            T(d, '5V', 'top'); d.add(elm.Button().down().label('按鈕', loc='bot')); n = d.add(elm.Dot()); r_ = d.add(elm.Resistor().down()); tag(d, r_.start.x - 0.4, r_.start.y - 1.0, '10kΩ（下拉電阻）', fs=14, align='right'); d.add(elm.Ground())
         d.add(elm.Line().at(n.start).right().length(1.4)); T(d, 'Arduino D2', 'right')
     return f
 ch.rep(3, sch('11-pulldown', pull(False), '下拉電阻：按鈕接在 5V 和 D2 之間，10kΩ 把 D2 接到 GND'))

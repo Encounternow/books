@@ -53,5 +53,9 @@
 }
 .lab table { margin: 8px auto; }
 .lab td, .lab th { text-align: center; }
+.lab .lab-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px 0 8px; }
+.lab .lab-scroll svg { max-width: none; width: 100%; min-width: 680px; margin: 0; }
+@media (max-width: 600px) { .lab .lab-scroll svg { min-width: 940px; } }
+.lab .lab-note { font-size: .88em; opacity: .8; margin: 4px 0; }
 /* 圖：SVG 檔一律白底卡片，深色主題也看得清楚 */
 .content img[src$=".svg"] { padding: 6px; }

@@ -27,36 +27,64 @@
     out = L.out(root); draw();
   });
 
-  // ---- 第 1 章：麵包板哪些孔相連 ----
+  // ---- 第 1 章：麵包板哪些孔相連（完整的 830 孔麵包板）----
   L.def('breadboard', function (root) {
     L.title(root, '點一個孔，看它和哪些孔連在一起');
-    var W = 500, H = 330, fig = root.appendChild(L.svg(W, H)), holes = [], out;
-    fig.appendChild(s('rect', { x: 6, y: 6, width: W - 12, height: H - 12, rx: 12, 'class': 'box' }));
-    var cols = 'abcdefghij';
-    function hole(x, y, group, label) {
-      var c = s('circle', { cx: x, cy: y, r: 8, 'class': 'hole', tabindex: 0, role: 'button', 'aria-label': label });
-      c.style.cssText = 'fill:var(--bg,#fff);stroke:currentColor;stroke-width:1.5;cursor:pointer';
-      function go() {
-        holes.forEach(function (o) { o.el.style.fill = o.group === group ? YEL : 'var(--bg,#fff)'; });
-        out.innerHTML = '你點的是 <b>' + label + '</b>。' + (group[0] === 'r' ? '電源軌<b>整排橫向相連</b>，通常紅線那排接 ＋、藍線那排接 －。' :
-          '同一列的 <b>' + (group[1] === 'L' ? 'a–e' : 'f–j') + '</b> 五個孔在裡面用一片金屬連在一起；中間的溝槽把 a–e 和 f–j 隔開，上下相鄰的列也不相連。');
-      }
-      c.addEventListener('click', go);
-      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      holes.push({ el: c, group: group }); fig.appendChild(c);
+    var P = 14, X0 = 40, W = 940, H = 292, COLS = 63, LET = 'abcdefghij', holes = {}, list = [], gaps = [], out, mode = 0, split = 0, probes = [];
+    var wrap = root.appendChild(h('div', { 'class': 'lab-scroll' })), fig = wrap.appendChild(L.svg(W, H));
+    fig.appendChild(s('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 10, fill: '#f4f1e8', stroke: '#8c959f', 'stroke-width': 2 }));
+    fig.appendChild(s('rect', { x: 14, y: 139, width: W - 28, height: 10, rx: 3, fill: '#d9d4c5' }));
+    function ink(x, y, t, col) { var e = s('text', { x: x, y: y, 'text-anchor': 'middle', text: t }); e.style.cssText = 'fill:' + (col || '#57606a') + ';font-size:10px'; return fig.appendChild(e); }
+    function X(c) { return X0 + (c - 1) * P; }
+    function add(x, y, group, name) {
+      var c = s('circle', { cx: x, cy: y, r: 4.2, 'class': 'hole' });
+      c.style.cssText = 'fill:#24292f;stroke:#8c959f;stroke-width:1;cursor:pointer';
+      var o = { el: c, group: group, name: name };
+      c.addEventListener('click', function () { pickHole(o); });
+      holes[name] = o; list.push(o); fig.appendChild(c);
     }
-    [['＋', 32, 'rT+'], ['－', 58, 'rT-'], ['＋', 276, 'rB+'], ['－', 302, 'rB-']].forEach(function (r) {
-      fig.appendChild(L.txt(26, r[1] + 5, r[0], 'middle', r[0] === '＋' ? 't2 b' : 't1 b'));
-      for (var i = 0; i < 12; i++) hole(60 + i * 35, r[1], r[2], '電源軌 ' + r[0]);
+    // 四條電源軌：每條 50 個孔，五個一組
+    [[26, '上排 ＋', '#d1242f', 'r0', 17], [40, '上排 －', '#0969da', 'r1', 49], [252, '下排 ＋', '#d1242f', 'r2', 243], [266, '下排 －', '#0969da', 'r3', 275]].forEach(function (r) {
+      fig.appendChild(s('line', { x1: X(3) - 8, y1: r[4], x2: X(61) + 8, y2: r[4], stroke: r[2], 'stroke-width': 1.5 }));
+      gaps.push(fig.appendChild(s('rect', { x: X(32) - 10, y: r[4] - 3, width: 20, height: 6, fill: '#f4f1e8' })));
+      ink(20, r[0] + 4, r[1].slice(-1), r[2]).style.fontSize = '14px'; ink(W - 20, r[0] + 4, r[1].slice(-1), r[2]).style.fontSize = '14px';
+      for (var g = 0; g < 10; g++) for (var k = 0; k < 5; k++) add(X(3 + g * 6 + k), r[0], r[3] + (g < 5 ? 'L' : 'R'), r[1] + ' 第 ' + (g * 5 + k + 1) + ' 孔');
     });
-    for (var c = 0; c < 10; c++) fig.appendChild(L.txt((c < 5 ? 95 : 150) + c * 32, 90, cols[c], 'middle', 'sm'));
-    for (var r = 0; r < 6; r++) {
-      fig.appendChild(L.txt(60, 115 + r * 28, String(r + 1), 'middle', 'sm'));
-      for (c = 0; c < 10; c++) hole((c < 5 ? 95 : 150) + c * 32, 110 + r * 28, 'c' + (c < 5 ? 'L' : 'R') + r, cols[c] + (r + 1));
+    // 中間的主區域：63 行 × a–j
+    for (var c = 1; c <= COLS; c++) {
+      if (c === 1 || c % 5 === 0) { ink(X(c), 62, String(c)); ink(X(c), 236, String(c)); }
+      for (var i = 0; i < 10; i++) add(X(c), (i < 5 ? 72 : 160) + (i % 5) * P, 'm' + c + (i < 5 ? 'T' : 'B'), LET[i] + c);
     }
-    fig.appendChild(L.txt(250, 196, '溝', 'middle', 'sm')); fig.appendChild(L.txt(250, 212, '槽', 'middle', 'sm'));
-    out = L.out(root);
-    out.textContent = '還沒點。先猜猜看：a1 和 b1 相連嗎？a1 和 a2 呢？e1 和 f1 呢？';
+    for (var i2 = 0; i2 < 10; i2++) { ink(24, (i2 < 5 ? 76 : 164) + (i2 % 5) * P, LET[i2]); ink(W - 24, (i2 < 5 ? 76 : 164) + (i2 % 5) * P, LET[i2]); }
+    ink(W / 2, 148, '溝　槽').style.fontSize = '9px';
+    function grp(o) { return o.group[0] === 'r' && !split ? o.group.slice(0, 2) : o.group; }
+    function why(o) {
+      return o.group[0] === 'r' ? (split ? '這塊板子的電源軌在正中間斷開，所以只有<b>同一半邊的 25 個孔</b>相連，左半和右半要自己用一條線接起來。' : '電源軌<b>整條 50 個孔</b>沿著長邊相連。紅線那條通常接 ＋，藍線那條接 －。') :
+        '同一個號碼的 <b>' + (o.group.slice(-1) === 'T' ? 'a–e' : 'f–j') + '</b> 五個孔在裡面被同一片金屬夾住；溝槽把 a–e 和 f–j 隔開，隔壁號碼的孔也不相連。';
+    }
+    function paint() {
+      var g0 = probes[0] ? grp(probes[0]) : null;
+      gaps.forEach(function (g) { g.style.display = split ? '' : 'none'; });
+      list.forEach(function (o) { o.el.style.fill = g0 && grp(o) === g0 ? YEL : '#24292f'; o.el.setAttribute('r', 4.2); o.el.style.stroke = '#8c959f'; });
+      probes.forEach(function (o, i) { o.el.style.fill = i ? '#1f2328' : RED; o.el.style.stroke = i ? '#fff' : '#7d1a16'; o.el.setAttribute('r', 6); });
+      if (!probes.length) { out.innerHTML = mode ? '<b>用電表量：</b>先點一個孔放<span class="warn">紅棒</span>，再點另一個孔放黑棒。' : '還沒點。先猜猜看：a1 和 b1 相連嗎？a1 和 a2 呢？e1 和 f1 呢？'; return; }
+      if (!mode) { out.innerHTML = '你點的是 <b>' + probes[0].name + '</b>，黃色的孔都和它相連。' + why(probes[0]); return; }
+      if (probes.length === 1) { out.innerHTML = '紅棒在 <b>' + probes[0].name + '</b>（黃色是和它相連的孔）。再點一個孔放黑棒。'; return; }
+      var same = grp(probes[0]) === grp(probes[1]);
+      out.innerHTML = '紅棒 <b>' + probes[0].name + '</b>、黑棒 <b>' + probes[1].name + '</b>：' + (same ? '<span class="ok">嗶——！相連。</span>' : '<span class="warn">沒有聲音，不相連。</span>') + (same ? why(probes[0]) : '兩個孔不在同一片金屬上。') + '再點任何一個孔可以重新量。';
+    }
+    function pickHole(o) {
+      if (!mode || probes.length !== 1) probes = [o]; else if (o !== probes[0]) probes.push(o);
+      paint();
+    }
+    L.pick(root, ['看哪些孔相連', '用三用電表量兩個孔'], 0, function (i) { mode = i; probes = []; paint(); });
+    L.pick(root, ['電源軌整條相通', '電源軌在中間斷開（有些板子）'], 0, function (i) { split = i; paint(); });
+    var inp = h('input', { type: 'text', size: 5, maxlength: 3, placeholder: 'a5', 'aria-label': '輸入孔的名字，例如 a5' });
+    function typed() { var o = holes[inp.value.trim().toLowerCase()]; if (o) pickHole(o); else out.innerHTML = '找不到這個孔。請輸入 a 到 j 加上 1 到 63，例如 <b>a5</b>、<b>j63</b>。'; }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') typed(); });
+    root.appendChild(h('p', { style: 'margin:6px 0' }, '也可以用打的：', inp, ' ', h('button', { type: 'button', text: '選這個孔', onclick: typed, style: 'font:inherit;padding:4px 12px;border-radius:8px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer' })));
+    out = L.out(root); paint();
+    root.appendChild(h('p', { 'class': 'lab-note', text: '這是常見的 830 孔麵包板：中間 63 行、上下各兩條電源軌。手機上可以左右滑動看完整塊板子。' }));
   });
 
   // ---- 第 2 章：色碼 ----

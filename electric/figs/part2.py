@@ -52,8 +52,10 @@ ch.after(7, LAB('rc'))
 
 def f(d):
     T(d, '9V ＋'); d.add(BTN().right()); d.add(R('220Ω').right()); n = d.add(elm.Dot())
-    c = d.add(elm.Capacitor(polar=True).down().label('1000µF', loc='bot')); g = d.here
-    d.add(elm.Line().at(n.start).right().length(2.2)); d.add(R('1kΩ').down().length(1)); d.add(LED('LED\n長腳在上', loc='bot').down().length(1))
+    c = d.add(elm.Capacitor(polar=True).down().length(4)); g = d.here
+    tag(d, n.start.x - 0.45, n.start.y - 2.0, '1000µF', fs=14, align='right')
+    d.add(elm.Line().at(n.start).right().length(2.6)); r1 = d.add(elm.Resistor().down().length(2)); led = d.add(elm.LED().down().length(2))
+    tag(d, r1.start.x + 0.45, r1.start.y - 1.0, '1kΩ', fs=14); tag(d, led.start.x + 0.55, led.start.y - 1.0, 'LED（長腳在上）', fs=14)
     d.add(elm.Line().left().tox(0)); T(d, '9V －（GND）'); d.add(elm.Dot().at(g))
 ch.rep(8, sch('05-cap-led', f, '9V 經按鈕和 220Ω 對 1000µF 電解電容充電，電容旁邊並聯 1kΩ 和 LED'))
 
@@ -98,8 +100,9 @@ p = Plot([('CH1：D9 的方波（1V/div，1ms/div）', (0, 5.8), [(0, '0V'), (5,
          xr=(0, 20), ph=95, w=500, xt=[(0, '0'), (5, '5ms'), (10, '10ms'), (15, '15ms'), (20, '20ms')])
 p.curve(0, square(0, 20, 10), ORANGE).fn(1, vc, BLUE)
 p.dot(p.X(1), p.Y(1, 3.16), RED, 5).dot(p.X(5), p.Y(1, 4.97), RED, 5)
-p.note(1, 1.5, 1.0, '● 1ms（＝τ）：爬到 3.2V', RED).note(1, 6.4, 4.2, '● 5ms（＝5τ）：充飽', RED)
-ch.rep(12, p.save('05-rc-wave', '上面是 D9 的方波，下面是電容電壓：每次方波跳變，電容電壓用彎彎的曲線慢慢跟上，1ms 時爬到 3.2V，5ms 時充飽'))
+p.note(1, 1.35, 2.75, '①', RED, fs=15).note(1, 5.0, 5.35, '②', RED, 'middle', 15)
+ch.rep(12, p.save('05-rc-wave', '上面是 D9 的方波，下面是電容電壓：每次方波跳變，電容電壓用彎彎的曲線慢慢跟上，1ms 時爬到 3.2V，5ms 時充飽') +
+       '\n\n① 過了 1ms（＝τ），電容電壓爬到 3.2V。② 過了 5ms（＝5τ），充飽到 5V。')
 ch.save()
 
 # ---------------------------------------------------------------- 第 6 章　示波器入門
@@ -153,8 +156,10 @@ ch = Chapter('electric', '07-電感與電磁')
 
 def f(d):
     d.add(elm.Vdd().label('+5V')); d.add(elm.Line().down().length(0.5)); t = d.add(elm.Dot())
-    d.add(elm.Inductor2().down().label('線圈', loc='top')); c = d.add(elm.Dot()); d.add(elm.Line().down().length(0.6)); T(d, '接電晶體集極', 'bot')
-    d.add(elm.Line().at(t.start).right().length(2)); d.add(elm.Diode().down().reverse().toy(c.start).label('1N4007\n白線那端朝上（接 +5V）', loc='bot')); d.add(elm.Line().left().tox(c.start))
+    d.add(elm.Inductor2().down()); c = d.add(elm.Dot()); d.add(elm.Line().down().length(0.6)); T(d, '接電晶體集極', 'bot')
+    tag(d, t.start.x - 0.55, (t.start.y + c.start.y) / 2, '線圈', fs=15, align='right')
+    d.add(elm.Line().at(t.start).right().length(2)); dd = d.add(elm.Diode().down().reverse().toy(c.start)); d.add(elm.Line().left().tox(c.start))
+    tag(d, dd.start.x + 0.45, (t.start.y + c.start.y) / 2 + 0.22, '1N4007'); tag(d, dd.start.x + 0.45, (t.start.y + c.start.y) / 2 - 0.23, '白線那端朝上（接 +5V）')
 ch.rep(1, sch('07-flyback', f, '飛輪二極體：1N4007 和線圈並聯，陰極（白線）朝上接 +5V') + '\n\n' + LAB('flyback'))
 
 
@@ -166,7 +171,7 @@ ch.rep(2, sch('07-electromagnet', f, '電磁鐵：3V 電池盒經過按鈕接到
 
 
 def f(d):
-    m = d.add(elm.Motor().up().label('直流馬達\n（用手轉）', loc='left'))
+    m = d.add(elm.Motor().up()); tag(d, m.start.x - 0.75, (m.start.y + m.end.y) / 2, '直流馬達（用手轉）', fs=14, align='right')
     d.add(elm.Line().at(m.end).right().length(1.2)); T(d, '紅棒', 'right', color=RED)
     d.add(elm.Line().at(m.start).right().length(1.2)); T(d, '黑棒（三用電表 DC V 檔）', 'right')
 ch.rep(3, sch('07-generator', f, '馬達當發電機：用手轉馬達，三用電表量馬達兩條線之間的電壓'))

@@ -299,39 +299,57 @@ def par(d, left, branches, right, gap=1.5, lead=0.7):
     return out
 
 
+def tag(d, x, y, text, color=INK, fs=13, align='left'):
+    """放在指定位置的文字，垂直置中在 y；align 決定文字往哪邊長（left：從 x 往右）"""
+    return d.add(elm.Label().at((x, y - 0.3)).label(text, halign=align, valign='center', color=color, fontsize=fs))
+
+
 def lowside(d, pin, rb, load='負載', q='2N2222', vcc='+5V', motor=False, diode=None, fet=False, pulldown=None, gnd='GND', led=None, pre=None):
     """低邊開關：腳位 → 基極電阻 → 電晶體，負載接在集極和電源之間。回傳 dict（Q、負載、各節點）"""
     Q = d.add((elm.NFet() if fet else elm.BjtNpn(circle=True)).label(q, loc='right', ofst=0.15))
     ctrl, top, bot = (Q.gate, Q.drain, Q.source) if fet else (Q.base, Q.collector, Q.emitter)
     o = {'Q': Q}
-    d.add(elm.Line().at(bot).down().length(1.9 if pulldown else 0.7)); o['gnd'] = d.here; d.add(elm.Ground().label(gnd, loc='right', ofst=(0.45, -0.1)))
+    gy = bot.y - (2.6 if pulldown else 0.8)
+    d.add(elm.Line().at(bot).to((bot.x, gy))); o['gnd'] = (bot.x, gy)
+    d.add(elm.Ground().at((bot.x, gy)))
+    for n, ln in enumerate(gnd.split('\n')):
+        tag(d, bot.x + 0.45, gy - 0.3 - n * 0.45, ln, fs=14)
     at = ctrl
     if pulldown:
-        d.add(elm.Line().at(ctrl).left().length(1.5)); n = d.add(elm.Dot()); at = n.start
-        d.add(elm.Resistor().at(n.start).down().toy(o['gnd']).label(pulldown, loc='bot')); d.add(elm.Ground())
-    o['rb'] = d.add(elm.Resistor().at(at).left().label(rb))
+        nx = ctrl.x - 2.0                      # 下拉電阻離電晶體遠一點，才看得出是另一條路
+        d.add(elm.Line().at(ctrl).to((nx, ctrl.y))); d.add(elm.Dot().at((nx, ctrl.y))); at = (nx, ctrl.y)
+        d.add(elm.Resistor().at((nx, ctrl.y)).to((nx, gy)))
+        tag(d, nx - 0.4, (ctrl.y + gy) / 2, pulldown, fs=14, align='right')
+        d.add(elm.Line().at((nx, gy)).to((bot.x, gy))); d.add(elm.Dot().at((bot.x, gy)))
+    o['rb'] = d.add(elm.Resistor().at(at).left().length(2.2).label(rb))
     if pre is not None:
         d.add(pre.left())
     o['pin'] = d.here; T(d, pin, 'left')
-    d.add(elm.Line().at(top).up().length(1.0)); o['c'] = d.here
-    if diode:
-        d.add(elm.Dot())
+    c = (top.x, top.y + 1.0)
+    d.add(elm.Line().at(top).to(c)); o['c'] = c
     if led:
-        o['load'] = d.add(elm.LED().up().reverse().label(led, loc='right')); d.add(elm.Resistor().up().label(load))
+        L = d.add(elm.LED().at(c).up().reverse().length(2.0)); tag(d, c[0] + 0.5, c[1] + 1.0, led, fs=14)
+        o['load'] = L
+        r_ = d.add(elm.Resistor().up().length(2.0)); tag(d, c[0] + 0.5, c[1] + 3.0, load, fs=14)
     else:
-        o['load'] = d.add((elm.Motor() if motor else elm.RBox()).up())
-        note(d, o['load'].start.x - 0.8 - tw(load, 15) / 72, (o['load'].start.y + o['load'].end.y) / 2 + 0.25, load, fs=15)
-    o['t'] = d.here
+        o['load'] = d.add((elm.Motor() if motor else elm.RBox()).at(c).up().length(2.2))
+        tag(d, c[0] - 0.75, c[1] + 1.1, load, fs=15, align='right')
+    t = (d.here.x, d.here.y); o['t'] = t
     if diode:
-        d.add(elm.Dot())
-        d.add(elm.Line().at(o['c']).right().length(1.7)); d.add(elm.Diode().up().toy(o['t']).label(diode, loc='bot')); d.add(elm.Line().left().tox(o['t']))
-    d.add(elm.Line().at(o['t']).up().length(0.4)); d.add(elm.Vdd().label(vcc))
+        d.add(elm.Dot().at(c)); d.add(elm.Dot().at(t))
+        dx = c[0] + 1.9
+        d.add(elm.Line().at(c).to((dx, c[1]))); d.add(elm.Diode().at((dx, c[1])).to((dx, t[1]))); d.add(elm.Line().at((dx, t[1])).to(t))
+        lines = diode.split('\n')
+        for n, ln in enumerate(lines):
+            tag(d, dx + 0.45, (c[1] + t[1]) / 2 + (len(lines) - 1) * 0.22 - n * 0.45, ln, fs=13)
+    d.add(elm.Line().at(t).up().length(0.5)); d.add(elm.Vdd().label(vcc))
     return o
 
 
 def probe(d, at, text, dx=-1.6, dy=0.0, color=ORANGE):
-    """示波器探棒：箭頭指著一個點"""
-    d.add(elm.Arrow().at((at[0] + dx, at[1] + dy)).to(at).color(color).label(text, loc='left' if dx < 0 else 'right', color=color, fontsize=13))
+    """示波器探棒：箭頭指著一個點，文字在箭頭尾巴那一側"""
+    d.add(elm.Arrow().at((at[0] + dx, at[1] + dy)).to(at).color(color))
+    tag(d, at[0] + dx + (-0.12 if dx < 0 else 0.12), at[1] + dy, text, color, 13, 'right' if dx < 0 else 'left')
 
 
 def loop(d, bat, *items, w=None):
