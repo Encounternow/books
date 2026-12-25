@@ -21,6 +21,7 @@
 | `flight/` | 飛起來：飛行與無人機 | https://book.vichuang.tw/flight/ |
 | `medicine/` | 醫生怎麼想：人體與醫學 | https://book.vichuang.tw/medicine/ |
 | `music/` | 聲音的形狀：聲音與音樂 | https://book.vichuang.tw/music/ |
+| `synth/` | 自己做聲音：樂理和電子合成 | https://book.vichuang.tw/synth/ |
 | `design/` | 看起來對了：設計的眼睛和方法 | https://book.vichuang.tw/design/ |
 | `law/` | 規則是誰訂的：法律怎麼運作 | https://book.vichuang.tw/law/ |
 | `news/` | 這是真的嗎：新聞與查證 | https://book.vichuang.tw/news/ |
