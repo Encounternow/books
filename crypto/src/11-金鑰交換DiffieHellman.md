@@ -125,6 +125,8 @@ Bob：  Aᵇ ＝ (gᵃ)ᵇ ＝ g 的 (a × b) 次方
 
 ### Eve 的難題：離散對數
 
+<div class="lab" data-lab="dh"></div>
+
 Eve 聽到了 p = 23、g = 5、A = 8、B = 19。她要算出 s，最直接的路是先找出 a 或 b 其中一個。也就是解這個方程式：
 
 ```
@@ -171,17 +173,7 @@ DH 擋得住只會偷聽的 Eve。但如果對手是會動手的 Mallory 呢？
 
 假設 Mallory 控制了 Alice 和 Bob 之間的線路（例如他架了一個假的免費 Wi‑Fi）。他可以這樣做：
 
-```
-Alice                 Mallory                 Bob
-  │                      │                     │
-  │── A = 8 ────────────>│                     │
-  │                      │── M = 11 ──────────>│
-  │                      │                     │
-  │                      │<──────── B = 19 ────│
-  │<──────── M = 11 ─────│                     │
-  │                      │                     │
- 算出 9               兩把都有               算出 10
-```
+![中間人攻擊：Alice 送出 A 等於 8，被 Mallory 攔下，Mallory 把自己的 M 等於 11 送給 Bob；Bob 回 B 等於 19，也被攔下，Mallory 再把 M 等於 11 送給 Alice。結果 Alice 算出 9，Bob 算出 10，Mallory 兩把金鑰都有，而 Alice 和 Bob 都以為自己在跟對方交換](images/11-mitm.svg)
 
 Mallory 自己選了一個祕密 m = 9，算出 M = 5⁹ mod 23 = 11。他把 Alice 送出的 8 攔下來，換成自己的 11 交給 Bob；又把 Bob 送出的 19 攔下來，換成 11 交給 Alice。
 
