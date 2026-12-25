@@ -19,6 +19,7 @@
 | `coding/` | 第一行程式：程式入門與演算法 | https://book.vichuang.tw/coding/ |
 | `network/` | 訊息怎麼到那裡：網路怎麼通 | https://book.vichuang.tw/network/ |
 | `flight/` | 飛起來：飛行與無人機 | https://book.vichuang.tw/flight/ |
+| `medicine/` | 醫生怎麼想：人體與醫學 | https://book.vichuang.tw/medicine/ |
 | `statistics/` | 從資料看世界：零基礎統計學 | https://book.vichuang.tw/statistics/ |
 | `economics/` | 生活經濟學：從零用錢看懂世界怎麼運作 | https://book.vichuang.tw/economics/ |
 | `accounting/` | 看懂錢的流向：零基礎會計入門 | https://book.vichuang.tw/accounting/ |
