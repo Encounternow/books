@@ -651,7 +651,7 @@ class XY(Dia):
             if abs(self.Y(v) - self.ay) > 1 or self.ax < left + 1:
                 self.line([(self.ax - 3, self.Y(v)), (self.ax + 3, self.Y(v))], INK, 1.4)
                 self.text(self.ax - 7, self.Y(v) + 4, yf(v), GREY, fs - 1, 'end')
-        if len(xl) > 2:                                   # 長的軸名放在刻度數字下面中間，才不會蓋到最後一個數字
+        if len(xl) > 1:                                   # 長的軸名放在刻度數字下面中間，才不會蓋到最後一個數字
             self.text(left + self.pw / 2, h - 5, xl, fs=fs)
         else:
             self.text(left + self.pw + 16, self.ay + 18, xl, fs=fs, anchor='end')
@@ -725,7 +725,7 @@ def vbars(name, alt, labels, vals, w=460, h=250, yl='', xl='', color='#54aeff', 
     n = len(vals)
     ymax = ymax or max(vals) * 1.15
     vf = vf or (lambda v: f'{v:g}')
-    P = XY((0, n), (y0, ymax), w, h, xt=[], yt=yt if yt is not None else [], xl=xl, yl=yl, fs=fs, bottom=46 if len(xl) > 2 else 30)
+    P = XY((0, n), (y0, ymax), w, h, xt=[], yt=yt if yt is not None else [], xl=xl, yl=yl, fs=fs, bottom=46 if len(xl) > 1 else 30)
     for i, v in enumerate(vals):
         a, b = (i, i + 1) if hist else (i + 0.18, i + 0.82)
         P.bar(a, b, v, (colors[i] if colors else color), '#1f6feb' if not colors else INK, y0)
