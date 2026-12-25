@@ -37,20 +37,9 @@ LoRA 的想法是：車子本來就跑得不錯，我只是想讓它「習慣走
 
 LoRA（Low-Rank Adaptation，低秩適應）的做法是：原本的權重矩陣 W **一個數字都不動**，旁邊加一條小路：
 
-```
-            輸入 x
-              │
-      ┌───────┴────────┐
-      ▼                ▼
-   原本的 W          補丁 A（小）
-  （凍結，不訓練）        │
-      │                ▼
-      │             補丁 B（小）
-      │                │
-      └───────┬────────┘
-              ▼
-       輸出 = W·x + B·A·x
-```
+![LoRA 的結構：輸入 x 同時走兩條路。左邊是原本很大的權重矩陣 W，凍結不訓練；右邊是兩個小小的補丁矩陣 A 和 B，只訓練這兩塊。兩條路的結果加起來，輸出等於 W 乘 x 加上 B 乘 A 乘 x](images/11-lora.svg)
+
+<div class="lab" data-lab="lora"></div>
 
 W 是 896 × 896 的大矩陣（Qwen 0.5B 的一層），有 802,816 個數字。補丁 A 是 8 × 896、B 是 896 × 8，兩個加起來只有 14,336 個數字，是 W 的 1.8%。訓練時只調 A 和 B，W 原封不動。
 
@@ -100,22 +89,7 @@ LoRA 有兩個數字一定會看到：
 
 ### 訓練流程五步
 
-```
-1. 載入
-   AutoTokenizer / AutoModelForCausalLM.from_pretrained(模型名)
-     ▼
-2. 貼補丁
-   LoraConfig(r, alpha, target_modules) → get_peft_model(model, cfg)
-     ▼
-3. 整理資料
-   Dataset.from_list → tokenizer → input_ids / labels
-     ▼
-4. 訓練
-   TrainingArguments(max_steps, lr, batch) → Trainer(...).train()
-     ▼
-5. 存檔
-   model.save_pretrained("lora-out")   ← 只存補丁
-```
+![LoRA 訓練流程五步：一，載入分詞器和模型；二，用 LoraConfig 和 get_peft_model 貼補丁；三，整理資料，轉成 input_ids 和 labels；四，設定 TrainingArguments 後用 Trainer 訓練；五，用 save_pretrained 存檔，只存補丁](images/11-steps.svg)
 
 `labels` 和 `input_ids` 一樣，表示「學著預測下一個 token」，和第 12 章從零訓練的目標完全相同；padding 的位置設成 −100 表示「這幾格不算分」。
 

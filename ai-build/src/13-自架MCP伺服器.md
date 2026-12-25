@@ -69,27 +69,9 @@ def ohm(voltage: float, resistance: float) -> str:
 
 伺服器寫好了，AI 怎麼跟它講話？MCP 定義了傳輸層，常用兩種：
 
-```
-stdio（標準輸入輸出）：一對一，AI 負責啟動與關閉
+![stdio 傳輸：一對一，由 AI 負責啟動與關閉。Claude Code 或 Desktop 啟動你的 server 當子程序，用 stdin 送請求；你的 python server 用 stdout 把結果回給它](images/13-stdio.svg)
 
-  Claude Code / Desktop
-      │ 啟動子程序；用 stdin 送請求
-      ▼
-  你的 server（python）
-      │ 用 stdout 回結果
-      ▼
-  Claude Code / Desktop
-
-HTTP（streamable HTTP）：伺服器自己跑著，多個 client 都能連
-
-  Claude 或任何 client
-      │ http://host:8000/mcp，送 JSON 請求
-      ▼
-  你的 server（uvicorn）
-      │ 回 JSON／SSE
-      ▼
-  Claude 或任何 client
-```
+![HTTP 傳輸：伺服器自己一直跑著，多個 client 都能連。Claude 或任何 client 向 http://host:8000/mcp 送 JSON 請求；你用 uvicorn 跑的 server 回 JSON 或 SSE](images/13-http.svg)
 
 - **stdio**：AI 程式把你的伺服器當子程序啟動，透過 stdin／stdout 傳 JSON。最簡單、最安全（只有啟動它的程式能用），本機用這個。注意：**子程序不會自動繼承你終端機的環境變數**，要靠 `-e` 或設定檔明確傳。
 - **streamable HTTP**：伺服器自己用 uvicorn 跑在某個埠，client 用網址連。適合伺服器在另一台機器（例如樹莓派）、或多個 client 要共用。預設只聽 `127.0.0.1`，要給區網用得改 host，而且一定要加驗證（本章最後講）。

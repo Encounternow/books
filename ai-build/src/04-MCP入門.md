@@ -35,20 +35,7 @@ MCP 的全名是 Model Context Protocol，直譯是「模型上下文協定」�
 
 ### 三個角色：host、client、server
 
-```
-┌──────────────────────────────────────────────┐
-│  Host（AI 應用程式，例如 Claude Code / Desktop）  │
-│                                              │
-│   ┌──────────┐      ┌──────────┐             │
-│   │ Client 1 │      │ Client 2 │   ← 每個 server 配一個 client
-│   └────┬─────┘      └────┬─────┘             │
-└────────┼─────────────────┼───────────────────┘
-         │ stdio           │ HTTP
-   ┌─────▼──────┐    ┌─────▼──────┐
-   │  Server A  │    │  Server B  │
-   │ （檔案系統） │    │ （資料庫）  │
-   └────────────┘    └────────────┘
-```
+![MCP 的三個角色：最外面是 Host，也就是 AI 應用程式，例如 Claude Code 或 Claude Desktop；Host 裡面為每個 server 各開一個 client；Client 1 用 stdio 連到管檔案系統的 Server A，Client 2 用 HTTP 連到管資料庫的 Server B](images/04-roles.svg)
 
 | 角色 | 是誰 | 做什麼 |
 |---|---|---|
