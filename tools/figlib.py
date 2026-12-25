@@ -617,3 +617,94 @@ class Plane(Dia):
 
     def poly(self, pts, c=INK, fill='none', sw=2):
         return self.path('M' + 'L'.join(f'{self.P(x, y)[0]:.1f} {self.P(x, y)[1]:.1f}' for x, y in pts) + 'z', c, sw, fill)
+
+
+class XY(Dia):
+    """函數圖：x、y 各自的比例。XY((-1, 5), (-4, 7), xt=[...], yt=[...])
+    fn 畫曲線（超出範圍會被裁掉）、fill 塗面積、pt 標點、lab 寫字、seg 畫線段。"""
+
+    def __init__(self, xr, yr, w=460, h=280, xt=None, yt=None, xl='x', yl='y', fs=13, left=50, right=34, top=26, bottom=38,
+                 grid=True, xf=None, yf=None):
+        super().__init__(w, h, fs)
+        self.xr, self.yr, self.m = xr, yr, (left, right, top, bottom)
+        self.pw, self.phh = w - left - right, h - top - bottom
+        self.defs += f'<clipPath id="pa"><rect x="{left}" y="{top - 2}" width="{self.pw}" height="{self.phh + 4}"/></clipPath>'
+        fmt = lambda v: (str(int(v)) if float(v).is_integer() else f'{v:g}').replace('-', '−')
+        xf, yf = xf or fmt, yf or fmt
+        xt = xt if xt is not None else [v for v in range(math.ceil(xr[0]), math.floor(xr[1]) + 1)]
+        yt = yt if yt is not None else [v for v in range(math.ceil(yr[0]), math.floor(yr[1]) + 1)]
+        self.ay = self.Y(min(max(0, yr[0]), yr[1]))          # x 軸畫在 y = 0（範圍外就貼邊）
+        self.ax = self.X(min(max(0, xr[0]), xr[1]))
+        if grid:
+            for v in xt:
+                self.line([(self.X(v), top), (self.X(v), top + self.phh)], '#eceff2', 1)
+            for v in yt:
+                self.line([(left, self.Y(v)), (left + self.pw, self.Y(v))], '#eceff2', 1)
+        self.line([(left - 6, self.ay), (left + self.pw + 14, self.ay)], INK, 1.8, arrow='end')
+        self.line([(self.ax, top + self.phh + 6), (self.ax, top - 14)], INK, 1.8, arrow='end')
+        for v in xt:
+            if abs(self.X(v) - self.ax) > 1 or self.ay > top + self.phh - 1:
+                self.line([(self.X(v), self.ay - 3), (self.X(v), self.ay + 3)], INK, 1.4)
+                self.text(self.X(v), self.ay + 17, xf(v), GREY, fs - 1)
+        for v in yt:
+            if abs(self.Y(v) - self.ay) > 1 or self.ax < left + 1:
+                self.line([(self.ax - 3, self.Y(v)), (self.ax + 3, self.Y(v))], INK, 1.4)
+                self.text(self.ax - 7, self.Y(v) + 4, yf(v), GREY, fs - 1, 'end')
+        self.text(left + self.pw + 16, self.ay + 18, xl, fs=fs, anchor='end').text(self.ax + 8, top - 10, yl, fs=fs, anchor='start')
+
+    def X(self, x):
+        return self.m[0] + (x - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.pw
+
+    def Y(self, y):
+        return self.m[2] + (self.yr[1] - y) / (self.yr[1] - self.yr[0]) * self.phh
+
+    def _d(self, pts):
+        return 'M' + 'L'.join(f'{self.X(x):.1f} {self.Y(y):.1f}' for x, y in pts)
+
+    def curve(self, pts, c=BLUE, sw=2.5, dash=None):
+        da = f' stroke-dasharray="{dash}"' if dash else ''
+        return self.raw(f'<path d="{self._d(pts)}" fill="none" stroke="{c}" stroke-width="{sw}" stroke-linejoin="round" clip-path="url(#pa)"{da}/>')
+
+    def fn(self, f, c=BLUE, a=None, b=None, steps=200, sw=2.5, dash=None):
+        a, b = self.xr[0] if a is None else a, self.xr[1] if b is None else b
+        lo, hi = self.yr[0] - (self.yr[1] - self.yr[0]), self.yr[1] + (self.yr[1] - self.yr[0])
+        run = []
+        for i in range(steps + 1):
+            x = a + (b - a) * i / steps
+            try:
+                y = f(x)
+            except (ZeroDivisionError, ValueError, OverflowError):
+                y = None
+            if y is None or not (lo <= y <= hi):
+                if len(run) > 1:
+                    self.curve(run, c, sw, dash)
+                run = []
+            else:
+                run.append((x, y))
+        if len(run) > 1:
+            self.curve(run, c, sw, dash)
+        return self
+
+    def fill(self, f, a, b, c='#ddf4ff', g=lambda x: 0, steps=80, op=1):
+        up = [(a + (b - a) * i / steps, f(a + (b - a) * i / steps)) for i in range(steps + 1)]
+        dn = [(x, g(x)) for x, _ in reversed(up)]
+        return self.raw(f'<path d="{self._d(up + dn)}z" fill="{c}" opacity="{op}" stroke="none" clip-path="url(#pa)"/>')
+
+    def bar(self, x1, x2, y, c='#ddf4ff', stroke=BLUE, y0=0):
+        t, b = min(self.Y(y), self.Y(y0)), max(self.Y(y), self.Y(y0))
+        return self.raw(f'<rect x="{self.X(x1):.1f}" y="{t:.1f}" width="{self.X(x2) - self.X(x1):.1f}" height="{b - t:.1f}" fill="{c}" stroke="{stroke}" stroke-width="1.5"/>')
+
+    def pt(self, x, y, label='', c=RED, dx=8, dy=-8, anchor='start', r=4.5, hollow=False, bold=True):
+        if hollow:
+            self.circle(self.X(x), self.Y(y), r, c, '#fff', 2)
+        else:
+            self.dot(self.X(x), self.Y(y), c, r)
+        if label:
+            self.text(self.X(x) + dx, self.Y(y) + dy, label, c, self.fs, anchor, bold)
+        return self
+
+    def lab(self, x, y, s, c=INK, anchor='start', dx=0, dy=0, fs=None, bold=False):
+        return self.text(self.X(x) + dx, self.Y(y) + dy, s, c, fs or self.fs, anchor, bold)
+
+    def seg(self, a, b, c=GREY, sw=1.8, dash=None, arrow=None):
+        return self.line([(self.X(a[0]), self.Y(a[1])), (self.X(b[0]), self.Y(b[1]))], c, sw, dash, arrow)
