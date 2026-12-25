@@ -21,6 +21,7 @@
 | `flight/` | 飛起來：飛行與無人機 | https://book.vichuang.tw/flight/ |
 | `medicine/` | 醫生怎麼想：人體與醫學 | https://book.vichuang.tw/medicine/ |
 | `music/` | 聲音的形狀：聲音與音樂 | https://book.vichuang.tw/music/ |
+| `design/` | 看起來對了：設計的眼睛和方法 | https://book.vichuang.tw/design/ |
 | `statistics/` | 從資料看世界：零基礎統計學 | https://book.vichuang.tw/statistics/ |
 | `economics/` | 生活經濟學：從零用錢看懂世界怎麼運作 | https://book.vichuang.tw/economics/ |
 | `accounting/` | 看懂錢的流向：零基礎會計入門 | https://book.vichuang.tw/accounting/ |
