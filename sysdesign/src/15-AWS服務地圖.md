@@ -47,19 +47,7 @@ AWS（Amazon Web Services）是亞馬遜的雲端部門，2006 年開始對外�
 
 怎麼選？一個簡化的順序：
 
-```
-程式是由事件觸發、每次執行很短嗎？
-   │
-   ├─ 是 → Lambda
-   │
-   └─ 否 → 可以打包成容器嗎？
-            │
-            ├─ 可以，不想管機器 → ECS 加 Fargate
-            │
-            ├─ 可以，團隊用 Kubernetes → EKS
-            │
-            └─ 要完整控制作業系統 → EC2
-```
+![在 AWS 上選運算服務的順序：程式由事件觸發而且每次執行很短，選 Lambda。不是的話，可以打包成容器而且不想管機器，選 ECS 加 Fargate。團隊用 Kubernetes 就選 EKS。都不是，需要完整控制作業系統，選 EC2](images/15-compute.svg)
 
 ### 流量的入口：DNS、CDN、負載平衡（第 2、4、8 章）
 
@@ -139,37 +127,9 @@ IAM 是 AWS 上最重要、也最需要花時間弄懂的服務。每一個 API 
 
 ### 午餐通在 AWS 上：以虛擬機器和容器為主
 
-```
-使用者
-  │
-  ▼
-Route 53（DNS）
-  │
-  ▼
-CloudFront（CDN）＋ WAF、Shield
-  │
-  ├─ 靜態檔案與照片 ──▶ S3
-  │
-  └─ 動態請求
-       │
-       ▼
-ALB（負載平衡，跨三個可用區）
-  │
-  ▼
-ECS on Fargate 或 EC2 Auto Scaling
-（無狀態的網站程式，跨三個可用區）
-  │
-  ├──▶ ElastiCache（快取菜單、登入狀態）
-  │
-  ├──▶ Aurora 或 RDS（訂單與付款）
-  │     主資料庫、跨可用區的備用機、讀取副本
-  │
-  └──▶ SNS ──▶ SQS ──▶ 背景工作程式
-        寄信、通知餐廳、統計
+![午餐通在 AWS 上的架構：使用者經過 Route 53 的 DNS 到 CloudFront，CloudFront 加上 WAF 和 Shield。靜態檔案與照片放在 S3；動態請求進 ALB 負載平衡，跨三個可用區；後面是 ECS on Fargate 或 EC2 Auto Scaling 上的無狀態網站程式。程式會用到 ElastiCache 快取、Aurora 或 RDS 資料庫，以及 SNS 接 SQS 再到背景工作程式](images/15-aws.svg)
 
-旁邊：IAM、Secrets Manager、
-      CloudWatch、Budgets
-```
+旁邊還有：IAM、Secrets Manager、CloudWatch、Budgets。
 
 把這張圖和第 4 到 13 章對一下：每一個方塊都是你認識的積木，只是換了名字。
 
@@ -177,22 +137,7 @@ ECS on Fargate 或 EC2 Auto Scaling
 
 午餐通一天只忙一個小時，也很適合另一種做法：
 
-```
-使用者
-  │
-  ▼
-CloudFront ──▶ S3（整個前端網站都是靜態檔案）
-  │
-  ▼
-API Gateway（驗證交給 Cognito，並做限流）
-  │
-  ▼
-Lambda（每個 API 一個函式）
-  │
-  ├──▶ DynamoDB（訂單、菜單）
-  │
-  └──▶ SQS ──▶ Lambda（寄信、通知）
-```
+![午餐通的無伺服器做法：使用者連到 CloudFront，整個前端網站是放在 S3 的靜態檔案；API 請求進 API Gateway，驗證交給 Cognito 並做限流；後面每個 API 是一個 Lambda 函式，資料存在 DynamoDB，要寄信和通知的工作丟進 SQS，由另一個 Lambda 處理](images/15-serverless.svg)
 
 這個版本沒有任何一台要自己管的機器，沒有流量時幾乎不用付錢，尖峰時每個零件各自自動擴充。代價是：資料要依 DynamoDB 的方式設計、查詢彈性低；系統被切成很多小塊，除錯要靠追蹤工具；而且和 AWS 綁得很深。
 

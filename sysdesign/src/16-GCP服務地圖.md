@@ -142,40 +142,9 @@ Google Cloud 的 IAM 用「誰（成員）擁有什麼角色、在哪個範圍�
 
 ### 午餐通在 Google Cloud 上
 
-```
-使用者
-  │
-  ▼
-Cloud DNS
-  │
-  ▼
-全球負載平衡器（單一 IP）
-＋ Cloud CDN ＋ Cloud Armor
-  │
-  ├─ 靜態檔案與照片 ──▶ Cloud Storage
-  │
-  └─ 動態請求
-       │
-       ▼
-Cloud Run（無狀態的網站程式）
-在區域內自動跨可用區、自動擴充
-  │
-  ├──▶ Memorystore（快取菜單、登入狀態）
-  │
-  ├──▶ Cloud SQL（訂單與付款）
-  │     開啟高可用：主資料庫與備用機
-  │     在不同的可用區
-  │
-  └──▶ Pub/Sub ──▶ Cloud Run（背景工作）
-        寄信、通知餐廳、統計
-          │
-          ▼
-        BigQuery（歷史訂單分析）
+![午餐通在 Google Cloud 上的架構：使用者經過 Cloud DNS 到全球負載平衡器，它只有單一 IP，並搭配 Cloud CDN 和 Cloud Armor。靜態檔案與照片放在 Cloud Storage；動態請求進 Cloud Run 上的無狀態網站程式。程式會用到 Memorystore 快取、開啟高可用的 Cloud SQL，以及 Pub/Sub 接另一個 Cloud Run 做背景工作，歷史訂單再送到 BigQuery 分析](images/16-gcp.svg)
 
-旁邊：IAM 與服務帳戶、Secret Manager、
-      Cloud Monitoring、Cloud Logging、
-      預算警報
-```
+旁邊還有：IAM 與服務帳戶、Secret Manager、Cloud Monitoring、Cloud Logging、預算警報。
 
 和上一章的圖比一比：形狀完全一樣。差別在於這裡的運算層預設就是無伺服器的容器（Cloud Run），所以不需要另外畫一張「無伺服器版本」。
 

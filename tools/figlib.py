@@ -862,3 +862,59 @@ def decide(name, alt, steps, final, w=560, qw=250, fs=13, down='否', side='是'
     y = 10 + len(steps) * (bh + gap)
     D.box(10, y, w - 20, 50, final, fill='#fff8c5')
     return D.save(name, alt)
+
+
+# ---------------------------------------------------------------- 架構圖：一條由上往下的主線，旁邊可以分支
+def N(t, c='#ddf4ff', br=None, e='', row=None, bold=False):
+    """arch() 的一個節點。br = [(箭頭上的字, 目標的字[, 顏色])]；e = 往下那條線旁邊的字；row = 一排並列的小方塊"""
+    return dict(t=t, c=c, br=br or [], e=e, row=row, bold=bold)
+
+
+def tw(s, fs):
+    """估一段字畫出來多寬：全形字算一個字寬，英數算半個多一點"""
+    return max(sum(1.0 if ord(ch) > 0x2e7f else 0.58 for ch in ln) for ln in str(s).split('\n')) * fs
+
+
+def arch(name, alt, nodes, w=540, mw=None, fs=13, title=None, save=True):
+    has_br = any(n['br'] for n in nodes)
+    lw = max([tw(b[0], fs - 2) for n in nodes for b in n['br']] + [0]) + 34
+    mw = mw or (min(250, w - 40 - lw - 150) if has_br else w - 40)
+    mw = max([mw] + [tw(n['t'], fs) + 24 for n in nodes if not n['row']])       # 字放不下就把方塊加寬
+    bx = 20 + mw + lw
+    bw = max([w - bx - 10] + [tw(b[1], fs - 1) + 22 for n in nodes for b in n['br']]) if has_br else 0
+    w = max(w, bx + bw + 10) if has_br else max(w, mw + 40)
+    lay, y = [], (34 if title else 10)
+    for n in nodes:
+        nh = max(40, len(n['t'].split('\n')) * (fs + 5) + 16)
+        bhs = [max(34, len(b[1].split('\n')) * (fs + 3) + 14) for b in n['br']]
+        rowh = max(nh, sum(bhs) + 8 * max(0, len(bhs) - 1))
+        lay.append((y, nh, bhs, rowh))
+        y += rowh + (34 if n['e'] else 24)
+    D = Dia(w, y - 14, fs)
+    if title:
+        D.text(20, 22, title, anchor='start', bold=True, fs=fs + 1)
+    for i, (n, (y, nh, bhs, rowh)) in enumerate(zip(nodes, lay)):
+        if n['row']:
+            k = len(n['row'])
+            cw = (mw - 8 * (k - 1)) / k
+            for j, s in enumerate(n['row']):
+                D.box(20 + j * (cw + 8), y, cw, nh, s, fill=n['c'], fs=fs - 1)
+        else:
+            D.box(20, y, mw, nh, n['t'], fill=n['c'], bold=n['bold'])
+        by = y
+        for b, bh in zip(n['br'], bhs):
+            cy, ty = y + nh / 2, by + bh / 2
+            if abs(cy - ty) < 1:
+                D.line([(20 + mw, cy), (bx - 2, ty)], INK, 1.8, arrow='end')
+            else:
+                D.line([(20 + mw, cy), (20 + mw + 14, cy), (20 + mw + 14, ty), (bx - 2, ty)], INK, 1.8, arrow='end')
+            if b[0]:
+                D.text(20 + mw + 20, ty - 6, b[0], GREY, fs - 2, 'start')
+            D.box(bx, by, bw, bh, b[1], fill=b[2] if len(b) > 2 else '#fff8c5', fs=fs - 1)
+            by += bh + 8
+        if i < len(nodes) - 1:
+            ny = lay[i + 1][0]
+            D.line([(20 + mw / 2, y + nh), (20 + mw / 2, ny)], INK, 2, arrow='end')
+            if n['e']:
+                D.text(28 + mw / 2, max(y + nh + 16, (y + rowh + ny) / 2 + 4), n['e'], GREY, fs - 2, 'start')
+    return D.save(name, alt) if save else D
