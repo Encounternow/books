@@ -149,21 +149,7 @@ Studio 版多出來的，主要是「讓軟體替你做」的功能和專業的�
 
 切到 **Edit 頁**。
 
-```
-+---------+-----------+-----------+------+
-| Media   | Source    | Timeline  | Insp-|
-| Pool    | Viewer    | Viewer    | ector|
-+---------+-----------+-----------+------+
-| tools:  A   T   B   ...   snap  link   |
-+----------------------------------------+
-| V2 |                                   |
-| V1 |  [clip][clip][  clip  ]           |
-| A1 |  [clip][clip][  clip  ]           |
-| A2 |  [      music          ]          |
-+----------------------------------------+
-| Media  Cut  Edit ... Color  Deliver    |
-+----------------------------------------+
-```
+![DaVinci Resolve 的 Edit 頁版面：最上面一排由左到右是 Media Pool、Source Viewer、Timeline Viewer、Inspector；中間一條是工具列，有選取、修剪、刀片、吸附、連結；下面是時間軸，由上到下是 V2、V1 兩條影像軌和 A1、A2 兩條聲音軌，A2 放音樂；最底下是切換頁面的按鈕 Media、Cut、Edit、Color、Deliver](images/21-edit.svg)
 
 | 區域 | 是什麼 |
 |---|---|
@@ -341,16 +327,7 @@ Inspector 裡的付費功能：
 
 畫面定剪之後，切到 **Color 頁**。
 
-```
-+---------+------------------+-----------+
-| Gallery | Viewer           | Nodes     |
-+---------+------------------+-----------+
-| clip thumbnails (one per shot)         |
-+------------------+----------+----------+
-| Color Wheels     | Curves   | Scopes   |
-| Lift Gamma Gain  | Windows  |          |
-+------------------+----------+----------+
-```
+![DaVinci Resolve 的 Color 頁版面：最上面一排是 Gallery、Viewer、Nodes；中間一條是每個鏡頭一張的縮圖；最下面一排是 Color Wheels，包含 Lift、Gamma、Gain，旁邊是 Curves 和 Windows，最右邊是 Scopes](images/21-color.svg)
 
 | 區域 | 是什麼 |
 |---|---|
