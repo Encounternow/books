@@ -15,6 +15,7 @@
 | `mech/` | 動手玩機械與 3D 列印：從齒輪到自己設計零件 | https://book.vichuang.tw/mech/ |
 | `robot/` | 會自己做決定的機器：機器人與控制入門 | https://book.vichuang.tw/robot/ |
 | `computer/` | 電腦裡面在做什麼：從開關到程式 | https://book.vichuang.tw/computer/ |
+| `structure/` | 為什麼不會倒：蓋房子與造橋 | https://book.vichuang.tw/structure/ |
 | `statistics/` | 從資料看世界：零基礎統計學 | https://book.vichuang.tw/statistics/ |
 | `economics/` | 生活經濟學：從零用錢看懂世界怎麼運作 | https://book.vichuang.tw/economics/ |
 | `accounting/` | 看懂錢的流向：零基礎會計入門 | https://book.vichuang.tw/accounting/ |
