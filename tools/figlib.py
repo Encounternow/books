@@ -100,6 +100,20 @@ BASE = '8c2e509'   # 換圖之前的最後一個 commit：圖的產生程式永�
 CUR = None
 
 
+class _Book:
+    """新寫的書沒有舊章節要換圖，只要知道圖存在哪"""
+    def __init__(self, book):
+        self.book = book
+        self.img = ROOT / book / 'src' / 'images'
+        self.img.mkdir(parents=True, exist_ok=True)
+
+
+def setbook(book):
+    """figs 腳本開頭呼叫一次：之後 save() 的圖都存到 <book>/src/images/"""
+    global CUR
+    CUR = _Book(book)
+
+
 def split(lines):
     for n, l in enumerate(lines):
         if re.match(r'^\s*麵包板', l) or GRID_H.match(l) or re.match(r'^\s*說明：', l) or re.match(r'^\s*[＋+]軌', l):

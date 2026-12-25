@@ -13,6 +13,7 @@
 | `ai-theory/` | AI 怎麼運作：從機器學習到語言模型的直覺課 | https://book.vichuang.tw/ai-theory/ |
 | `ai-build/` | AI 工程實作：從 Skill、MCP 到 RAG、LoRA 與自架模型 | https://book.vichuang.tw/ai-build/ |
 | `mech/` | 動手玩機械與 3D 列印：從齒輪到自己設計零件 | https://book.vichuang.tw/mech/ |
+| `robot/` | 會自己做決定的機器：機器人與控制入門 | https://book.vichuang.tw/robot/ |
 | `statistics/` | 從資料看世界：零基礎統計學 | https://book.vichuang.tw/statistics/ |
 | `economics/` | 生活經濟學：從零用錢看懂世界怎麼運作 | https://book.vichuang.tw/economics/ |
 | `accounting/` | 看懂錢的流向：零基礎會計入門 | https://book.vichuang.tw/accounting/ |
