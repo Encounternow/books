@@ -843,3 +843,22 @@ def taccount(D, x, y, w, title, left, right, lh='借方（左）', rh='貸方（
     if foot:
         D.text(x + w / 2, y + hgt - 8, foot, RED, fs, bold=True)
     return hgt
+
+
+def decide(name, alt, steps, final, w=560, qw=250, fs=13, down='否', side='是'):
+    """一連串判斷題：每題往右是一個答案，往下是下一題。
+    steps = [(問題, 往右的字, 右邊的答案)] 或再加第四項 (往下的字)；final = 最後落到的結論"""
+    bh, gap = 44, 30
+    ag = max(46, max(len(st[1] or side) for st in steps) * fs + 14)          # 往右的箭頭要比上面的字長
+    D = Dia(w, 12 + len(steps) * (bh + gap) + 60, fs)
+    for i, st in enumerate(steps):
+        q, sl, ans = st[0], st[1], st[2]
+        dl = st[3] if len(st) > 3 else down
+        y = 10 + i * (bh + gap)
+        D.box(10, y, qw, bh, q, fill='#ddf4ff')
+        D.arrow(qw + 12, y + bh / 2, qw + 12 + ag, y + bh / 2, GREEN, 2, sl or side, dy=-7, fs=fs - 1)
+        D.box(qw + 14 + ag, y, w - qw - 24 - ag, bh, ans, fill='#dafbe1', fs=fs - 1)
+        D.line([(10 + qw / 2, y + bh), (10 + qw / 2, y + bh + gap)], INK, 2, arrow='end').text(20 + qw / 2, y + bh + gap / 2 + 5, dl, GREY, fs - 1, 'start')
+    y = 10 + len(steps) * (bh + gap)
+    D.box(10, y, w - 20, 50, final, fill='#fff8c5')
+    return D.save(name, alt)
