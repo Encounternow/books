@@ -624,7 +624,7 @@ class XY(Dia):
     fn 畫曲線（超出範圍會被裁掉）、fill 塗面積、pt 標點、lab 寫字、seg 畫線段。"""
 
     def __init__(self, xr, yr, w=460, h=280, xt=None, yt=None, xl='x', yl='y', fs=13, left=50, right=34, top=26, bottom=38,
-                 grid=True, xf=None, yf=None):
+                 grid=True, xf=None, yf=None, yaxis=True):
         super().__init__(w, h, fs)
         self.xr, self.yr, self.m = xr, yr, (left, right, top, bottom)
         self.pw, self.phh = w - left - right, h - top - bottom
@@ -641,7 +641,8 @@ class XY(Dia):
             for v in yt:
                 self.line([(left, self.Y(v)), (left + self.pw, self.Y(v))], '#eceff2', 1)
         self.line([(left - 6, self.ay), (left + self.pw + 14, self.ay)], INK, 1.8, arrow='end')
-        self.line([(self.ax, top + self.phh + 6), (self.ax, top - 14)], INK, 1.8, arrow='end')
+        if yaxis:
+            self.line([(self.ax, top + self.phh + 6), (self.ax, top - 14)], INK, 1.8, arrow='end')
         for v in xt:
             if abs(self.X(v) - self.ax) > 1 or self.ay > top + self.phh - 1:
                 self.line([(self.X(v), self.ay - 3), (self.X(v), self.ay + 3)], INK, 1.4)
@@ -650,7 +651,11 @@ class XY(Dia):
             if abs(self.Y(v) - self.ay) > 1 or self.ax < left + 1:
                 self.line([(self.ax - 3, self.Y(v)), (self.ax + 3, self.Y(v))], INK, 1.4)
                 self.text(self.ax - 7, self.Y(v) + 4, yf(v), GREY, fs - 1, 'end')
-        self.text(left + self.pw + 16, self.ay + 18, xl, fs=fs, anchor='end').text(self.ax + 8, top - 10, yl, fs=fs, anchor='start')
+        if len(xl) > 2:                                   # 長的軸名放在刻度數字下面中間，才不會蓋到最後一個數字
+            self.text(left + self.pw / 2, h - 5, xl, fs=fs)
+        else:
+            self.text(left + self.pw + 16, self.ay + 18, xl, fs=fs, anchor='end')
+        self.text((self.ax if yaxis else left) + 8, top - 10, yl, fs=fs, anchor='start')
 
     def X(self, x):
         return self.m[0] + (x - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.pw
@@ -708,3 +713,98 @@ class XY(Dia):
 
     def seg(self, a, b, c=GREY, sw=1.8, dash=None, arrow=None):
         return self.line([(self.X(a[0]), self.Y(a[1])), (self.X(b[0]), self.Y(b[1]))], c, sw, dash, arrow)
+
+
+# ---------------------------------------------------------------- 統計圖：長條、直方、圓餅、樹狀、流程
+PAL = ['#54aeff', '#f2cc60', '#7ee787', '#ff9492', '#d2a8ff', '#ffb77c', '#76e3ea', '#c9d1d9']
+
+
+def vbars(name, alt, labels, vals, w=460, h=250, yl='', xl='', color='#54aeff', ymax=None, yt=None, hist=False, colors=None,
+          show=True, fs=13, y0=0, vf=None, save=True):
+    """直的長條圖。hist=True 時長條相連，labels 是組界（比 vals 多一個）"""
+    n = len(vals)
+    ymax = ymax or max(vals) * 1.15
+    vf = vf or (lambda v: f'{v:g}')
+    P = XY((0, n), (y0, ymax), w, h, xt=[], yt=yt if yt is not None else [], xl=xl, yl=yl, fs=fs, bottom=46 if len(xl) > 2 else 30)
+    for i, v in enumerate(vals):
+        a, b = (i, i + 1) if hist else (i + 0.18, i + 0.82)
+        P.bar(a, b, v, (colors[i] if colors else color), '#1f6feb' if not colors else INK, y0)
+        if show and v > y0:
+            P.text((P.X(a) + P.X(b)) / 2, P.Y(v) - 6, vf(v), fs=fs - 1, bold=True)
+    for i, s in enumerate(labels):
+        P.text(P.X(i if hist else i + 0.5), P.Y(y0) + 17, str(s), GREY if hist else INK, fs - 1)
+    return P.save(name, alt) if save else P
+
+
+def hbars(name, alt, labels, vals, w=440, unit='', color='#54aeff', title='', fs=14, colors=None, vmax=None, vf=None):
+    """橫的長條圖，每列一個類別"""
+    lw = max(len(str(s)) for s in labels) * fs + 16
+    top = 34 if title else 12
+    D = Dia(w, top + len(vals) * 34 + 8, fs)
+    vmax = vmax or max(vals)
+    if title:
+        D.text(12, 22, title, anchor='start', bold=True)
+    for i, (s, v) in enumerate(zip(labels, vals)):
+        y = top + i * 34
+        bw = (w - lw - 70) * v / vmax
+        D.text(lw - 8, y + 20, str(s), anchor='end').box(lw, y + 4, max(bw, 1), 24, r=3, fill=(colors[i] if colors else color), sw=0)
+        D.text(lw + bw + 8, y + 21, (vf(v) if vf else f'{v:g}') + unit, anchor='start', bold=True)
+    D.line([(lw, top), (lw, top + len(vals) * 34)], INK, 2)
+    return D.save(name, alt)
+
+
+def pie(D, cx, cy, r, parts, ry=None, start=-90, labels=True, fs=12, depth=0):
+    """在 Dia 上畫圓餅。parts = [(名稱, 比例, 顏色)]；ry 給了就壓扁成橢圓（3D 假象），depth 是厚度"""
+    ry = ry or r
+    tot = sum(p[1] for p in parts)
+    if depth:
+        D.raw(f'<path d="M{cx - r} {cy}v{depth}A{r} {ry} 0 0 0 {cx + r} {cy + depth}v{-depth}" fill="#8b949e" stroke="{INK}" stroke-width="1.5"/>')
+    a = math.radians(start)
+    for nm, v, col in parts:
+        b = a + v / tot * 2 * math.pi
+        big = 1 if b - a > math.pi else 0
+        D.raw(f'<path d="M{cx} {cy}L{cx + r*math.cos(a):.1f} {cy + ry*math.sin(a):.1f}A{r} {ry} 0 {big} 1 {cx + r*math.cos(b):.1f} {cy + ry*math.sin(b):.1f}z" fill="{col}" stroke="{INK}" stroke-width="1.5"/>')
+        if labels:
+            m = (a + b) / 2
+            D.text(cx + r * 0.62 * math.cos(m), cy + ry * 0.62 * math.sin(m) + 4, nm, fs=fs)
+        a = b
+    return D
+
+
+def tree2(name, alt, h1, h2, first, second, results, w=540, fs=13):
+    """兩層的機率樹。first = [(名稱, 機率)]×2；second = [[(名稱, 機率)]×2]×2；results = [(結果, 算式)]×4"""
+    D = Dia(w, 250, fs)
+    D.text(150, 20, h1, GREY, fs - 1).text(290, 20, h2, GREY, fs - 1).text(380, 20, '結果', GREY, fs - 1, 'start').text(w - 10, 20, '機率', GREY, fs - 1, 'end')
+    D.box(14, 116, 52, 30, '開始', fill='#fff8c5')
+    for i, (nm, p) in enumerate(first):
+        y1 = 80 + i * 110
+        D.line([(66, 131), (130, y1)], INK, 1.8).box(130, y1 - 15, 44, 30, nm, fill=PAL[i]).text(92, (131 + y1) / 2 + (-8 if i == 0 else 20), p, BLUE, fs - 1)
+        for j, (nm2, p2) in enumerate(second[i]):
+            y2 = y1 - 27 + j * 54
+            k = i * 2 + j
+            D.line([(174, y1), (268, y2)], INK, 1.8).box(268, y2 - 14, 44, 28, nm2, fill=PAL[j] if len(set(n for n, _ in second[i])) > 1 else PAL[j])
+            D.text(222, (y1 + y2) / 2 + (-7 if j == 0 else 17), p2, BLUE, fs - 1).line([(312, y2), (370, y2)], GREY, 1.2, '4 3')
+            D.text(380, y2 + 5, results[k][0], anchor='start', bold=True).text(w - 10, y2 + 5, results[k][1], anchor='end')
+    return D
+
+
+def flowv(name, alt, steps, back=None, w=420, fill='#fff8c5', bh=40, gap=18, fs=14):
+    """由上往下的流程。back = (從第幾步, 回到第幾步, 文字)"""
+    D = Dia(w, 12 + len(steps) * (bh + gap) + (10 if back else 0), fs)
+    bw = w - (150 if back else 40)
+    for i, s in enumerate(steps):
+        y = 10 + i * (bh + gap)
+        D.box(20, y, bw, bh, s, fill=fill)
+        if i < len(steps) - 1:
+            D.line([(20 + bw / 2, y + bh), (20 + bw / 2, y + bh + gap)], INK, 2, arrow='end')
+    if back:
+        a, b, t = back
+        ya, yb = 10 + a * (bh + gap) + bh / 2, 10 + b * (bh + gap) + bh / 2
+        D.line([(20 + bw, ya), (20 + bw + 36, ya), (20 + bw + 36, yb), (20 + bw + 4, yb)], RED, 2, arrow='end')
+        for k, ln in enumerate(t.split('\n')):
+            D.text(20 + bw + 44, (ya + yb) / 2 + k * 17, ln, RED, fs - 2, 'start')
+    return D.save(name, alt)
+
+
+def normal(P, mu=0, sd=1, c=BLUE):
+    return P.fn(lambda x: math.exp(-((x - mu) / sd) ** 2 / 2), c)
