@@ -24,13 +24,7 @@
 
 ### GA4 的結構
 
-```
-Google 帳號（家長的）
- └─ GA 帳戶（Account）：例如「我家」
-     └─ 資源（Property）：例如「貼圖工坊 mini」 ← 報表、設定都在這一層
-         └─ 資料串流（Data stream）：網站一個、App 一個
-             └─ 評估 ID（Measurement ID）：G-XXXXXXXXXX
-```
+![GA4 的結構一層包一層：最外面是家長的 Google 帳號，裡面是 GA 帳戶，再裡面是資源，報表和設定都在這一層；資源裡面有資料串流，網站一個、App 一個；每個資料串流有一個評估 ID](images/16-ga4.svg)
 
 **評估 ID** 就像 PostHog 的專案金鑰（phc_），網頁用它告訴 GA「資料要送到哪個資源」。它也會出現在網頁原始碼裡，可以公開。
 
