@@ -559,3 +559,61 @@ class Scope(Dia):
         for (px, py), sgn in ((a, 1), (b, -1)):
             self.path(f'M{px} {py}l{6*sgn} -4v8z', c, 1, c)
         return self.text((a[0] + b[0]) / 2, a[1] + self.fs + 4, s, c, self.fs)
+
+
+# ---------------------------------------------------------------- 數線、坐標平面（數學類的書用）
+def numline(D, y, lo, hi, x0=40, x1=None, labels=None, step=1, c=INK, fs=13):
+    """畫一條數線，回傳把數字換成 x 座標的函式。labels：{數值: 文字}，不給就標整數"""
+    x1 = x1 or D.w - 40
+    X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    D.line([(x0 - 22, y), (x1 + 22, y)], c, 2, arrow='both')
+    v = lo
+    while v <= hi + 1e-9:
+        D.line([(X(v), y - 6), (X(v), y + 6)], c, 2)
+        s = labels.get(v) if labels is not None else (str(int(v)) if v >= 0 else '−' + str(int(-v)))
+        if s:
+            D.text(X(v), y + 24, s, c, fs)
+        v += step
+    return X
+
+
+class Plane(Dia):
+    """坐標平面：Plane(xr=(-3, 4), yr=(-3, 5), u=36)。P(x, y) 把坐標換成畫面位置"""
+
+    def __init__(self, xr, yr, u=36, fs=13, grid=True, xl='x', yl='y', ticks=True, pad=34):
+        self.xr, self.yr, self.u, self.pad = xr, yr, u, pad
+        super().__init__((xr[1] - xr[0]) * u + pad * 2, (yr[1] - yr[0]) * u + pad * 2, fs)
+        if grid:
+            for i in range(int(xr[0]), int(xr[1]) + 1):
+                self.line([self.P(i, yr[0]), self.P(i, yr[1])], '#e6e9ed', 1)
+            for j in range(int(yr[0]), int(yr[1]) + 1):
+                self.line([self.P(xr[0], j), self.P(xr[1], j)], '#e6e9ed', 1)
+        ox, oy = max(xr[0], min(xr[1], 0)), max(yr[0], min(yr[1], 0))
+        self.line([self.P(xr[0] - 0.3, oy), self.P(xr[1] + 0.45, oy)], INK, 1.8, arrow='end')
+        self.line([self.P(ox, yr[0] - 0.3), self.P(ox, yr[1] + 0.45)], INK, 1.8, arrow='end')
+        a, b = self.P(xr[1] + 0.45, oy), self.P(ox, yr[1] + 0.45)
+        self.text(a[0] + 4, a[1] + 16, xl, fs=fs).text(b[0] + 14, b[1] + 6, yl, fs=fs)
+        if ticks:
+            for i in range(int(xr[0]), int(xr[1]) + 1):
+                if i:
+                    p = self.P(i, oy); self.line([(p[0], p[1] - 3), (p[0], p[1] + 3)], INK, 1.5).text(p[0], p[1] + 17, str(i) if i > 0 else '−' + str(-i), GREY, fs - 2)
+            for j in range(int(yr[0]), int(yr[1]) + 1):
+                if j:
+                    p = self.P(ox, j); self.line([(p[0] - 3, p[1]), (p[0] + 3, p[1])], INK, 1.5).text(p[0] - 8, p[1] + 4, str(j) if j > 0 else '−' + str(-j), GREY, fs - 2, 'end')
+            p = self.P(ox, oy); self.text(p[0] - 8, p[1] + 16, 'O', GREY, fs - 2, 'end')
+
+    def P(self, x, y):
+        return (self.pad + (x - self.xr[0]) * self.u, self.pad + (self.yr[1] - y) * self.u)
+
+    def pt(self, x, y, label='', c=RED, dx=8, dy=-8, anchor='start', r=5):
+        p = self.P(x, y)
+        self.dot(p[0], p[1], c, r)
+        if label:
+            self.text(p[0] + dx, p[1] + dy, label, c, self.fs, anchor, True)
+        return self
+
+    def seg(self, a, b, c=BLUE, sw=2.5, dash=None, arrow=None):
+        return self.line([self.P(*a), self.P(*b)], c, sw, dash, arrow)
+
+    def poly(self, pts, c=INK, fill='none', sw=2):
+        return self.path('M' + 'L'.join(f'{self.P(x, y)[0]:.1f} {self.P(x, y)[1]:.1f}' for x, y in pts) + 'z', c, sw, fill)
